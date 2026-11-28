@@ -61,7 +61,7 @@ export function CommunityHome() {
                     </div>
                     <nav
                         aria-label="Sắp xếp bài viết"
-                        className="flex gap-1 overflow-x-auto border-b"
+                        className="flex w-fit max-w-full flex-wrap gap-1 rounded-lg bg-surface-2 p-1"
                     >
                         {POST_TABS.map((tab) => (
                             <Link
@@ -69,10 +69,10 @@ export function CommunityHome() {
                                 href={communityHref({ ...filters, tab, page: 1 })}
                                 aria-current={filters.tab === tab ? "page" : undefined}
                                 className={cn(
-                                    "-mb-px border-b-2 px-3 py-2.5 text-[15px] font-semibold whitespace-nowrap",
+                                    "rounded-md px-3.5 py-1.5 text-[15px] font-semibold whitespace-nowrap transition-colors",
                                     filters.tab === tab
-                                        ? "border-brand text-brand"
-                                        : "border-transparent text-muted-foreground hover:text-foreground",
+                                        ? "bg-card text-brand shadow-sm"
+                                        : "text-muted-foreground hover:text-foreground",
                                 )}
                             >
                                 {POST_TAB_LABELS[tab]}
@@ -86,7 +86,7 @@ export function CommunityHome() {
                             className="flex flex-col gap-4 py-4"
                         >
                             {Array.from({ length: 5 }, (_, index) => (
-                                <Skeleton key={index} className="h-20" />
+                                <Skeleton key={index} className="h-32 rounded-lg" />
                             ))}
                         </div>
                     ) : null}
@@ -100,16 +100,18 @@ export function CommunityHome() {
                     ) : null}
                     {data && data.items.length > 0 ? (
                         <>
-                            <ul aria-label="Bài viết">
+                            <ul aria-label="Bài viết" className="flex flex-col gap-3">
                                 {data.items.map((post) => (
                                     <PostRow key={post.id} post={post} now={now} />
                                 ))}
                             </ul>
-                            <Pagination
-                                result={data}
-                                hrefOf={(page) => communityHref({ ...filters, page })}
-                                unit="bài viết"
-                            />
+                            <div className="rounded-lg border bg-card">
+                                <Pagination
+                                    result={data}
+                                    hrefOf={(page) => communityHref({ ...filters, page })}
+                                    unit="bài viết"
+                                />
+                            </div>
                         </>
                     ) : null}
                     {data && data.items.length === 0 ? (

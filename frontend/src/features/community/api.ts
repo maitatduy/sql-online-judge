@@ -23,6 +23,7 @@ import type {
 } from "./types";
 
 export const POST_PAGE_SIZE = 20;
+const COMMUNITY_PAGE_SIZE = 10;
 const COMMENT_PAGE_SIZE = 50;
 const PROBLEM_OPTION_COUNT = 8;
 
@@ -50,7 +51,7 @@ export const communityApi = {
                 tab: filters.tab,
                 q: filters.q || undefined,
                 page: filters.page,
-                size: POST_PAGE_SIZE,
+                size: COMMUNITY_PAGE_SIZE,
             },
             signal,
         }),
