@@ -20,20 +20,6 @@ export function useCommunityOverview() {
     });
 }
 
-export function useContributors() {
-    return useQuery({
-        queryKey: ["community", "contributors"],
-        queryFn: ({ signal }) => communityApi.contributors(signal),
-    });
-}
-
-export function useProblemDiscussions() {
-    return useQuery({
-        queryKey: ["community", "problem-discussions"],
-        queryFn: ({ signal }) => communityApi.problemDiscussions(signal),
-    });
-}
-
 export function usePost(postId: string) {
     return useQuery({
         queryKey: ["community", "post", postId],

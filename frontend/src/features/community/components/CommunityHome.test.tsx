@@ -34,6 +34,25 @@ describe("trang cộng đồng", () => {
         expect(screen.getByRole("heading", { level: 1, name: "Cộng đồng" })).toBeVisible();
     });
 
+    it("có breadcrumb Trang chủ, không còn cột bên phải", async () => {
+        renderHome();
+
+        const breadcrumb = within(screen.getByRole("navigation", { name: "Đường dẫn" }));
+        expect(breadcrumb.getByRole("link", { name: "Trang chủ" })).toHaveAttribute("href", "/");
+        expect(breadcrumb.getByText("Cộng đồng")).toHaveAttribute("aria-current", "page");
+        await screen.findByRole("list", { name: "Bài viết" });
+        expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    });
+
+    it("mỗi bài viết hiện số tim và số bình luận", async () => {
+        renderHome();
+
+        const list = await screen.findByRole("list", { name: "Bài viết" });
+        const pinned = within(list).getAllByRole("listitem")[0];
+        expect(within(pinned).getByText("10 tim")).toBeVisible();
+        expect(within(pinned).getByText("0 bình luận")).toBeVisible();
+    });
+
     it("lọc theo chuyên mục trên URL", async () => {
         renderHome("?category=QUESTION");
 
