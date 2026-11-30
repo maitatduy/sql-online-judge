@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { Skeleton } from "@/components/shared/Skeleton";
 import { MAIN_CONTENT_ID } from "@/components/shared/SkipLink";
@@ -29,6 +30,20 @@ function select(conversationId: string | null): void {
 }
 
 export function AiPage() {
+    return (
+        <main
+            id={MAIN_CONTENT_ID}
+            className="mx-auto flex h-[calc(100vh-64px)] w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-6"
+        >
+            <Breadcrumb
+                items={[{ label: "Trang chủ", href: ROUTES.home }, { label: "Trợ lý AI" }]}
+            />
+            <AiWorkspace />
+        </main>
+    );
+}
+
+function AiWorkspace() {
     const pathname = usePathname();
     const now = useNow();
     const selectedId = useSearchParams().get("c");
@@ -36,35 +51,26 @@ export function AiPage() {
     const conversations = useConversations(Boolean(currentUser));
 
     if (isUserPending) {
-        return <Skeleton className="m-6 h-96" />;
+        return <Skeleton className="h-96" />;
     }
     if (!currentUser) {
         return (
-            <main id={MAIN_CONTENT_ID} className="px-4 pt-10 md:px-6">
-                <EmptyState
-                    title="Đăng nhập để hỏi trợ lý AI"
-                    action={
-                        <Button asChild size="sm">
-                            <Link href={ROUTES.loginWithNext(pathname)}>Đăng nhập</Link>
-                        </Button>
-                    }
-                />
-            </main>
+            <EmptyState
+                title="Đăng nhập để hỏi trợ lý AI"
+                action={
+                    <Button asChild size="sm">
+                        <Link href={ROUTES.loginWithNext(pathname)}>Đăng nhập</Link>
+                    </Button>
+                }
+            />
         );
     }
 
     return (
-        <main
-            id={MAIN_CONTENT_ID}
-            className="mx-auto grid h-[calc(100vh-64px)] w-full max-w-6xl gap-5 px-4 py-6 md:px-6 lg:grid-cols-[280px_minmax(0,1fr)]"
-        >
+        <div className="grid min-h-0 flex-1 gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
             <aside className="flex min-h-0 flex-col gap-3 max-lg:hidden">
                 <h1 className="text-[26px] font-extrabold">Trợ lý AI</h1>
-                <Button
-                    type="button"
-                    onClick={() => select(null)}
-                    className="justify-start bg-ai text-white hover:bg-ai/90"
-                >
+                <Button type="button" onClick={() => select(null)} className="justify-start">
                     <Plus aria-hidden="true" />
                     Hội thoại mới
                 </Button>
@@ -80,7 +86,7 @@ export function AiPage() {
                                     onClick={() => select(conversation.id)}
                                     className={cn(
                                         "flex w-full flex-col rounded-md px-3 py-2 text-left hover:bg-surface-2",
-                                        conversation.id === selectedId && "bg-ai-soft",
+                                        conversation.id === selectedId && "bg-brand-soft",
                                     )}
                                 >
                                     <span className="line-clamp-1 text-[15px] font-semibold">
@@ -105,6 +111,6 @@ export function AiPage() {
                     className="flex-1"
                 />
             </div>
-        </main>
+        </div>
     );
 }

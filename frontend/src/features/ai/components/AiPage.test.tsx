@@ -2,7 +2,7 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { resetAi } from "@/mocks/ai";
-import { DEMO_SESSION_USER, writeMockSession } from "@/mocks/session";
+import { clearMockSession, DEMO_SESSION_USER, writeMockSession } from "@/mocks/session";
 import { renderWithProviders } from "@/test/render";
 import { visit } from "@/test/url-search-params";
 
@@ -13,8 +13,15 @@ vi.mock("next/navigation", async () => ({
     usePathname: () => "/ai",
 }));
 
+function expectBreadcrumb() {
+    const breadcrumb = within(screen.getByRole("navigation", { name: "Đường dẫn" }));
+    expect(breadcrumb.getByRole("link", { name: "Trang chủ" })).toHaveAttribute("href", "/");
+    expect(breadcrumb.getByText("Trợ lý AI")).toHaveAttribute("aria-current", "page");
+}
+
 describe("trang trợ lý AI", () => {
     beforeEach(() => {
+        clearMockSession();
         resetAi();
         visit("/ai");
     });
@@ -35,9 +42,25 @@ describe("trang trợ lý AI", () => {
         expect(window.location.search).toMatch(/^\?c=/);
     });
 
+    it("có breadcrumb và các nút dùng màu chủ đạo", async () => {
+        writeMockSession(DEMO_SESSION_USER);
+        renderWithProviders(<AiPage />);
+
+        const suggestion = await screen.findByRole("button", {
+            name: "Khi nào dùng window function?",
+        });
+        expectBreadcrumb();
+        expect(suggestion).toHaveClass("text-brand");
+        for (const name of ["Hội thoại mới", "Gửi"]) {
+            expect(screen.getByRole("button", { name })).toHaveClass("bg-primary");
+            expect(screen.getByRole("button", { name })).not.toHaveClass("bg-ai");
+        }
+    });
+
     it("khách được mời đăng nhập", async () => {
         renderWithProviders(<AiPage />);
 
         expect(await screen.findByText("Đăng nhập để hỏi trợ lý AI")).toBeVisible();
+        expectBreadcrumb();
     });
 });
