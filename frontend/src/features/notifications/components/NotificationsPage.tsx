@@ -4,6 +4,7 @@ import { Bell } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { NotificationList } from "@/components/shared/NotificationList";
@@ -33,15 +34,14 @@ export function NotificationsPage() {
     const { markRead, markAllRead } = useMarkNotificationsRead();
     const items = flattenFeed(feed.data);
 
-    if (isUserPending) {
-        return <Skeleton className="mx-auto mt-6 h-64 max-w-3xl" />;
-    }
-
     return (
         <main
             id={MAIN_CONTENT_ID}
-            className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pt-6 pb-16"
+            className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 pt-6 pb-16 md:px-6"
         >
+            <Breadcrumb
+                items={[{ label: "Trang chủ", href: ROUTES.home }, { label: "Thông báo" }]}
+            />
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <h1 className="text-[28px] font-extrabold">Thông báo</h1>
                 {(unread.data?.count ?? 0) > 0 ? (
@@ -57,7 +57,7 @@ export function NotificationsPage() {
                 ) : null}
             </div>
             {isSignedIn ? <EmailPreferenceToggle /> : null}
-            {!isSignedIn ? (
+            {!isUserPending && !isSignedIn ? (
                 <EmptyState
                     title="Đăng nhập để xem thông báo"
                     action={
@@ -67,7 +67,11 @@ export function NotificationsPage() {
                     }
                 />
             ) : null}
-            {isSignedIn && feed.isPending ? <Skeleton className="h-64" /> : null}
+            {isUserPending || (isSignedIn && feed.isPending) ? (
+                <div role="status" aria-label="Đang tải thông báo">
+                    <Skeleton className="h-64" />
+                </div>
+            ) : null}
             {!feed.data && feed.error ? (
                 <ErrorState
                     title="Chưa tải được thông báo"
