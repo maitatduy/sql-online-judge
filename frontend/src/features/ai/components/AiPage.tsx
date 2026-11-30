@@ -33,7 +33,7 @@ export function AiPage() {
     return (
         <main
             id={MAIN_CONTENT_ID}
-            className="mx-auto flex h-[calc(100vh-64px)] w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-6"
+            className="mx-auto flex h-[calc(100vh-76px)] w-full max-w-6xl flex-col gap-5 px-4 py-6 md:px-6"
         >
             <Breadcrumb
                 items={[{ label: "Trang chủ", href: ROUTES.home }, { label: "Trợ lý AI" }]}
