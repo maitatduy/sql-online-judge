@@ -5,7 +5,6 @@ import com.sqljudge.community.dto.request.EditCommentRequest;
 import com.sqljudge.community.dto.request.VoteRequest;
 import com.sqljudge.community.dto.request.WriteCommentRequest;
 import com.sqljudge.community.dto.response.CommentResponse;
-import com.sqljudge.community.dto.response.ContributorResponse;
 import com.sqljudge.community.dto.response.VoteResponse;
 import com.sqljudge.community.service.BookmarkService;
 import com.sqljudge.community.service.CommentQueryService;
@@ -13,7 +12,6 @@ import com.sqljudge.community.service.CommentSearch;
 import com.sqljudge.community.service.CommentSort;
 import com.sqljudge.community.service.CommentWriter;
 import com.sqljudge.community.service.CommunityWriting;
-import com.sqljudge.community.service.ContributorService;
 import com.sqljudge.community.service.VoteService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -21,7 +19,6 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.net.URI;
-import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -48,7 +45,6 @@ public class CommentController {
     private final CommunityWriting communityWriting;
     private final VoteService voteService;
     private final BookmarkService bookmarkService;
-    private final ContributorService contributorService;
 
     @GetMapping("/comments")
     @PreAuthorize("permitAll()")
@@ -121,13 +117,5 @@ public class CommentController {
     public ResponseEntity<Void> unbookmark(@PathVariable UUID postId) {
         bookmarkService.remove(postId);
         return ResponseEntity.noContent().build();
-    }
-
-    @GetMapping("/contributors")
-    @PreAuthorize("permitAll()")
-    @Operation(summary = "Năm người nhận nhiều điểm vote nhất trong 7 ngày")
-    @ApiResponse(responseCode = "200", description = "Người đóng góp nhiều tuần này")
-    public List<ContributorResponse> contributors() {
-        return contributorService.topThisWeek();
     }
 }

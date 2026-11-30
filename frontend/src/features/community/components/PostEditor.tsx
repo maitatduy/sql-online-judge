@@ -114,10 +114,7 @@ export function PostEditor({ post, initialProblem = null }: PostEditorProps) {
     const isSaving = create.isPending || update.isPending;
 
     return (
-        <form
-            onSubmit={(event) => void save(true)(event)}
-            className="mx-auto flex w-full max-w-[880px] flex-col gap-5"
-        >
+        <form onSubmit={(event) => void save(true)(event)} className="flex flex-col gap-5">
             <h1 className="text-[28px] font-extrabold">{post ? "Sửa bài viết" : "Viết bài"}</h1>
             <fieldset className="flex flex-col gap-2">
                 <legend className={cn(LABEL_CLASS, "mb-2")}>Chuyên mục</legend>

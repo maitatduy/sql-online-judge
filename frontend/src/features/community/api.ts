@@ -9,12 +9,10 @@ import type {
     CommentThread,
     CodeRun,
     CommunityOverview,
-    Contributor,
     LinkedProblem,
     PostDetail,
     AiText,
     PostPage,
-    ProblemDiscussion,
     ProblemEditorial,
     ProblemOption,
     ReportReason,
@@ -25,9 +23,9 @@ import type {
 } from "./types";
 
 export const POST_PAGE_SIZE = 20;
+const COMMUNITY_PAGE_SIZE = 10;
 const COMMENT_PAGE_SIZE = 50;
 const PROBLEM_OPTION_COUNT = 8;
-const PROBLEM_DISCUSSION_COUNT = 6;
 
 function postPath(postId: string): string {
     return `/api/community/posts/${encodeURIComponent(postId)}`;
@@ -53,7 +51,7 @@ export const communityApi = {
                 tab: filters.tab,
                 q: filters.q || undefined,
                 page: filters.page,
-                size: POST_PAGE_SIZE,
+                size: COMMUNITY_PAGE_SIZE,
             },
             signal,
         }),
@@ -99,13 +97,6 @@ export const communityApi = {
         apiClient.get<CodeRun>(`/api/runs/${encodeURIComponent(runId)}`, { signal }),
     overview: (signal?: AbortSignal) =>
         apiClient.get<CommunityOverview>("/api/community/overview", { signal }),
-    contributors: (signal?: AbortSignal) =>
-        apiClient.get<Contributor[]>("/api/community/contributors", { signal }),
-    problemDiscussions: (signal?: AbortSignal) =>
-        apiClient.get<ProblemDiscussion[]>("/api/community/problem-discussions", {
-            params: { size: PROBLEM_DISCUSSION_COUNT },
-            signal,
-        }),
     comments: (thread: CommentThread, sort: CommentSort, signal?: AbortSignal) =>
         apiClient.get<CommentPage>("/api/community/comments", {
             params: { ...thread, sort, page: 1, size: COMMENT_PAGE_SIZE },

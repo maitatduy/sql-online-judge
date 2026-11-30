@@ -170,8 +170,8 @@ class CommentVoteApiIntegrationTest extends ContainerSupport {
     }
 
     @Test
-    @DisplayName("Thả tim, bỏ tim cập nhật đúng số tim; người nhận tim vào top tuần")
-    void votes_updateScoreAndContributors() {
+    @DisplayName("Thả tim, bỏ tim cập nhật đúng số tim")
+    void votes_updateHeartCount() {
         assertThat(vote("POST", postId, 1, READER)).isEqualTo(1);
         assertThat(vote("POST", postId, 0, READER)).isZero();
         String rootId = comment("{\"postId\": \"" + postId + "\", \"body\": \"Hay\"}", READER);
@@ -179,10 +179,6 @@ class CommentVoteApiIntegrationTest extends ContainerSupport {
         vote("POST", postId, 1, READER);
 
         assertThat(postField("$.myVote", READER)).isEqualTo(1);
-        DocumentContext contributors =
-                JsonPath.parse(get("/api/community/contributors", null).getBody());
-        assertThat(contributors.read("$[*].username", List.class))
-                .containsExactlyInAnyOrder("trang.hoang", "quang.le");
         assertThat(
                         JsonPath.parse(get(COMMENTS + "?postId=" + postId, AUTHOR).getBody())
                                 .read("$.items[0].myVote", Integer.class))

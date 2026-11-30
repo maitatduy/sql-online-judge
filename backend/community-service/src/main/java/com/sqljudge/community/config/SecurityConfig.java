@@ -58,9 +58,7 @@ public class SecurityConfig {
                                                 "/api/community/posts",
                                                 "/api/community/posts/*",
                                                 "/api/community/comments",
-                                                "/api/community/overview",
-                                                "/api/community/contributors",
-                                                "/api/community/problem-discussions")
+                                                "/api/community/overview")
                                         .permitAll()
                                         .anyRequest()
                                         .authenticated())

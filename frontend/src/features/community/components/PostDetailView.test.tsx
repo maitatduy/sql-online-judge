@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ToastProvider } from "@/components/shared/ToastProvider";
@@ -38,6 +38,25 @@ describe("chi tiết bài viết", () => {
         expect(await screen.findByRole("link", { name: "Đăng nhập" })).toHaveAttribute(
             "href",
             "/login?next=%2Fcommunity%2Fpost",
+        );
+    });
+
+    it("có breadcrumb Trang chủ, Cộng đồng, chuyên mục và tiêu đề bài", async () => {
+        renderPost();
+
+        const breadcrumb = within(await screen.findByRole("navigation", { name: "Đường dẫn" }));
+        expect(breadcrumb.getByRole("link", { name: "Trang chủ" })).toHaveAttribute("href", "/");
+        expect(breadcrumb.getByRole("link", { name: "Cộng đồng" })).toHaveAttribute(
+            "href",
+            "/community",
+        );
+        expect(breadcrumb.getByRole("link", { name: "Hỏi đáp" })).toHaveAttribute(
+            "href",
+            "/community?category=QUESTION",
+        );
+        expect(breadcrumb.getByText("LEFT JOIN trả về NULL ở cột đếm")).toHaveAttribute(
+            "aria-current",
+            "page",
         );
     });
 
