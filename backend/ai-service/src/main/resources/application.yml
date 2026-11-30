@@ -39,6 +39,9 @@ spring:
           community-service:
             connect-timeout: 1000
             read-timeout: 3000
+          submission-service:
+            connect-timeout: 1000
+            read-timeout: 3000
   security:
     oauth2:
       resourceserver:
@@ -69,6 +72,7 @@ sqljudge:
   contest-service-url: ${CONTEST_SERVICE_URL}
   auth-service-url: ${AUTH_SERVICE_URL}
   community-service-url: ${COMMUNITY_SERVICE_URL}
+  submission-service-url: ${SUBMISSION_SERVICE_URL}
   internal:
     api-token: ${INTERNAL_API_TOKEN}
   ai:
@@ -77,6 +81,7 @@ sqljudge:
     daily-message-limit: ${LLM_DAILY_MESSAGE_LIMIT}
     base-url: https://generativelanguage.googleapis.com
     max-output-tokens: 8192
+    thinking-level: low
     timeout: 60s
     history-messages: 20
 

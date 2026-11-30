@@ -15,6 +15,7 @@ final class ServiceStubs {
 
     static final UUID PROBLEM_ID = UUID.fromString("0192f3b0-0000-7000-8000-000000000184");
     static final UUID POST_ID = UUID.fromString("0192f3a0-0000-7000-9000-000000000002");
+    static final String ACCEPTED_CODE = "SELECT DISTINCT salary FROM employees";
     private static final String PROBLEMS_PATH = "/internal/problems/";
     private static final String CONTESTS_PATH = "/internal/contests/rated-participation/";
     private static final Set<String> SOLVERS = ConcurrentHashMap.newKeySet();
@@ -45,6 +46,7 @@ final class ServiceStubs {
             HttpServer server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
             server.createContext(PROBLEMS_PATH, ServiceStubs::problem);
             server.createContext(CONTESTS_PATH, ServiceStubs::participation);
+            server.createContext("/internal/submissions/accepted-code", ServiceStubs::acceptedCode);
             server.createContext("/internal/users", ServiceStubs::userNames);
             server.createContext("/api/community/posts/", ServiceStubs::communityPost);
             server.createContext("/api/community/comments", ServiceStubs::communityComments);
@@ -88,6 +90,10 @@ final class ServiceStubs {
 
     private static void problem(HttpExchange exchange) throws IOException {
         String path = exchange.getRequestURI().getPath();
+        if (path.equals(PROBLEMS_PATH + "assistant-catalog")) {
+            catalog(exchange);
+            return;
+        }
         if (!path.startsWith(PROBLEMS_PATH + PROBLEM_ID)) {
             respond(exchange, 404, "{\"code\":\"PROBLEM_NOT_FOUND\"}");
             return;
@@ -104,6 +110,38 @@ final class ServiceStubs {
                  "isSolved": %s}
                 """
                         .formatted(PROBLEM_ID, SOLVERS.contains(userId)));
+    }
+
+    private static void catalog(HttpExchange exchange) throws IOException {
+        String userId = exchange.getRequestURI().getQuery().replace("userId=", "");
+        respond(
+                exchange,
+                200,
+                """
+                [{"problemId": "%s", "number": 184, "slug": "highest-salary",
+                  "title": "Lương cao nhất", "difficulty": "MEDIUM", "topics": ["GROUP BY"],
+                  "isSolved": %s}]
+                """
+                        .formatted(PROBLEM_ID, SOLVERS.contains(userId)));
+    }
+
+    private static void acceptedCode(HttpExchange exchange) throws IOException {
+        boolean isSolved =
+                SOLVERS.stream()
+                        .anyMatch(
+                                solver ->
+                                        exchange.getRequestURI()
+                                                .getQuery()
+                                                .contains("userId=" + solver));
+        if (!isSolved) {
+            exchange.sendResponseHeaders(204, -1);
+            exchange.close();
+            return;
+        }
+        respond(
+                exchange,
+                200,
+                "{\"dialect\": \"POSTGRESQL\", \"code\": \"" + ACCEPTED_CODE + "\"}");
     }
 
     private static void participation(HttpExchange exchange) throws IOException {

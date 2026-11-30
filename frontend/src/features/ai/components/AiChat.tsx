@@ -73,9 +73,10 @@ export function AiChat({
             return;
         }
         const code = readCode && includeCode ? (readCode() ?? undefined) : undefined;
+        setQuestion("");
         ask.mutate(
             { conversationId, problemId, content: trimmed, code },
-            { onSuccess: () => setQuestion("") },
+            { onError: () => setQuestion((current) => current || trimmed) },
         );
     };
 
@@ -142,7 +143,11 @@ export function AiChat({
                         value={question}
                         onChange={(event) => setQuestion(event.target.value)}
                         onKeyDown={(event) => {
-                            if (event.key === "Enter" && !event.shiftKey) {
+                            if (
+                                event.key === "Enter" &&
+                                !event.shiftKey &&
+                                !event.nativeEvent.isComposing
+                            ) {
                                 event.preventDefault();
                                 send(question);
                             }
@@ -157,7 +162,7 @@ export function AiChat({
                                         type="checkbox"
                                         checked={includeCode}
                                         onChange={(event) => setIncludeCode(event.target.checked)}
-                                        className="size-4 accent-ai"
+                                        className="size-4 accent-brand"
                                     />
                                     Gửi kèm code
                                 </label>
@@ -170,7 +175,6 @@ export function AiChat({
                             type="submit"
                             size="sm"
                             disabled={!question.trim() || ask.isPending}
-                            className="bg-ai text-white hover:bg-ai/90"
                         >
                             <SendHorizontal aria-hidden="true" />
                             Gửi
@@ -202,7 +206,7 @@ function EmptyChat({ suggestions, onPick }: EmptyChatProps) {
                         key={suggestion}
                         type="button"
                         onClick={() => onPick(suggestion)}
-                        className="rounded-full border border-ai/40 px-3 py-1.5 text-sm text-ai hover:bg-ai-soft"
+                        className="rounded-full border border-brand/40 px-3 py-1.5 text-sm text-brand hover:bg-brand-soft"
                     >
                         {suggestion}
                     </button>

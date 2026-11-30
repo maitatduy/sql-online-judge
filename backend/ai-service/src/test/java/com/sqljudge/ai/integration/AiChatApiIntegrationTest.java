@@ -49,6 +49,7 @@ class AiChatApiIntegrationTest extends ContainerSupport {
         registry.add("sqljudge.problem-service-url", ServiceStubs::url);
         registry.add("sqljudge.contest-service-url", ServiceStubs::url);
         registry.add("sqljudge.auth-service-url", ServiceStubs::url);
+        registry.add("sqljudge.submission-service-url", ServiceStubs::url);
     }
 
     @BeforeEach
@@ -118,6 +119,135 @@ class AiChatApiIntegrationTest extends ContainerSupport {
                 JsonPath.parse(ask(conversationId, "Giờ thì sao?", null).getBody());
         assertThat(solved.read("$.answer.content", String.class)).isEqualTo(FULL_QUERY);
         assertThat(model.lastSystemPrompt()).contains("ĐÃ giải được");
+    }
+
+    @Test
+    @DisplayName("Chat chung biết danh sách bài; chỉ kèm đề và schema khi người dùng nhắc tới bài")
+    void send_generalChat_knowsCatalogAndMentionedProblem() {
+        String conversationId = start(null);
+
+        ask(conversationId, "Có những bài tập nào?", null);
+        assertThat(model.lastSystemPrompt())
+                .contains("Bài 184: Lương cao nhất")
+                .contains("chưa AC")
+                .doesNotContain("Tìm lương cao nhất mỗi phòng ban.");
+
+        ask(conversationId, "Nội dung bài 184 là gì?", null);
+        assertThat(model.lastSystemPrompt())
+                .contains("Tìm lương cao nhất mỗi phòng ban.")
+                .contains("employees(salary INTEGER)")
+                .contains("CHƯA giải được");
+    }
+
+    @Test
+    @DisplayName("Chat chung chặn lời giải của bài chưa AC đã nhắc trước đó, AC rồi thì cho xem")
+    void send_generalChatFollowUp_blocksUnsolvedProblemSolution() {
+        String conversationId = start(null);
+        ask(conversationId, "Bài luong cao nhat yêu cầu gì?", null);
+        model.willReply(AssistantReply.answered(FULL_QUERY));
+
+        DocumentContext blocked =
+                JsonPath.parse(ask(conversationId, "Giải luôn giúp mình", null).getBody());
+
+        assertThat(blocked.read("$.answer.content", String.class))
+                .isEqualTo(SolutionGuard.BLOCKED_REPLY);
+        assertThat(blocked.read("$.answer.isBlocked", Boolean.class)).isTrue();
+
+        ServiceStubs.solved(userId);
+        DocumentContext allowed =
+                JsonPath.parse(ask(conversationId, "Giải luôn giúp mình", null).getBody());
+        assertThat(allowed.read("$.answer.content", String.class)).isEqualTo(FULL_QUERY);
+    }
+
+    @Test
+    @DisplayName("Chat chung chặn khi chính câu trả lời giải một bài chưa AC, không chặn ví dụ SQL")
+    void send_generalChat_blocksReplyNamingUnsolvedProblemOnly() {
+        String conversationId = start(null);
+        model.willReply(AssistantReply.answered(FULL_QUERY));
+        DocumentContext example =
+                JsonPath.parse(ask(conversationId, "Cho ví dụ về GROUP BY", null).getBody());
+        assertThat(example.read("$.answer.content", String.class)).isEqualTo(FULL_QUERY);
+
+        model.willReply(AssistantReply.answered("Bài 184: Lương cao nhất. " + FULL_QUERY));
+        DocumentContext blocked =
+                JsonPath.parse(ask(conversationId, "Giải bài khó nhất đi", null).getBody());
+        assertThat(blocked.read("$.answer.content", String.class))
+                .isEqualTo(SolutionGuard.BLOCKED_REPLY);
+    }
+
+    @Test
+    @DisplayName("Đã AC thì gửi kèm code AC gần nhất để tối ưu, chưa AC thì không")
+    void send_onlySolvedProblem_includesAcceptedCode() {
+        String conversationId = start(ServiceStubs.PROBLEM_ID);
+        ask(conversationId, "Gợi ý giúp mình", null);
+        assertThat(model.lastSystemPrompt()).doesNotContain(ServiceStubs.ACCEPTED_CODE);
+
+        ServiceStubs.solved(userId);
+        ask(conversationId, "Tối ưu code cũ của mình", null);
+        assertThat(model.lastSystemPrompt()).contains(ServiceStubs.ACCEPTED_CODE);
+
+        String generalId = start(null);
+        ask(generalId, "Tối ưu code bài 184 của mình", null);
+        assertThat(model.lastSystemPrompt()).contains(ServiceStubs.ACCEPTED_CODE);
+    }
+
+    @Test
+    @DisplayName("Câu hỏi ngoài phạm vi nhận câu từ chối cố định, không lộ mã nội bộ")
+    void send_offTopicQuestion_getsFixedReply() {
+        String conversationId = start(null);
+        model.willReply(AssistantReply.answered("NGOAI_PHAM_VI"));
+
+        DocumentContext body =
+                JsonPath.parse(ask(conversationId, "Hôm nay thời tiết thế nào?", null).getBody());
+
+        assertThat(body.read("$.answer.content", String.class))
+                .contains("chỉ hỗ trợ lý thuyết SQL")
+                .doesNotContain("NGOAI_PHAM_VI");
+        assertThat(body.read("$.answer.isBlocked", Boolean.class)).isFalse();
+    }
+
+    @Test
+    @DisplayName("Câu trả lời được bỏ icon và ngoặc tròn trong câu văn, code giữ nguyên")
+    void send_answer_isCleanedUpOutsideCode() {
+        String conversationId = start(null);
+        model.willReply(AssistantReply.answered("✅ Dùng hàm tổng hợp (gộp dòng): `COUNT(*)`."));
+
+        DocumentContext body = JsonPath.parse(ask(conversationId, "COUNT là gì?", null).getBody());
+
+        assertThat(body.read("$.answer.content", String.class))
+                .isEqualTo("Dùng hàm tổng hợp, gộp dòng: `COUNT(*)`.");
+    }
+
+    @Test
+    @DisplayName("Xoá hội thoại của mình thì không còn thấy và không hỏi tiếp được; người khác 404")
+    void delete_ownConversation_hidesIt() {
+        String conversationId = start(null);
+        ask(conversationId, "NULL là gì?", null);
+        String path = "/api/ai/conversations/" + conversationId;
+        String stranger = TestJwts.token(UUID.randomUUID(), "LEARNER");
+
+        assertThat(exchange(HttpMethod.DELETE, path, null, null).getStatusCode())
+                .isEqualTo(HttpStatus.UNAUTHORIZED);
+        assertThat(exchange(HttpMethod.DELETE, path, null, stranger).getStatusCode())
+                .isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(
+                        send(HttpMethod.DELETE, "/api/ai/conversations/khong-phai-uuid", null)
+                                .getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(send(HttpMethod.DELETE, path, null).getStatusCode())
+                .isEqualTo(HttpStatus.NO_CONTENT);
+
+        assertThat(send(HttpMethod.GET, path, null).getStatusCode())
+                .isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(ask(conversationId, "Còn không?", null).getStatusCode())
+                .isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(send(HttpMethod.DELETE, path, null).getStatusCode())
+                .isEqualTo(HttpStatus.NOT_FOUND);
+        DocumentContext list =
+                JsonPath.parse(send(HttpMethod.GET, "/api/ai/conversations", null).getBody());
+        assertThat(list.read("$.totalItems", Integer.class)).isZero();
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM ai_messages", Integer.class))
+                .isEqualTo(2);
     }
 
     @Test

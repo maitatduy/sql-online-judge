@@ -5,13 +5,17 @@ import com.sqljudge.ai.config.AiProperties;
 import com.sqljudge.ai.entity.MessageRole;
 import com.sqljudge.common.error.ErrorCode;
 import com.sqljudge.common.exception.ServiceUnavailableException;
+import java.time.Duration;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
@@ -22,6 +26,9 @@ public class GeminiAssistantModel implements AssistantModel {
     private static final String API_KEY_HEADER = "x-goog-api-key";
     private static final Set<String> BLOCKED_FINISH_REASONS =
             Set.of("SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION");
+
+    private static final Pattern QUOTA =
+            Pattern.compile("\"quota(?:Id|Value)\"\s*:\s*\"([A-Za-z0-9-]+)\"");
 
     private final RestClient restClient;
     private final AiProperties properties;
@@ -40,9 +47,12 @@ public class GeminiAssistantModel implements AssistantModel {
                 new GenerateRequest(
                         new Content(null, List.of(new Part(systemPrompt))),
                         turns.stream().map(GeminiAssistantModel::contentOf).toList(),
-                        new GenerationConfig(properties.maxOutputTokens()));
+                        new GenerationConfig(
+                                properties.maxOutputTokens(),
+                                new ThinkingConfig(properties.thinkingLevel())));
+        long startedAt = System.nanoTime();
         try {
-            return toReply(
+            GenerateResponse response =
                     restClient
                             .post()
                             .uri("/v1beta/models/{model}:generateContent", properties.model())
@@ -50,12 +60,32 @@ public class GeminiAssistantModel implements AssistantModel {
                             .contentType(MediaType.APPLICATION_JSON)
                             .body(request)
                             .retrieve()
-                            .body(GenerateResponse.class));
+                            .body(GenerateResponse.class);
+            log.info(
+                    "llm_call_completed durationMs={} usage={}",
+                    Duration.ofNanos(System.nanoTime() - startedAt).toMillis(),
+                    response == null ? null : response.usageMetadata());
+            return toReply(response);
+        } catch (ResourceAccessException error) {
+            log.warn(
+                    "llm_connection_failed cause={}", String.valueOf(error.getMostSpecificCause()));
+            throw unavailable();
+        } catch (HttpClientErrorException.TooManyRequests error) {
+            log.warn("llm_quota_exceeded quotas={}", quotasOf(error.getResponseBodyAsString()));
+            throw unavailable();
         } catch (RestClientException error) {
             log.warn("llm_call_failed reason={}", error.getClass().getSimpleName());
-            throw new ServiceUnavailableException(
-                    ErrorCode.AI_UNAVAILABLE, "Trợ lý AI đang bận, vui lòng thử lại sau");
+            throw unavailable();
         }
+    }
+
+    private static ServiceUnavailableException unavailable() {
+        return new ServiceUnavailableException(
+                ErrorCode.AI_UNAVAILABLE, "Trợ lý AI đang bận, vui lòng thử lại sau");
+    }
+
+    private static List<String> quotasOf(String errorBody) {
+        return QUOTA.matcher(errorBody).results().map(quota -> quota.group(1)).toList();
     }
 
     private static Content contentOf(ChatTurn turn) {
@@ -94,9 +124,17 @@ public class GeminiAssistantModel implements AssistantModel {
 
     record Part(String text) {}
 
-    record GenerationConfig(int maxOutputTokens) {}
+    record GenerationConfig(int maxOutputTokens, ThinkingConfig thinkingConfig) {}
 
-    record GenerateResponse(List<Candidate> candidates, PromptFeedback promptFeedback) {}
+    record ThinkingConfig(String thinkingLevel) {}
+
+    record GenerateResponse(
+            List<Candidate> candidates,
+            PromptFeedback promptFeedback,
+            UsageMetadata usageMetadata) {}
+
+    record UsageMetadata(
+            Integer promptTokenCount, Integer thoughtsTokenCount, Integer candidatesTokenCount) {}
 
     record Candidate(Content content, String finishReason) {}
 

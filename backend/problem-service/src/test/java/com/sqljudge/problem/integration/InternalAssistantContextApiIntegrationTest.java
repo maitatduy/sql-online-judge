@@ -7,6 +7,7 @@ import com.jayway.jsonpath.JsonPath;
 import com.sqljudge.problem.entity.Dataset;
 import com.sqljudge.problem.entity.Problem;
 import com.sqljudge.problem.entity.ProblemProgressStatus;
+import com.sqljudge.problem.entity.ProblemVisibility;
 import com.sqljudge.problem.entity.UserProblemProgress;
 import com.sqljudge.problem.repository.DatasetRepository;
 import com.sqljudge.problem.repository.ProblemRepository;
@@ -41,11 +42,12 @@ class InternalAssistantContextApiIntegrationTest extends ContainerSupport {
     @Autowired private UserProblemProgressRepository progressRepository;
     @Autowired private JdbcTemplate jdbcTemplate;
 
+    private Dataset dataset;
     private Problem problem;
 
     @BeforeEach
     void seedProblem() {
-        Dataset dataset = datasetRepository.save(ProblemFixtures.companyDataset("cong-ty"));
+        dataset = datasetRepository.save(ProblemFixtures.companyDataset("cong-ty"));
         problem =
                 problemRepository.save(
                         ProblemFixtures.publishedProblem("highest-salary", 184, dataset));
@@ -90,15 +92,46 @@ class InternalAssistantContextApiIntegrationTest extends ContainerSupport {
                 .isEqualTo(HttpStatus.NOT_FOUND);
     }
 
+    @Test
+    @DisplayName("Danh mục chỉ có bài công khai, đúng trạng thái AC từng người, không kèm đề")
+    void catalog_listsPublicProblemsOnly() {
+        Problem contestOnly = ProblemFixtures.publishedProblem("contest-only", 185, dataset);
+        contestOnly.setVisibility(ProblemVisibility.CONTEST_ONLY);
+        problemRepository.save(contestOnly);
+        UUID solver = UUID.randomUUID();
+        progressRepository.save(
+                new UserProblemProgress(solver, problem.getId(), ProblemProgressStatus.SOLVED));
+
+        ResponseEntity<String> solved = catalog(solver, INTERNAL_TOKEN);
+        ResponseEntity<String> fresh = catalog(UUID.randomUUID(), INTERNAL_TOKEN);
+
+        assertThat(solved.getStatusCode()).isEqualTo(HttpStatus.OK);
+        DocumentContext body = JsonPath.parse(solved.getBody());
+        assertThat(body.read("$[*].slug", List.class)).containsExactly("highest-salary");
+        assertThat(body.read("$[0].number", Integer.class)).isEqualTo(184);
+        assertThat(body.read("$[0].isSolved", Boolean.class)).isTrue();
+        assertThat(JsonPath.parse(fresh.getBody()).read("$[0].isSolved", Boolean.class)).isFalse();
+        assertThat(solved.getBody())
+                .doesNotContain("statementMarkdown")
+                .doesNotContain(ProblemFixtures.HIDDEN_DATA_MARKER)
+                .doesNotContain(ProblemFixtures.REFERENCE_SOLUTION_MARKER);
+        assertThat(catalog(solver, null).getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    private ResponseEntity<String> catalog(UUID userId, String token) {
+        return get("/internal/problems/assistant-catalog?userId=" + userId, token);
+    }
+
     private ResponseEntity<String> context(UUID problemId, UUID userId, String token) {
+        return get(
+                "/internal/problems/" + problemId + "/assistant-context?userId=" + userId, token);
+    }
+
+    private ResponseEntity<String> get(String path, String token) {
         HttpHeaders headers = new HttpHeaders();
         if (token != null) {
             headers.set(INTERNAL_TOKEN_HEADER, token);
         }
-        return restTemplate.exchange(
-                "/internal/problems/" + problemId + "/assistant-context?userId=" + userId,
-                HttpMethod.GET,
-                new HttpEntity<>(headers),
-                String.class);
+        return restTemplate.exchange(path, HttpMethod.GET, new HttpEntity<>(headers), String.class);
     }
 }

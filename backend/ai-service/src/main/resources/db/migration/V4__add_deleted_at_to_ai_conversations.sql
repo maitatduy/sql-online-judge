@@ -1,0 +1,2 @@
+ALTER TABLE ai_conversations
+    ADD COLUMN deleted_at DATETIME(6) NULL;

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sqljudge.ai.config.AiProperties;
 import com.sqljudge.ai.entity.MessageRole;
+import com.sqljudge.ai.service.AssistantModel;
 import com.sqljudge.ai.service.AssistantReply;
 import com.sqljudge.ai.service.ChatTurn;
 import com.sqljudge.ai.service.GeminiAssistantModel;
@@ -20,8 +21,12 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.web.client.RestClient;
 
+@ExtendWith(OutputCaptureExtension.class)
 class GeminiAssistantModelTest {
 
     private static final List<ChatTurn> TURNS =
@@ -84,7 +89,8 @@ class GeminiAssistantModelTest {
         assertThat(requestBody.get())
                 .contains("\"systemInstruction\":{\"parts\":[{\"text\":\"Chỉ gợi ý.\"}]}")
                 .contains("{\"role\":\"model\",\"parts\":[{\"text\":\"GROUP BY.\"}]}")
-                .contains("\"maxOutputTokens\":512");
+                .contains("\"maxOutputTokens\":512")
+                .contains("\"thinkingConfig\":{\"thinkingLevel\":\"low\"}");
     }
 
     @Test
@@ -99,10 +105,29 @@ class GeminiAssistantModelTest {
 
     @Test
     @DisplayName("Gemini lỗi hoặc hết hạn mức thì báo trợ lý AI đang bận")
-    void reply_upstreamError_isServiceUnavailable() {
-        respond(429, "{\"error\": {\"status\": \"RESOURCE_EXHAUSTED\"}}");
+    void reply_upstreamError_isServiceUnavailable(CapturedOutput output) {
+        respond(
+                429,
+                """
+                {"error": {"message": "noi-dung-rieng", "details": [{"violations": [
+                  {"quotaId": "RequestsPerDay-FreeTier", "quotaValue": "20"}]}]}}
+                """);
 
         assertThatThrownBy(() -> model().reply("x", TURNS))
+                .isInstanceOf(ServiceUnavailableException.class);
+        assertThat(output)
+                .contains("llm_quota_exceeded quotas=[RequestsPerDay-FreeTier, 20]")
+                .doesNotContain("noi-dung-rieng")
+                .doesNotContain("secret-key");
+    }
+
+    @Test
+    @DisplayName("Mất kết nối tới Gemini thì báo trợ lý AI đang bận")
+    void reply_connectionFailure_isServiceUnavailable() {
+        AssistantModel model = model();
+        server.stop(0);
+
+        assertThatThrownBy(() -> model.reply("x", TURNS))
                 .isInstanceOf(ServiceUnavailableException.class);
     }
 
@@ -120,6 +145,7 @@ class GeminiAssistantModelTest {
                         "http://localhost:" + server.getAddress().getPort(),
                         10,
                         512,
+                        "low",
                         Duration.ofSeconds(5),
                         20));
     }

@@ -26,10 +26,15 @@ public class AssistantChat {
     private static final String REFUSED_REPLY =
             "Mình không thể hỗ trợ yêu cầu này. Bạn thử hỏi về SQL theo cách khác nhé.";
 
+    private static final String OFF_TOPIC_REPLY =
+            "Mình chỉ hỗ trợ lý thuyết SQL và các bài tập trên SQL Judge. Bạn hãy hỏi về một khái"
+                    + " niệm SQL hoặc một bài tập cụ thể nhé.";
+
     private final ConversationStore conversationStore;
     private final AiQuotaService quotaService;
     private final AssistantModel assistantModel;
     private final ProblemServiceClient problemServiceClient;
+    private final ChatScopeResolver chatScopeResolver;
     private final ContestLock contestLock;
 
     public ConversationSummaryResponse start(UUID problemId) {
@@ -47,27 +52,12 @@ public class AssistantChat {
         UUID userId = SecurityUtils.requireCurrentUser().id();
         contestLock.ensureNotInRatedContest(userId);
         ConversationSnapshot snapshot = conversationStore.snapshot(conversationId, userId);
-        ProblemContext problem =
-                snapshot.problemId() == null
-                        ? null
-                        : problemServiceClient.assistantContext(snapshot.problemId(), userId);
         String question = AssistantPrompts.userTurn(request.content(), request.code());
+        ChatScope scope = chatScopeResolver.resolve(snapshot, userId, question);
         quotaService.consume(userId);
-        AssistantReply reply = askModel(userId, snapshot, problem, question);
-        boolean revealsSolution =
-                problem != null
-                        && !problem.isSolved()
-                        && SolutionGuard.revealsSolution(reply.text());
-        BlockReason blockReason =
-                reply.isRefused()
-                        ? BlockReason.MODEL_REFUSAL
-                        : revealsSolution ? BlockReason.SOLUTION_REVEAL : null;
-        String answer =
-                blockReason == BlockReason.MODEL_REFUSAL
-                        ? REFUSED_REPLY
-                        : blockReason == BlockReason.SOLUTION_REVEAL
-                                ? SolutionGuard.BLOCKED_REPLY
-                                : reply.text();
+        AssistantReply reply = askModel(userId, snapshot, scope, question);
+        BlockReason blockReason = blockReasonOf(reply, scope);
+        String answer = answerOf(reply, blockReason);
         Exchange exchange =
                 conversationStore.append(conversationId, userId, question, answer, blockReason);
         log.info(
@@ -78,12 +68,31 @@ public class AssistantChat {
                 exchange.question(), exchange.answer(), quotaService.usage(userId));
     }
 
+    private static BlockReason blockReasonOf(AssistantReply reply, ChatScope scope) {
+        if (reply.isRefused()) {
+            return BlockReason.MODEL_REFUSAL;
+        }
+        return scope.isSolutionRevealedBy(reply.text()) ? BlockReason.SOLUTION_REVEAL : null;
+    }
+
+    private static String answerOf(AssistantReply reply, BlockReason blockReason) {
+        if (blockReason == BlockReason.MODEL_REFUSAL) {
+            return REFUSED_REPLY;
+        }
+        if (blockReason == BlockReason.SOLUTION_REVEAL) {
+            return SolutionGuard.BLOCKED_REPLY;
+        }
+        return reply.text().contains(AssistantPrompts.OFF_TOPIC_MARKER)
+                ? OFF_TOPIC_REPLY
+                : ReplyFormatter.format(reply.text());
+    }
+
     private AssistantReply askModel(
-            UUID userId, ConversationSnapshot snapshot, ProblemContext problem, String question) {
+            UUID userId, ConversationSnapshot snapshot, ChatScope scope, String question) {
         List<ChatTurn> turns = new ArrayList<>(snapshot.history());
         turns.add(new ChatTurn(MessageRole.USER, question));
         try {
-            return assistantModel.reply(AssistantPrompts.systemPrompt(problem), turns);
+            return assistantModel.reply(scope.systemPrompt(), turns);
         } catch (RuntimeException error) {
             quotaService.refund(userId);
             throw error;

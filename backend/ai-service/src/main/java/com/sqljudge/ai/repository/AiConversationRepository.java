@@ -8,5 +8,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface AiConversationRepository extends JpaRepository<AiConversation, UUID> {
 
-    Page<AiConversation> findByUserIdOrderByLastMessageAtDesc(UUID userId, Pageable pageable);
+    Page<AiConversation> findByUserIdAndDeletedAtIsNullOrderByLastMessageAtDesc(
+            UUID userId, Pageable pageable);
 }
