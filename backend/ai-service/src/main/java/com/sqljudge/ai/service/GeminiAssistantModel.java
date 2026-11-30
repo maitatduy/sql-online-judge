@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
@@ -51,11 +52,19 @@ public class GeminiAssistantModel implements AssistantModel {
                             .body(request)
                             .retrieve()
                             .body(GenerateResponse.class));
+        } catch (ResourceAccessException error) {
+            log.warn(
+                    "llm_connection_failed cause={}", String.valueOf(error.getMostSpecificCause()));
+            throw unavailable();
         } catch (RestClientException error) {
             log.warn("llm_call_failed reason={}", error.getClass().getSimpleName());
-            throw new ServiceUnavailableException(
-                    ErrorCode.AI_UNAVAILABLE, "Trợ lý AI đang bận, vui lòng thử lại sau");
+            throw unavailable();
         }
+    }
+
+    private static ServiceUnavailableException unavailable() {
+        return new ServiceUnavailableException(
+                ErrorCode.AI_UNAVAILABLE, "Trợ lý AI đang bận, vui lòng thử lại sau");
     }
 
     private static Content contentOf(ChatTurn turn) {

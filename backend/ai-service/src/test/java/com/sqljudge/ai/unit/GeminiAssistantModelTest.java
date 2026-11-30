@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.sqljudge.ai.config.AiProperties;
 import com.sqljudge.ai.entity.MessageRole;
+import com.sqljudge.ai.service.AssistantModel;
 import com.sqljudge.ai.service.AssistantReply;
 import com.sqljudge.ai.service.ChatTurn;
 import com.sqljudge.ai.service.GeminiAssistantModel;
@@ -103,6 +104,16 @@ class GeminiAssistantModelTest {
         respond(429, "{\"error\": {\"status\": \"RESOURCE_EXHAUSTED\"}}");
 
         assertThatThrownBy(() -> model().reply("x", TURNS))
+                .isInstanceOf(ServiceUnavailableException.class);
+    }
+
+    @Test
+    @DisplayName("Mất kết nối tới Gemini thì báo trợ lý AI đang bận")
+    void reply_connectionFailure_isServiceUnavailable() {
+        AssistantModel model = model();
+        server.stop(0);
+
+        assertThatThrownBy(() -> model.reply("x", TURNS))
                 .isInstanceOf(ServiceUnavailableException.class);
     }
 
