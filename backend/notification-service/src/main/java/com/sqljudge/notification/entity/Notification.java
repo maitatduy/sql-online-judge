@@ -20,7 +20,9 @@ import lombok.NoArgsConstructor;
                     name = "uk_notifications_event_id_user_id",
                     columnList = "event_id, user_id",
                     unique = true),
-            @Index(name = "idx_notifications_user_id_id", columnList = "user_id, id"),
+            @Index(
+                    name = "idx_notifications_user_id_occurred_at_id",
+                    columnList = "user_id, occurred_at, id"),
             @Index(name = "idx_notifications_user_id_read_at", columnList = "user_id, read_at")
         })
 @Getter
@@ -43,6 +45,9 @@ public class Notification extends BaseEntity {
     @Column(name = "link", length = 300)
     private String link;
 
+    @Column(name = "occurred_at", nullable = false, updatable = false)
+    private Instant occurredAt;
+
     @Column(name = "read_at")
     private Instant readAt;
 
@@ -50,6 +55,7 @@ public class Notification extends BaseEntity {
         Notification notification = new Notification();
         notification.userId = draft.userId();
         notification.eventId = draft.eventId();
+        notification.occurredAt = draft.occurredAt();
         notification.type = draft.type();
         notification.title = draft.title();
         notification.link = draft.link();
@@ -63,5 +69,10 @@ public class Notification extends BaseEntity {
     }
 
     public record NewNotification(
-            UUID userId, UUID eventId, NotificationType type, String title, String link) {}
+            UUID userId,
+            UUID eventId,
+            Instant occurredAt,
+            NotificationType type,
+            String title,
+            String link) {}
 }

@@ -27,9 +27,9 @@ public class NotificationFeed {
         PageRequest page = PageRequest.of(0, size);
         List<Notification> items =
                 cursor == null
-                        ? notificationRepository.findByUserIdOrderByIdDesc(userId, page)
-                        : notificationRepository.findByUserIdAndIdLessThanOrderByIdDesc(
-                                userId, cursor, page);
+                        ? notificationRepository.findByUserIdOrderByOccurredAtDescIdDesc(
+                                userId, page)
+                        : notificationRepository.findPageAfter(userId, cursor, page);
         String nextCursor =
                 items.size() < size ? null : items.get(items.size() - 1).getId().toString();
         return new NotificationFeedResponse(

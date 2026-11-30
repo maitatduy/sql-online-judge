@@ -144,7 +144,8 @@ class EmailAndAnnouncementIntegrationTest extends ContainerSupport {
 
     private static String published(UUID authorId) {
         return """
-        {"eventId": "%s", "slug": "top-earners", "title": "Top lương", "authorId": "%s"}
+        {"eventId": "%s", "occurredAt": "2026-11-24T08:00:00Z", "slug": "top-earners",
+         "title": "Top lương", "authorId": "%s"}
         """
                 .formatted(UUID.randomUUID(), authorId);
     }

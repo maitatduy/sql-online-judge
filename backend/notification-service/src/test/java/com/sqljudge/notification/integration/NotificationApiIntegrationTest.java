@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.JsonPath;
 import com.sqljudge.notification.event.NotificationEventConsumer;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -66,25 +67,28 @@ class NotificationApiIntegrationTest extends ContainerSupport {
         consumer.onCommented(commented);
         consumer.onReportResolved(
                 """
-                {"eventId": "%s", "targetType": "COMMENT", "targetId": "%s",
+                {"eventId": "%s", "occurredAt": "2026-11-24T08:01:00Z",
+                 "targetType": "COMMENT", "targetId": "%s",
                  "authorId": "%s", "action": "REMOVE"}
                 """
                         .formatted(UUID.randomUUID(), UUID.randomUUID(), userId));
         consumer.onReportResolved(
                 """
-                {"eventId": "%s", "targetType": "POST", "targetId": "%s",
+                {"eventId": "%s", "occurredAt": "2026-11-24T08:01:30Z",
+                 "targetType": "POST", "targetId": "%s",
                  "authorId": "%s", "action": "DISMISS"}
                 """
                         .formatted(UUID.randomUUID(), UUID.randomUUID(), userId));
         consumer.onProblemPublished(
                 """
-                {"eventId": "%s", "problemId": "%s", "number": 12, "slug": "top-earners",
+                {"eventId": "%s", "occurredAt": "2026-11-24T08:02:00Z",
+                 "problemId": "%s", "number": 12, "slug": "top-earners",
                  "title": "Top lương", "difficulty": "EASY", "authorId": "%s"}
                 """
                         .formatted(UUID.randomUUID(), UUID.randomUUID(), userId));
         consumer.onRatingUpdated(
                 """
-                {"eventId": "%s", "contestId": "%s",
+                {"eventId": "%s", "occurredAt": "2026-11-24T08:03:00Z", "contestId": "%s",
                  "changes": [{"userId": "%s", "newRating": 1512, "delta": -38},
                              {"userId": "%s", "newRating": 1600, "delta": 12}]}
                 """
@@ -144,12 +148,55 @@ class NotificationApiIntegrationTest extends ContainerSupport {
                 .isEqualTo(1);
     }
 
+    @Test
+    @DisplayName("Event đến muộn hiện đúng lúc xảy ra và nằm đúng thứ tự thời gian")
+    void feed_lateEvent_usesOccurredAtForTimeAndOrder() throws Exception {
+        publish(userId, "Mới", "2026-11-28T10:00:00Z");
+        publish(userId, "Cũ đến muộn", "2026-11-25T06:02:01Z");
+
+        DocumentContext feed = JsonPath.parse(get("/api/notifications").getBody());
+
+        assertThat(feed.read("$.items[*].createdAt", List.class))
+                .containsExactly("2026-11-28T10:00:00Z", "2026-11-25T06:02:01Z");
+        assertThat(feed.read("$.items[1].title", String.class)).contains("Cũ đến muộn");
+    }
+
+    @Test
+    @DisplayName("Tải thêm không trùng, không sót khi nhiều thông báo cùng thời điểm hoặc đến muộn")
+    void feed_sameOccurredAt_paginatesWithoutGapsOrDuplicates() throws Exception {
+        publish(userId, "Cũ nhất", "2026-11-20T00:00:00Z");
+        for (int index = 0; index < 3; index++) {
+            publish(userId, "Cùng lúc " + index, "2026-11-25T00:00:00Z");
+        }
+        publish(userId, "Đến muộn", "2026-11-22T00:00:00Z");
+        publish(UUID.randomUUID(), "Của người khác", "2026-11-21T00:00:00Z");
+
+        List<String> titles = new ArrayList<>();
+        String cursor = null;
+        do {
+            String suffix = cursor == null ? "" : "&cursor=" + cursor;
+            DocumentContext page =
+                    JsonPath.parse(get("/api/notifications?size=2" + suffix).getBody());
+            titles.addAll(page.<List<String>>read("$.items[*].title"));
+            cursor = page.read("$.nextCursor", String.class);
+        } while (cursor != null);
+
+        assertThat(titles).hasSize(5).doesNotHaveDuplicates();
+        assertThat(titles.get(3)).contains("Đến muộn");
+        assertThat(titles.get(4)).contains("Cũ nhất");
+    }
+
     private void publish(UUID recipient) throws Exception {
+        publish(recipient, "Bài", "2026-11-24T08:00:00Z");
+    }
+
+    private void publish(UUID recipient, String title, String occurredAt) throws Exception {
         consumer.onProblemPublished(
                 """
-                {"eventId": "%s", "slug": "bai", "title": "Bài", "authorId": "%s"}
+                {"eventId": "%s", "occurredAt": "%s", "slug": "bai", "title": "%s",
+                 "authorId": "%s"}
                 """
-                        .formatted(UUID.randomUUID(), recipient));
+                        .formatted(UUID.randomUUID(), occurredAt, title, recipient));
     }
 
     private long unread() {

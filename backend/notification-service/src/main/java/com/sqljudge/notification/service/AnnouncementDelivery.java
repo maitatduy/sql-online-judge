@@ -57,6 +57,7 @@ public class AnnouncementDelivery {
                                 new NewNotification(
                                         userId,
                                         announcement.id(),
+                                        announcement.createdAt(),
                                         NotificationType.ANNOUNCEMENT,
                                         announcement.title(),
                                         announcement.link()))

@@ -25,6 +25,7 @@ public final class NotificationDrafts {
                 new NewNotification(
                         event.recipientId(),
                         event.eventId(),
+                        event.occurredAt(),
                         NotificationType.COMMENT_REPLY,
                         isProblemThread
                                 ? "Có người trả lời bình luận của bạn trong thảo luận bài tập"
@@ -46,6 +47,7 @@ public final class NotificationDrafts {
                 new NewNotification(
                         event.authorId(),
                         event.eventId(),
+                        event.occurredAt(),
                         NotificationType.CONTENT_REMOVED,
                         target + " của bạn đã bị gỡ vì vi phạm quy định cộng đồng",
                         null));
@@ -56,6 +58,7 @@ public final class NotificationDrafts {
                 new NewNotification(
                         event.authorId(),
                         event.eventId(),
+                        event.occurredAt(),
                         NotificationType.PROBLEM_PUBLISHED,
                         "Bài \"" + event.title() + "\" đã được duyệt và xuất bản",
                         "/problems/" + event.slug()));
@@ -69,6 +72,7 @@ public final class NotificationDrafts {
                                 new NewNotification(
                                         change.userId(),
                                         event.eventId(),
+                                        event.occurredAt(),
                                         NotificationType.RATING_CHANGED,
                                         "Rating của bạn "
                                                 + (change.delta() >= 0 ? "tăng " : "giảm ")

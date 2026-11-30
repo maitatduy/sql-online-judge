@@ -15,10 +15,16 @@ public interface NotificationRepository extends JpaRepository<Notification, UUID
 
     boolean existsByEventIdAndUserId(UUID eventId, UUID userId);
 
-    List<Notification> findByUserIdOrderByIdDesc(UUID userId, Pageable pageable);
+    List<Notification> findByUserIdOrderByOccurredAtDescIdDesc(UUID userId, Pageable pageable);
 
-    List<Notification> findByUserIdAndIdLessThanOrderByIdDesc(
-            UUID userId, UUID before, Pageable pageable);
+    @Query(
+            "SELECT n FROM Notification n, Notification last"
+                    + " WHERE last.id = :cursor AND last.userId = :userId AND n.userId = :userId"
+                    + " AND (n.occurredAt < last.occurredAt"
+                    + " OR (n.occurredAt = last.occurredAt AND n.id < last.id))"
+                    + " ORDER BY n.occurredAt DESC, n.id DESC")
+    List<Notification> findPageAfter(
+            @Param("userId") UUID userId, @Param("cursor") UUID cursor, Pageable pageable);
 
     long countByUserIdAndReadAtIsNull(UUID userId);
 

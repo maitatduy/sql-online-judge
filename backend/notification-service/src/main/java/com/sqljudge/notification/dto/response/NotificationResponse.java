@@ -21,6 +21,6 @@ public record NotificationResponse(
                 notification.getTitle(),
                 notification.getLink(),
                 notification.getReadAt() != null,
-                notification.getCreatedAt());
+                notification.getOccurredAt());
     }
 }
