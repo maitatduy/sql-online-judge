@@ -95,7 +95,7 @@ function PostArticle({ post }: { post: PostDetail }) {
     };
 
     return (
-        <div className="mx-auto flex w-full max-w-[880px] flex-col gap-6">
+        <div className="flex flex-col gap-6">
             <Breadcrumb
                 items={[
                     { label: "Trang chủ", href: ROUTES.home },

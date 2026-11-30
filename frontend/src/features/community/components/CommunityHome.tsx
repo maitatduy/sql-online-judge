@@ -34,7 +34,7 @@ export function CommunityHome() {
     return (
         <main
             id={MAIN_CONTENT_ID}
-            className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 pt-6 pb-16 md:px-6"
+            className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 pt-6 pb-16 md:px-6"
         >
             <Breadcrumb
                 items={[{ label: "Trang chủ", href: ROUTES.home }, { label: "Cộng đồng" }]}
