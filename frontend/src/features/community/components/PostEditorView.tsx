@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import type { ReactNode } from "react";
 
 import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -17,13 +18,29 @@ import { PostEditor } from "./PostEditor";
 
 function Loading() {
     return (
-        <div
-            role="status"
-            aria-label="Đang tải"
-            className="mx-auto flex w-full max-w-[880px] flex-col gap-4"
-        >
+        <div role="status" aria-label="Đang tải" className="flex flex-col gap-4">
             <Skeleton className="h-10 w-1/3" />
             <Skeleton className="h-96" />
+        </div>
+    );
+}
+
+interface EditorFrameProps {
+    title: string;
+    children: ReactNode;
+}
+
+function EditorFrame({ title, children }: EditorFrameProps) {
+    return (
+        <div className="flex flex-col gap-5">
+            <Breadcrumb
+                items={[
+                    { label: "Trang chủ", href: ROUTES.home },
+                    { label: "Cộng đồng", href: ROUTES.community },
+                    { label: title },
+                ]}
+            />
+            {children}
         </div>
     );
 }
@@ -58,16 +75,9 @@ function NewPostContent() {
 
 export function NewPostView() {
     return (
-        <div className="mx-auto flex w-full max-w-[880px] flex-col gap-5">
-            <Breadcrumb
-                items={[
-                    { label: "Trang chủ", href: ROUTES.home },
-                    { label: "Cộng đồng", href: ROUTES.community },
-                    { label: "Viết bài" },
-                ]}
-            />
+        <EditorFrame title="Viết bài">
             <NewPostContent />
-        </div>
+        </EditorFrame>
     );
 }
 
@@ -75,7 +85,7 @@ interface EditPostViewProps {
     postId: string;
 }
 
-export function EditPostView({ postId }: EditPostViewProps) {
+function EditPostContent({ postId }: EditPostViewProps) {
     const { data: currentUser, isPending: isUserPending } = useCurrentUser();
     const { data: post, error, isPending, refetch } = usePost(postId);
 
@@ -99,4 +109,12 @@ export function EditPostView({ postId }: EditPostViewProps) {
         return <EmptyState title="Bạn chỉ sửa được bài viết của mình" />;
     }
     return <PostEditor post={post} />;
+}
+
+export function EditPostView({ postId }: EditPostViewProps) {
+    return (
+        <EditorFrame title="Sửa bài viết">
+            <EditPostContent postId={postId} />
+        </EditorFrame>
+    );
 }

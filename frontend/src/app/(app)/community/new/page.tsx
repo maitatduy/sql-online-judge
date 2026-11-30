@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Viết bài - Cộng đồng" };
 
 export default function NewPostPage() {
     return (
-        <main id={MAIN_CONTENT_ID} className="px-4 pt-6 pb-16 md:px-6">
+        <main id={MAIN_CONTENT_ID} className="mx-auto w-full max-w-7xl px-4 pt-6 pb-16 md:px-6">
             <Suspense>
                 <NewPostView />
             </Suspense>
