@@ -10,5 +10,6 @@ public record AiProperties(
         String baseUrl,
         int dailyMessageLimit,
         int maxOutputTokens,
+        String thinkingLevel,
         Duration timeout,
         int historyMessages) {}

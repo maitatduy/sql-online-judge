@@ -15,6 +15,7 @@ sqljudge:
   contest-service-url: http://localhost:1
   auth-service-url: http://localhost:1
   community-service-url: http://localhost:1
+  submission-service-url: http://localhost:1
   internal:
     api-token: test-internal-token
   ai:

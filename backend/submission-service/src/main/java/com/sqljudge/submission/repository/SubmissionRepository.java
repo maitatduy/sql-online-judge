@@ -57,6 +57,10 @@ public interface SubmissionRepository extends JpaRepository<Submission, UUID> {
 
     Optional<Submission> findByIdAndUserIdAndDeletedAtIsNull(UUID id, UUID userId);
 
+    Optional<Submission>
+            findFirstByUserIdAndProblemIdAndVerdictAndDeletedAtIsNullOrderByCreatedAtDesc(
+                    UUID userId, UUID problemId, Verdict verdict);
+
     @Query(
             value = HISTORY_SELECT + OWN_HISTORY_OF_PROBLEM + " ORDER BY s.id DESC",
             countQuery = "SELECT COUNT(s) FROM Submission s" + OWN_HISTORY_OF_PROBLEM)

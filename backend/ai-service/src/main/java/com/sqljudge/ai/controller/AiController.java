@@ -21,6 +21,7 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -77,6 +78,16 @@ public class AiController {
     @ApiResponse(responseCode = "404", description = "Không có hội thoại hoặc không phải của tôi")
     public ConversationDetailResponse detail(@PathVariable UUID conversationId) {
         return conversationStore.detail(conversationId, SecurityUtils.requireCurrentUser().id());
+    }
+
+    @DeleteMapping("/conversations/{conversationId}")
+    @Operation(summary = "Xoá một hội thoại của tôi")
+    @ApiResponse(responseCode = "204", description = "Đã xoá")
+    @ApiResponse(responseCode = "401", description = "Chưa đăng nhập")
+    @ApiResponse(responseCode = "404", description = "Không có hội thoại hoặc không phải của tôi")
+    public ResponseEntity<Void> delete(@PathVariable UUID conversationId) {
+        conversationStore.delete(conversationId, SecurityUtils.requireCurrentUser().id());
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/conversations/{conversationId}/messages")

@@ -38,6 +38,9 @@ public class AiConversation extends BaseEntity {
     @Column(name = "last_message_at", nullable = false)
     private Instant lastMessageAt;
 
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
+
     public static AiConversation start(UUID userId, ProblemRef problem, Instant now) {
         AiConversation conversation = new AiConversation();
         conversation.userId = userId;
@@ -50,8 +53,12 @@ public class AiConversation extends BaseEntity {
         return conversation;
     }
 
-    public boolean isOwnedBy(UUID candidate) {
-        return userId.equals(candidate);
+    public boolean isVisibleTo(UUID candidate) {
+        return deletedAt == null && userId.equals(candidate);
+    }
+
+    public void delete(Instant now) {
+        deletedAt = now;
     }
 
     public void messageAdded(String firstQuestion, boolean isFirstMessage, Instant now) {

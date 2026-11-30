@@ -1,8 +1,10 @@
 package com.sqljudge.ai.service;
 
+import com.sqljudge.ai.client.AcceptedCode;
 import com.sqljudge.ai.client.CatalogProblem;
 import com.sqljudge.ai.client.ProblemContext;
 import com.sqljudge.ai.client.ProblemServiceClient;
+import com.sqljudge.ai.client.SubmissionServiceClient;
 import com.sqljudge.ai.entity.MessageRole;
 import com.sqljudge.ai.service.ConversationStore.ConversationSnapshot;
 import java.util.LinkedHashSet;
@@ -19,6 +21,7 @@ class ChatScopeResolver {
     private static final int MAX_DETAILED_PROBLEMS = 3;
 
     private final ProblemServiceClient problemServiceClient;
+    private final SubmissionServiceClient submissionServiceClient;
 
     ChatScope resolve(ConversationSnapshot snapshot, UUID userId, String question) {
         return snapshot.problemId() == null
@@ -27,24 +30,30 @@ class ChatScopeResolver {
     }
 
     private ChatScope problemScope(UUID problemId, UUID userId) {
-        ProblemContext problem = problemServiceClient.assistantContext(problemId, userId);
+        ProblemBrief brief = briefOf(problemId, userId);
         return new ChatScope(
-                AssistantPrompts.problemPrompt(problem), !problem.isSolved(), List.of());
+                AssistantPrompts.problemPrompt(brief), !brief.problem().isSolved(), List.of());
+    }
+
+    private ProblemBrief briefOf(UUID problemId, UUID userId) {
+        ProblemContext problem = problemServiceClient.assistantContext(problemId, userId);
+        List<AcceptedCode> acceptedCodes =
+                problem.isSolved()
+                        ? submissionServiceClient.acceptedCode(problemId, userId).stream().toList()
+                        : List.of();
+        return new ProblemBrief(problem, acceptedCodes);
     }
 
     private ChatScope generalScope(List<ChatTurn> history, UUID userId, String question) {
         List<CatalogProblem> catalog = problemServiceClient.assistantCatalog(userId);
         Set<CatalogProblem> discussed = discussedProblems(history, question, catalog);
-        List<ProblemContext> details =
+        List<ProblemBrief> briefs =
                 discussed.stream()
                         .limit(MAX_DETAILED_PROBLEMS)
-                        .map(
-                                problem ->
-                                        problemServiceClient.assistantContext(
-                                                problem.problemId(), userId))
+                        .map(problem -> briefOf(problem.problemId(), userId))
                         .toList();
         return new ChatScope(
-                AssistantPrompts.generalPrompt(catalog, details),
+                AssistantPrompts.generalPrompt(catalog, briefs),
                 discussed.stream().anyMatch(problem -> !problem.isSolved()),
                 catalog);
     }

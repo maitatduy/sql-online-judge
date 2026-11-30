@@ -81,6 +81,48 @@ class SubmissionCodeApiIntegrationTest extends ContainerSupport {
                 .isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
+    @Test
+    @DisplayName("API nội bộ trả code AC mới nhất của đúng người, không có AC thì 204")
+    void acceptedCode_returnsLatestAcceptedOfUser() {
+        String older = storeSubmission(TestJwts.LEARNER_ID);
+        String newer = storeSubmission(TestJwts.LEARNER_ID);
+        storeSubmission(TestJwts.LEARNER_ID);
+        markAccepted(older, "SELECT 1", 2);
+        markAccepted(newer, "SELECT 2", 1);
+
+        ResponseEntity<String> response = acceptedCode(TestJwts.LEARNER_ID, "test-internal-token");
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        DocumentContext body = JsonPath.parse(response.getBody());
+        assertThat(body.read("$.code", String.class)).isEqualTo("SELECT 2");
+        assertThat(body.read("$.dialect", String.class)).isEqualTo("MYSQL");
+        assertThat(acceptedCode(UUID.randomUUID(), "test-internal-token").getStatusCode())
+                .isEqualTo(HttpStatus.NO_CONTENT);
+        assertThat(acceptedCode(TestJwts.LEARNER_ID, null).getStatusCode())
+                .isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
+
+    private void markAccepted(String id, String code, int hoursAgo) {
+        jdbcTemplate.update(
+                "UPDATE submissions SET verdict = 'AC', code = ?,"
+                        + " created_at = NOW(6) - INTERVAL ? HOUR WHERE id = UUID_TO_BIN(?)",
+                code,
+                hoursAgo,
+                id);
+    }
+
+    private ResponseEntity<String> acceptedCode(UUID userId, String token) {
+        HttpHeaders headers = new HttpHeaders();
+        if (token != null) {
+            headers.set("X-Internal-Token", token);
+        }
+        return restTemplate.exchange(
+                "/internal/submissions/accepted-code?problemId=" + PROBLEM_ID + "&userId=" + userId,
+                HttpMethod.GET,
+                new HttpEntity<>(headers),
+                String.class);
+    }
+
     private String storeSubmission(UUID userId) {
         String id = UUID.randomUUID().toString();
         jdbcTemplate.update(

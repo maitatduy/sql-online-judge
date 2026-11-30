@@ -41,7 +41,9 @@ public class GeminiAssistantModel implements AssistantModel {
                 new GenerateRequest(
                         new Content(null, List.of(new Part(systemPrompt))),
                         turns.stream().map(GeminiAssistantModel::contentOf).toList(),
-                        new GenerationConfig(properties.maxOutputTokens()));
+                        new GenerationConfig(
+                                properties.maxOutputTokens(),
+                                new ThinkingConfig(properties.thinkingLevel())));
         try {
             return toReply(
                     restClient
@@ -103,7 +105,9 @@ public class GeminiAssistantModel implements AssistantModel {
 
     record Part(String text) {}
 
-    record GenerationConfig(int maxOutputTokens) {}
+    record GenerationConfig(int maxOutputTokens, ThinkingConfig thinkingConfig) {}
+
+    record ThinkingConfig(String thinkingLevel) {}
 
     record GenerateResponse(List<Candidate> candidates, PromptFeedback promptFeedback) {}
 

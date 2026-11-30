@@ -85,7 +85,8 @@ class GeminiAssistantModelTest {
         assertThat(requestBody.get())
                 .contains("\"systemInstruction\":{\"parts\":[{\"text\":\"Chỉ gợi ý.\"}]}")
                 .contains("{\"role\":\"model\",\"parts\":[{\"text\":\"GROUP BY.\"}]}")
-                .contains("\"maxOutputTokens\":512");
+                .contains("\"maxOutputTokens\":512")
+                .contains("\"thinkingConfig\":{\"thinkingLevel\":\"low\"}");
     }
 
     @Test
@@ -131,6 +132,7 @@ class GeminiAssistantModelTest {
                         "http://localhost:" + server.getAddress().getPort(),
                         10,
                         512,
+                        "low",
                         Duration.ofSeconds(5),
                         20));
     }

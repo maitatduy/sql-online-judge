@@ -42,7 +42,7 @@ public class ConversationStore {
     @Transactional(readOnly = true)
     public PageResponse<ConversationSummaryResponse> list(UUID userId, int page, int size) {
         return PageResponse.from(
-                conversationRepository.findByUserIdOrderByLastMessageAtDesc(
+                conversationRepository.findByUserIdAndDeletedAtIsNullOrderByLastMessageAtDesc(
                         userId, PageRequest.of(page - 1, size)),
                 ConversationSummaryResponse::from);
     }
@@ -95,10 +95,15 @@ public class ConversationStore {
         return new Exchange(MessageResponse.from(asked), MessageResponse.from(answered));
     }
 
+    @Transactional
+    public void delete(UUID conversationId, UUID userId) {
+        owned(conversationId, userId).delete(clock.instant());
+    }
+
     private AiConversation owned(UUID conversationId, UUID userId) {
         return conversationRepository
                 .findById(conversationId)
-                .filter(conversation -> conversation.isOwnedBy(userId))
+                .filter(conversation -> conversation.isVisibleTo(userId))
                 .orElseThrow(
                         () ->
                                 new NotFoundException(
