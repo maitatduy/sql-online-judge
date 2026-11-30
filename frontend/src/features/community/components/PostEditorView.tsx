@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { Skeleton } from "@/components/shared/Skeleton";
@@ -19,7 +20,7 @@ function Loading() {
         <div
             role="status"
             aria-label="Đang tải"
-            className="mx-auto flex max-w-[880px] flex-col gap-4"
+            className="mx-auto flex w-full max-w-[880px] flex-col gap-4"
         >
             <Skeleton className="h-10 w-1/3" />
             <Skeleton className="h-96" />
@@ -41,7 +42,7 @@ function SignInRequired() {
     );
 }
 
-export function NewPostView() {
+function NewPostContent() {
     const problemSlug = useSearchParams().get("problem");
     const { data: currentUser, isPending } = useCurrentUser();
     const problem = useLinkedProblem(problemSlug);
@@ -53,6 +54,21 @@ export function NewPostView() {
         return <SignInRequired />;
     }
     return <PostEditor initialProblem={problem.data ?? null} />;
+}
+
+export function NewPostView() {
+    return (
+        <div className="mx-auto flex w-full max-w-[880px] flex-col gap-5">
+            <Breadcrumb
+                items={[
+                    { label: "Trang chủ", href: ROUTES.home },
+                    { label: "Cộng đồng", href: ROUTES.community },
+                    { label: "Viết bài" },
+                ]}
+            />
+            <NewPostContent />
+        </div>
+    );
 }
 
 interface EditPostViewProps {

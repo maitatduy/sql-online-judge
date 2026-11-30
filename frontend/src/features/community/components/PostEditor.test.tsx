@@ -1,18 +1,21 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ToastProvider } from "@/components/shared/ToastProvider";
 import { resetCommunity } from "@/mocks/community";
-import { DEMO_SESSION_USER, writeMockSession } from "@/mocks/session";
+import { clearMockSession, DEMO_SESSION_USER, writeMockSession } from "@/mocks/session";
 import { renderWithProviders } from "@/test/render";
 
 import { PostBody } from "./PostBody";
 import { PostEditor } from "./PostEditor";
+import { NewPostView } from "./PostEditorView";
 
 const pushRoute = vi.fn();
 
 vi.mock("next/navigation", () => ({
     useRouter: () => ({ push: pushRoute }),
+    usePathname: () => "/community/new",
+    useSearchParams: () => new URLSearchParams(),
 }));
 
 const PROBLEM = {
@@ -28,6 +31,43 @@ function renderEditor() {
         </ToastProvider>,
     );
 }
+
+function renderNewPost() {
+    renderWithProviders(
+        <ToastProvider>
+            <NewPostView />
+        </ToastProvider>,
+    );
+}
+
+function expectNewPostBreadcrumb() {
+    const breadcrumb = within(screen.getByRole("navigation", { name: "Đường dẫn" }));
+    expect(breadcrumb.getByRole("link", { name: "Trang chủ" })).toHaveAttribute("href", "/");
+    expect(breadcrumb.getByRole("link", { name: "Cộng đồng" })).toHaveAttribute(
+        "href",
+        "/community",
+    );
+    expect(breadcrumb.getByText("Viết bài")).toHaveAttribute("aria-current", "page");
+}
+
+describe("trang viết bài", () => {
+    beforeEach(() => clearMockSession());
+
+    it("có breadcrumb phía trên form khi đã đăng nhập", async () => {
+        writeMockSession(DEMO_SESSION_USER);
+        renderNewPost();
+
+        await screen.findByRole("heading", { level: 1, name: "Viết bài" });
+        expectNewPostBreadcrumb();
+    });
+
+    it("vẫn có breadcrumb khi chưa đăng nhập", async () => {
+        renderNewPost();
+
+        await screen.findByText("Đăng nhập để viết bài");
+        expectNewPostBreadcrumb();
+    });
+});
 
 describe("trình soạn bài viết", () => {
     beforeEach(() => {
