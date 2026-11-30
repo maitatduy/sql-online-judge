@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { Avatar } from "@/components/shared/Avatar";
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { Skeleton } from "@/components/shared/Skeleton";
@@ -20,6 +21,7 @@ import { cn } from "@/lib/utils";
 import { communityApi } from "../api";
 import { useCommunityMutation, usePost } from "../hooks/useCommunity";
 import { POST_CATEGORY_LABELS } from "../labels";
+import { communityHref, DEFAULT_POST_FILTERS } from "../search-params";
 import type { PostDetail } from "../types";
 import { CategoryPill } from "./CategoryPill";
 import { CommentSection } from "./CommentSection";
@@ -94,13 +96,17 @@ function PostArticle({ post }: { post: PostDetail }) {
 
     return (
         <div className="mx-auto flex w-full max-w-[880px] flex-col gap-6">
-            <nav aria-label="Đường dẫn" className="text-[15px] text-muted-foreground">
-                <Link href={ROUTES.community} className="hover:text-foreground">
-                    Cộng đồng
-                </Link>
-                {" / "}
-                <span>{POST_CATEGORY_LABELS[post.category]}</span>
-            </nav>
+            <Breadcrumb
+                items={[
+                    { label: "Trang chủ", href: ROUTES.home },
+                    { label: "Cộng đồng", href: ROUTES.community },
+                    {
+                        label: POST_CATEGORY_LABELS[post.category],
+                        href: communityHref({ ...DEFAULT_POST_FILTERS, category: post.category }),
+                    },
+                    { label: post.title },
+                ]}
+            />
             <article className="flex gap-5 rounded-lg border bg-card p-5 sm:p-6">
                 <div className="flex flex-col items-center gap-3">
                     <LikeButton
