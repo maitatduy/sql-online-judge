@@ -21,8 +21,12 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.web.client.RestClient;
 
+@ExtendWith(OutputCaptureExtension.class)
 class GeminiAssistantModelTest {
 
     private static final List<ChatTurn> TURNS =
@@ -101,11 +105,20 @@ class GeminiAssistantModelTest {
 
     @Test
     @DisplayName("Gemini lỗi hoặc hết hạn mức thì báo trợ lý AI đang bận")
-    void reply_upstreamError_isServiceUnavailable() {
-        respond(429, "{\"error\": {\"status\": \"RESOURCE_EXHAUSTED\"}}");
+    void reply_upstreamError_isServiceUnavailable(CapturedOutput output) {
+        respond(
+                429,
+                """
+                {"error": {"message": "noi-dung-rieng", "details": [{"violations": [
+                  {"quotaId": "RequestsPerDay-FreeTier", "quotaValue": "20"}]}]}}
+                """);
 
         assertThatThrownBy(() -> model().reply("x", TURNS))
                 .isInstanceOf(ServiceUnavailableException.class);
+        assertThat(output)
+                .contains("llm_quota_exceeded quotas=[RequestsPerDay-FreeTier, 20]")
+                .doesNotContain("noi-dung-rieng")
+                .doesNotContain("secret-key");
     }
 
     @Test
