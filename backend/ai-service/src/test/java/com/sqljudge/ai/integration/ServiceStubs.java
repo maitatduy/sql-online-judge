@@ -88,6 +88,10 @@ final class ServiceStubs {
 
     private static void problem(HttpExchange exchange) throws IOException {
         String path = exchange.getRequestURI().getPath();
+        if (path.equals(PROBLEMS_PATH + "assistant-catalog")) {
+            catalog(exchange);
+            return;
+        }
         if (!path.startsWith(PROBLEMS_PATH + PROBLEM_ID)) {
             respond(exchange, 404, "{\"code\":\"PROBLEM_NOT_FOUND\"}");
             return;
@@ -102,6 +106,19 @@ final class ServiceStubs {
                  "dialects": ["POSTGRESQL"],
                  "schema": [{"name": "employees", "columns": [{"name": "salary", "type": "INTEGER"}]}],
                  "isSolved": %s}
+                """
+                        .formatted(PROBLEM_ID, SOLVERS.contains(userId)));
+    }
+
+    private static void catalog(HttpExchange exchange) throws IOException {
+        String userId = exchange.getRequestURI().getQuery().replace("userId=", "");
+        respond(
+                exchange,
+                200,
+                """
+                [{"problemId": "%s", "number": 184, "slug": "highest-salary",
+                  "title": "Lương cao nhất", "difficulty": "MEDIUM", "topics": ["GROUP BY"],
+                  "isSolved": %s}]
                 """
                         .formatted(PROBLEM_ID, SOLVERS.contains(userId)));
     }

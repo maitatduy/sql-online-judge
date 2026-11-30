@@ -30,6 +30,7 @@ public class AssistantChat {
     private final AiQuotaService quotaService;
     private final AssistantModel assistantModel;
     private final ProblemServiceClient problemServiceClient;
+    private final ChatScopeResolver chatScopeResolver;
     private final ContestLock contestLock;
 
     public ConversationSummaryResponse start(UUID problemId) {
@@ -47,17 +48,11 @@ public class AssistantChat {
         UUID userId = SecurityUtils.requireCurrentUser().id();
         contestLock.ensureNotInRatedContest(userId);
         ConversationSnapshot snapshot = conversationStore.snapshot(conversationId, userId);
-        ProblemContext problem =
-                snapshot.problemId() == null
-                        ? null
-                        : problemServiceClient.assistantContext(snapshot.problemId(), userId);
         String question = AssistantPrompts.userTurn(request.content(), request.code());
+        ChatScope scope = chatScopeResolver.resolve(snapshot, userId, question);
         quotaService.consume(userId);
-        AssistantReply reply = askModel(userId, snapshot, problem, question);
-        boolean revealsSolution =
-                problem != null
-                        && !problem.isSolved()
-                        && SolutionGuard.revealsSolution(reply.text());
+        AssistantReply reply = askModel(userId, snapshot, scope, question);
+        boolean revealsSolution = !reply.isRefused() && scope.isSolutionRevealedBy(reply.text());
         BlockReason blockReason =
                 reply.isRefused()
                         ? BlockReason.MODEL_REFUSAL
@@ -79,11 +74,11 @@ public class AssistantChat {
     }
 
     private AssistantReply askModel(
-            UUID userId, ConversationSnapshot snapshot, ProblemContext problem, String question) {
+            UUID userId, ConversationSnapshot snapshot, ChatScope scope, String question) {
         List<ChatTurn> turns = new ArrayList<>(snapshot.history());
         turns.add(new ChatTurn(MessageRole.USER, question));
         try {
-            return assistantModel.reply(AssistantPrompts.systemPrompt(problem), turns);
+            return assistantModel.reply(scope.systemPrompt(), turns);
         } catch (RuntimeException error) {
             quotaService.refund(userId);
             throw error;

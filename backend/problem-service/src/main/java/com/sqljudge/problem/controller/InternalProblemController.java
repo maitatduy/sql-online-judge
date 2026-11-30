@@ -1,9 +1,11 @@
 package com.sqljudge.problem.controller;
 
 import com.sqljudge.problem.dto.response.InternalAssistantContextResponse;
+import com.sqljudge.problem.dto.response.InternalCatalogProblemResponse;
 import com.sqljudge.problem.dto.response.InternalContestProblemResponse;
 import com.sqljudge.problem.dto.response.InternalContestStatementResponse;
 import com.sqljudge.problem.dto.response.InternalJudgingInfoResponse;
+import com.sqljudge.problem.service.InternalAssistantCatalogService;
 import com.sqljudge.problem.service.InternalAssistantContextService;
 import com.sqljudge.problem.service.InternalContestProblemService;
 import com.sqljudge.problem.service.InternalJudgingInfoService;
@@ -31,6 +33,7 @@ public class InternalProblemController {
     private final InternalJudgingInfoService internalJudgingInfoService;
     private final InternalContestProblemService internalContestProblemService;
     private final InternalAssistantContextService internalAssistantContextService;
+    private final InternalAssistantCatalogService internalAssistantCatalogService;
 
     @GetMapping("/contest-ready")
     @Operation(summary = "Bài đã duyệt cho contest trong danh sách id, bỏ qua id không hợp lệ")
@@ -40,6 +43,17 @@ public class InternalProblemController {
     public List<InternalContestProblemResponse> contestReady(
             @RequestParam @Size(max = MAX_CONTEST_PROBLEMS, message = "Tối đa 26 bài") List<UUID> ids) {
         return internalContestProblemService.contestReady(ids);
+    }
+
+    @GetMapping("/assistant-catalog")
+    @Operation(
+            summary =
+                    "Danh sách bài công khai kèm trạng thái AC của người dùng cho trợ lý AI; không"
+                            + " kèm đề bài")
+    @ApiResponse(responseCode = "200", description = "Tối đa 500 bài, theo số thứ tự")
+    @ApiResponse(responseCode = "401", description = "Thiếu hoặc sai token nội bộ")
+    public List<InternalCatalogProblemResponse> assistantCatalog(@RequestParam UUID userId) {
+        return internalAssistantCatalogService.catalog(userId);
     }
 
     @GetMapping("/{problemId}/judging-info")
