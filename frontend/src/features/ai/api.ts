@@ -30,6 +30,7 @@ export const aiApi = {
         }),
     conversation: (conversationId: string, signal?: AbortSignal) =>
         apiClient.get<ConversationDetail>(conversationPath(conversationId), { signal }),
+    remove: (conversationId: string) => apiClient.delete<void>(conversationPath(conversationId)),
     start: (problemId: string | null) =>
         apiClient.post<ConversationSummary>("/api/ai/conversations", { problemId }),
     ask: ({ conversationId, content, code }: NewQuestion) =>

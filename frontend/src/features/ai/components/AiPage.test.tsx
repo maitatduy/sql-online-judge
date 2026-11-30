@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ToastProvider } from "@/components/shared/ToastProvider";
 import { resetAi } from "@/mocks/ai";
 import { clearMockSession, DEMO_SESSION_USER, writeMockSession } from "@/mocks/session";
 import { server } from "@/mocks/server";
@@ -22,6 +23,21 @@ function expectBreadcrumb() {
 }
 
 const QUESTION = "Index là gì?";
+
+function renderPage() {
+    renderWithProviders(
+        <ToastProvider>
+            <AiPage />
+        </ToastProvider>,
+    );
+}
+
+async function openDeleteDialog() {
+    await askNewQuestion();
+    await screen.findByText(/hãy gom các dòng theo cột cần nhóm/);
+    fireEvent.click(await screen.findByRole("button", { name: `Xoá hội thoại: ${QUESTION}` }));
+    return within(await screen.findByRole("alertdialog"));
+}
 
 function holdAnswer() {
     let release = () => {};
@@ -56,7 +72,7 @@ describe("trang trợ lý AI", () => {
 
     it("hỏi câu đầu tiên thì tạo hội thoại mới, đặt tên theo câu hỏi và ghi vào URL", async () => {
         writeMockSession(DEMO_SESSION_USER);
-        renderWithProviders(<AiPage />);
+        renderPage();
 
         fireEvent.click(
             await screen.findByRole("button", { name: "Khi nào dùng window function?" }),
@@ -65,7 +81,7 @@ describe("trang trợ lý AI", () => {
         expect(await screen.findByText(/hãy gom các dòng theo cột cần nhóm/)).toBeVisible();
         const history = screen.getByRole("navigation", { name: "Hội thoại" });
         expect(
-            await within(history).findByRole("button", { name: /Khi nào dùng window function\?/ }),
+            await within(history).findByRole("button", { name: /^Khi nào dùng window function\?/ }),
         ).toBeVisible();
         expect(window.location.search).toMatch(/^\?c=/);
     });
@@ -73,14 +89,16 @@ describe("trang trợ lý AI", () => {
     it("gửi câu đầu thì xoá ô nhập, hiện câu hỏi và hội thoại mới ngay khi AI còn đang trả lời", async () => {
         writeMockSession(DEMO_SESSION_USER);
         const release = holdAnswer();
-        renderWithProviders(<AiPage />);
+        renderPage();
 
         await askNewQuestion();
 
         await waitFor(() => expect(window.location.search).toMatch(/^\?c=/));
         const history = screen.getByRole("navigation", { name: "Hội thoại" });
         expect(
-            await within(history).findByRole("button", { name: new RegExp(QUESTION.slice(0, -1)) }),
+            await within(history).findByRole("button", {
+                name: new RegExp(`^${QUESTION.slice(0, -1)}`),
+            }),
         ).toHaveAttribute("aria-current", "true");
         expect(questionInput()).toHaveValue("");
         const messages = within(screen.getByRole("list", { name: "Tin nhắn" }));
@@ -103,7 +121,7 @@ describe("trang trợ lý AI", () => {
                 ),
             ),
         );
-        renderWithProviders(<AiPage />);
+        renderPage();
 
         await askNewQuestion();
 
@@ -114,7 +132,7 @@ describe("trang trợ lý AI", () => {
     it("bấm hội thoại mới khi AI còn đang trả lời thì mở khung trống", async () => {
         writeMockSession(DEMO_SESSION_USER);
         const release = holdAnswer();
-        renderWithProviders(<AiPage />);
+        renderPage();
         await askNewQuestion();
         await waitFor(() => expect(window.location.search).toMatch(/^\?c=/));
 
@@ -127,7 +145,7 @@ describe("trang trợ lý AI", () => {
 
     it("Enter khi bộ gõ tiếng Việt còn đang ghép chữ thì chưa gửi", async () => {
         writeMockSession(DEMO_SESSION_USER);
-        renderWithProviders(<AiPage />);
+        renderPage();
         const input = await screen.findByRole("textbox", { name: "Câu hỏi cho trợ lý AI" });
 
         fireEvent.change(input, { target: { value: QUESTION } });
@@ -137,9 +155,47 @@ describe("trang trợ lý AI", () => {
         expect(screen.queryByText("Trợ lý đang trả lời…")).not.toBeInTheDocument();
     });
 
+    it("xoá hội thoại đang mở sau khi xác nhận thì về khung chat trống", async () => {
+        writeMockSession(DEMO_SESSION_USER);
+        renderPage();
+        const dialog = await openDeleteDialog();
+
+        fireEvent.click(dialog.getByRole("button", { name: "Xoá hội thoại" }));
+
+        await waitFor(() => expect(window.location.search).toBe(""));
+        expect(await screen.findByText(/không giải hộ/)).toBeVisible();
+        await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+        expect(
+            screen.queryByRole("button", { name: `Xoá hội thoại: ${QUESTION}` }),
+        ).not.toBeInTheDocument();
+    });
+
+    it("huỷ hoặc xoá lỗi thì hội thoại vẫn còn", async () => {
+        writeMockSession(DEMO_SESSION_USER);
+        server.use(
+            http.delete("*/api/ai/conversations/:conversationId", () =>
+                HttpResponse.json(
+                    { status: 500, code: "INTERNAL_ERROR", message: "Đã có lỗi xảy ra" },
+                    { status: 500 },
+                ),
+            ),
+        );
+        renderPage();
+        const dialog = await openDeleteDialog();
+
+        fireEvent.click(dialog.getByRole("button", { name: "Xoá hội thoại" }));
+        expect(await screen.findByText("Đã có lỗi xảy ra")).toBeInTheDocument();
+
+        fireEvent.click(dialog.getByRole("button", { name: "Huỷ" }));
+        expect(
+            await screen.findByRole("button", { name: `Xoá hội thoại: ${QUESTION}` }),
+        ).toBeVisible();
+        expect(window.location.search).toMatch(/^\?c=/);
+    });
+
     it("có breadcrumb và các nút dùng màu chủ đạo", async () => {
         writeMockSession(DEMO_SESSION_USER);
-        renderWithProviders(<AiPage />);
+        renderPage();
 
         const suggestion = await screen.findByRole("button", {
             name: "Khi nào dùng window function?",
@@ -153,7 +209,7 @@ describe("trang trợ lý AI", () => {
     });
 
     it("khách được mời đăng nhập", async () => {
-        renderWithProviders(<AiPage />);
+        renderPage();
 
         expect(await screen.findByText("Đăng nhập để hỏi trợ lý AI")).toBeVisible();
         expectBreadcrumb();

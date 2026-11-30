@@ -41,6 +41,26 @@ export function useAssistantProblem(slug: string) {
     });
 }
 
+export function useDeleteConversation(onDeleted: () => void) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: aiApi.remove,
+        onSuccess: (_, conversationId) => {
+            onDeleted();
+            queryClient.setQueryData<ConversationPage>(
+                conversationsQuery.queryKey,
+                (page) =>
+                    page && {
+                        ...page,
+                        items: page.items.filter(({ id }) => id !== conversationId),
+                    },
+            );
+            void queryClient.invalidateQueries({ queryKey: conversationsQuery.queryKey });
+        },
+    });
+}
+
 interface Question {
     conversationId: string | null;
     problemId: string | null;

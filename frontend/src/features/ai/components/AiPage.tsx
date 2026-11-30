@@ -9,15 +9,14 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { Skeleton } from "@/components/shared/Skeleton";
 import { MAIN_CONTENT_ID } from "@/components/shared/SkipLink";
 import { Button } from "@/components/ui/button";
-import { formatRelativeTime } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
 import { useCurrentUser } from "@/lib/useCurrentUser";
 import { useNow } from "@/lib/useNow";
-import { cn } from "@/lib/utils";
 
 import { useConversations } from "../hooks/useAssistant";
 import { useChatSession } from "../hooks/useChatSession";
 import { AiChat } from "./AiChat";
+import { ConversationRow } from "./ConversationRow";
 
 const SUGGESTIONS = [
     "LEFT JOIN khác INNER JOIN thế nào?",
@@ -79,26 +78,13 @@ function AiWorkspace() {
                 <nav aria-label="Hội thoại" className="min-h-0 overflow-y-auto">
                     <ul className="flex flex-col gap-1">
                         {conversations.data?.items.map((conversation) => (
-                            <li key={conversation.id}>
-                                <button
-                                    type="button"
-                                    aria-current={
-                                        conversation.id === selectedId ? "true" : undefined
-                                    }
-                                    onClick={() => select(conversation.id)}
-                                    className={cn(
-                                        "flex w-full flex-col rounded-md px-3 py-2 text-left hover:bg-surface-2",
-                                        conversation.id === selectedId && "bg-brand-soft",
-                                    )}
-                                >
-                                    <span className="line-clamp-1 text-[15px] font-semibold">
-                                        {conversation.title}
-                                    </span>
-                                    <span className="text-[13px] text-muted-foreground">
-                                        {formatRelativeTime(conversation.lastMessageAt, now)}
-                                    </span>
-                                </button>
-                            </li>
+                            <ConversationRow
+                                key={conversation.id}
+                                conversation={conversation}
+                                isSelected={conversation.id === selectedId}
+                                now={now}
+                                onSelect={select}
+                            />
                         ))}
                     </ul>
                 </nav>

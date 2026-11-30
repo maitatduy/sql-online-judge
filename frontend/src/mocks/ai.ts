@@ -112,6 +112,15 @@ export const aiHandlers: RequestHandler[] = [
               })
             : apiError(404, "CONVERSATION_NOT_FOUND", "Không tìm thấy hội thoại");
     }),
+    http.delete("*/api/ai/conversations/:conversationId", async ({ params }) => {
+        await delay(100);
+        const conversation = owned(params.conversationId);
+        if (!conversation) {
+            return apiError(404, "CONVERSATION_NOT_FOUND", "Không tìm thấy hội thoại");
+        }
+        conversations = conversations.filter((candidate) => candidate !== conversation);
+        return new HttpResponse(null, { status: 204 });
+    }),
     http.post("*/api/ai/conversations", async ({ request }) => {
         const userId = readMockSession()?.id;
         if (!userId) {
