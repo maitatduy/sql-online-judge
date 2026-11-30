@@ -16,6 +16,7 @@ import { useNow } from "@/lib/useNow";
 import { cn } from "@/lib/utils";
 
 import { useConversations } from "../hooks/useAssistant";
+import { useChatSession } from "../hooks/useChatSession";
 import { AiChat } from "./AiChat";
 
 const SUGGESTIONS = [
@@ -47,6 +48,7 @@ function AiWorkspace() {
     const pathname = usePathname();
     const now = useNow();
     const selectedId = useSearchParams().get("c");
+    const chatSession = useChatSession(selectedId, select);
     const { data: currentUser, isPending: isUserPending } = useCurrentUser();
     const conversations = useConversations(Boolean(currentUser));
 
@@ -103,11 +105,11 @@ function AiWorkspace() {
             </aside>
             <div className="flex min-h-0 flex-col overflow-hidden rounded-lg border bg-card">
                 <AiChat
-                    key={selectedId ?? "new"}
+                    key={chatSession.key}
                     conversationId={selectedId}
                     problemId={null}
                     suggestions={SUGGESTIONS}
-                    onConversationStarted={select}
+                    onConversationStarted={chatSession.start}
                     className="flex-1"
                 />
             </div>

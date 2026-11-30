@@ -73,9 +73,10 @@ export function AiChat({
             return;
         }
         const code = readCode && includeCode ? (readCode() ?? undefined) : undefined;
+        setQuestion("");
         ask.mutate(
             { conversationId, problemId, content: trimmed, code },
-            { onSuccess: () => setQuestion("") },
+            { onError: () => setQuestion((current) => current || trimmed) },
         );
     };
 
@@ -142,7 +143,11 @@ export function AiChat({
                         value={question}
                         onChange={(event) => setQuestion(event.target.value)}
                         onKeyDown={(event) => {
-                            if (event.key === "Enter" && !event.shiftKey) {
+                            if (
+                                event.key === "Enter" &&
+                                !event.shiftKey &&
+                                !event.nativeEvent.isComposing
+                            ) {
                                 event.preventDefault();
                                 send(question);
                             }
