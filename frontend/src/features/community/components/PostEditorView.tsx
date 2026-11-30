@@ -32,7 +32,7 @@ interface EditorFrameProps {
 
 function EditorFrame({ title, children }: EditorFrameProps) {
     return (
-        <div className="flex flex-col gap-5">
+        <div className="mx-auto flex w-full max-w-[880px] flex-col gap-5">
             <Breadcrumb
                 items={[
                     { label: "Trang chủ", href: ROUTES.home },
