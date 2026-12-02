@@ -35,6 +35,7 @@ import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -53,6 +54,7 @@ class AdminUserQueryServiceTest extends ContainerSupport {
     @Autowired private OAuthAccountRepository oauthAccountRepository;
     @Autowired private RoleInvitationRepository roleInvitationRepository;
     @Autowired private AdminUserQueryService service;
+    @Autowired private JdbcTemplate jdbcTemplate;
 
     @BeforeEach
     void seedUsers() {
@@ -161,9 +163,13 @@ class AdminUserQueryServiceTest extends ContainerSupport {
     @Test
     @DisplayName("Tóm tắt chỉ đếm tài khoản chưa xoá; chưa xác minh không tính người đang bị khoá")
     void countUsers_countsLiveAccounts() {
+        jdbcTemplate.update(
+                "UPDATE users SET created_at = UTC_TIMESTAMP(6) - INTERVAL 10 DAY"
+                        + " WHERE username = 'lan.pham'");
+
         UserCountsResponse counts = service.countUsers();
 
-        assertThat(counts).isEqualTo(new UserCountsResponse(5, 1, 1, 1, 1));
+        assertThat(counts).isEqualTo(new UserCountsResponse(5, 1, 1, 1, 1, 4, 1));
     }
 
     @Test
