@@ -50,7 +50,13 @@ public class JudgeQueueService {
                 adminSubmissionRepository
                         .countByStatusAndJudgedAtGreaterThanEqualAndDeletedAtIsNull(
                                 SubmissionStatus.COMPLETED, now.minus(HOUR)),
-                (int) STUCK_AFTER.toMinutes());
+                (int) STUCK_AFTER.toMinutes(),
+                averageWaitMsSince(now.minus(HOUR)));
+    }
+
+    private long averageWaitMsSince(Instant from) {
+        Double averageMs = adminSubmissionRepository.averageWaitMsSince(from);
+        return averageMs == null ? 0 : Math.round(averageMs);
     }
 
     public JudgeAttentionResponse attention() {

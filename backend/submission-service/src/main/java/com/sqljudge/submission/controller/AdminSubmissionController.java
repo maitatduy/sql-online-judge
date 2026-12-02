@@ -3,12 +3,14 @@ package com.sqljudge.submission.controller;
 import com.sqljudge.common.web.PageResponse;
 import com.sqljudge.submission.dto.response.AdminSubmissionDetailResponse;
 import com.sqljudge.submission.dto.response.AdminSubmissionResponse;
+import com.sqljudge.submission.dto.response.AdminSubmissionStatsResponse;
 import com.sqljudge.submission.entity.Dialect;
 import com.sqljudge.submission.entity.SubmissionStatus;
 import com.sqljudge.submission.entity.Verdict;
 import com.sqljudge.submission.repository.AdminSubmissionFilter;
 import com.sqljudge.submission.repository.SubmissionSource;
 import com.sqljudge.submission.service.AdminSubmissionService;
+import com.sqljudge.submission.service.AdminSubmissionStatsService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.constraints.Max;
@@ -32,6 +34,7 @@ public class AdminSubmissionController {
     private static final int MAX_PAGE_SIZE = 100;
 
     private final AdminSubmissionService adminSubmissionService;
+    private final AdminSubmissionStatsService adminSubmissionStatsService;
 
     @GetMapping
     @Operation(summary = "Mọi bài nộp, mới nhất trước, lọc theo verdict, trạng thái, nguồn, bài")
@@ -52,6 +55,17 @@ public class AdminSubmissionController {
                 new AdminSubmissionFilter(
                         verdict, status, dialect, source, null, blankToNull(problem));
         return adminSubmissionService.search(filter, username, page, size);
+    }
+
+    @GetMapping("/stats")
+    @Operation(
+            summary =
+                    "Số bài nộp hôm nay, 7 ngày, 7 ngày trước đó, toàn bộ, theo tháng trong năm"
+                            + " và phân bố verdict 30 ngày, tính theo giờ Việt Nam")
+    @ApiResponse(responseCode = "200", description = "Thống kê bài nộp")
+    @ApiResponse(responseCode = "403", description = "Không phải ADMIN")
+    public AdminSubmissionStatsResponse stats() {
+        return adminSubmissionStatsService.stats();
     }
 
     @GetMapping("/{submissionId}")

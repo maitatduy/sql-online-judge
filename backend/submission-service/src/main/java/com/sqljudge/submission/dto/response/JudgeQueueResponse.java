@@ -6,4 +6,5 @@ public record JudgeQueueResponse(
         long stuck,
         long systemErrorsLastDay,
         long judgedLastHour,
-        int stuckAfterMinutes) {}
+        int stuckAfterMinutes,
+        long averageWaitMs) {}

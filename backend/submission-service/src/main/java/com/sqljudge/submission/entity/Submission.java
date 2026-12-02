@@ -34,7 +34,8 @@ import org.hibernate.type.SqlTypes;
                     name = "idx_submissions_problem_id_contest_id",
                     columnList = "problem_id, contest_id"),
             @Index(name = "idx_submissions_status_updated_at", columnList = "status, updated_at"),
-            @Index(name = "idx_submissions_verdict_judged_at", columnList = "verdict, judged_at")
+            @Index(name = "idx_submissions_verdict_judged_at", columnList = "verdict, judged_at"),
+            @Index(name = "idx_submissions_created_at", columnList = "created_at")
         })
 @Getter
 @NoArgsConstructor
