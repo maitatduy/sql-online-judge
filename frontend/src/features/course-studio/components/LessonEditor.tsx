@@ -1,9 +1,6 @@
 "use client";
 
-import Link from "next/link";
-
-import { ChevronLeft } from "lucide-react";
-
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { Skeleton } from "@/components/shared/Skeleton";
@@ -32,15 +29,16 @@ export function LessonEditor({ courseId, lessonId }: LessonEditorProps) {
 
     return (
         <div className="mx-auto flex max-w-[960px] flex-col gap-5 px-6 pt-7 pb-16">
-            {course.data ? (
-                <Link
-                    href={ROUTES.studioCourse(courseId)}
-                    className="inline-flex w-fit items-center gap-1 text-muted-foreground hover:text-foreground"
-                >
-                    <ChevronLeft aria-hidden="true" className="size-4" />
-                    {course.data.title}
-                </Link>
-            ) : null}
+            <Breadcrumb
+                items={[
+                    { label: "Trang chủ", href: ROUTES.home },
+                    { label: "Khoá học của tôi", href: ROUTES.studioCourses },
+                    ...(course.data
+                        ? [{ label: course.data.title, href: ROUTES.studioCourse(courseId) }]
+                        : []),
+                    ...(lesson.data ? [{ label: lesson.data.title }] : []),
+                ]}
+            />
             {lesson.isPending || course.isPending ? (
                 <div role="status" aria-label="Đang tải bài giảng" className="flex flex-col gap-4">
                     <Skeleton className="h-9 w-2/3" />

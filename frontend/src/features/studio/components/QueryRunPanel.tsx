@@ -66,10 +66,6 @@ export function QueryRunPanel({ problem }: QueryRunPanelProps) {
             <h2 id="query-run-title" className="text-base font-bold">
                 Chạy thử SQL
             </h2>
-            <p className="mt-1 text-[13px] text-muted-foreground">
-                Chạy câu lệnh trên mọi bộ dữ liệu của database đã lưu cho bài, kể cả bộ ẩn. Kết quả
-                chỉ để bạn kiểm tra, chưa lưu thành đáp án.
-            </p>
             {hasDataset ? null : (
                 <p className="mt-3 text-[13px] text-muted-foreground">
                     Lưu database cho bài trước khi chạy thử.

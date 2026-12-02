@@ -36,6 +36,18 @@ function namesIn(table: ReturnType<typeof within>) {
         .map((row: HTMLElement) => within(row).getAllByRole("cell")[0].textContent);
 }
 
+function expectStudioBreadcrumb(trail: { label: string; href?: string }[]) {
+    const breadcrumb = within(screen.getByRole("navigation", { name: "Đường dẫn" }));
+    expect(breadcrumb.getByRole("link", { name: "Trang chủ" })).toHaveAttribute("href", "/");
+    trail.forEach(({ label, href }) => {
+        if (href) {
+            expect(breadcrumb.getByRole("link", { name: label })).toHaveAttribute("href", href);
+        } else {
+            expect(breadcrumb.getByText(label)).toHaveAttribute("aria-current", "page");
+        }
+    });
+}
+
 describe("MyDatasets", () => {
     beforeEach(() => {
         writeMockSession(SETTER_SESSION_USER);
@@ -45,7 +57,9 @@ describe("MyDatasets", () => {
         renderMyDatasets();
         const table = await datasetTable();
 
-        expect(screen.getByText("3 database")).toBeInTheDocument();
+        expect(screen.getByText("1-3 trong 3 database")).toBeInTheDocument();
+        expect(screen.queryByText("Khu vực người ra đề")).not.toBeInTheDocument();
+        expectStudioBreadcrumb([{ label: "Database của tôi" }]);
         expect(namesIn(table)).toEqual(["Công ty", "Trường học", "Cửa hàng trực tuyến"]);
         const company = within(table.getByRole("row", { name: /Công ty/ }));
         expect(company.getByText("Phòng ban và nhân viên kèm lương")).toBeInTheDocument();
@@ -111,7 +125,7 @@ describe("MyDatasets", () => {
         expect(screen.queryByRole("dialog", { name: "Tạo database" })).not.toBeInTheDocument();
         const table = await datasetTable();
         await vi.waitFor(() => expect(namesIn(table)[0]).toBe("Thư viện"));
-        expect(screen.getByText("4 database")).toBeInTheDocument();
+        expect(screen.getByText("1-4 trong 4 database")).toBeInTheDocument();
     });
 
     it("báo lỗi ngay khi tên database trống", async () => {

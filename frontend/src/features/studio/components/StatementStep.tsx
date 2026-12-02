@@ -43,9 +43,6 @@ export function StatementStep({ problem, disabled, save }: StatementStepProps) {
             <h2 id="statement-step-title" className="text-base font-bold">
                 Đề bài
             </h2>
-            <p className="mt-1 text-[13px] text-muted-foreground">
-                Viết bằng Markdown: mô tả bảng, yêu cầu và ví dụ kết quả.
-            </p>
             <Tabs defaultValue="write" className="mt-4 overflow-hidden rounded-md border">
                 <TabsList>
                     <TabsTrigger value="write">Soạn</TabsTrigger>
@@ -88,7 +85,7 @@ export function StatementStep({ problem, disabled, save }: StatementStepProps) {
                     Lời giải chính thức
                 </label>
                 <p className="text-[13px] text-muted-foreground">
-                    Không bắt buộc. Chỉ người đã AC bài mới xem được.
+                    Không bắt buộc, chỉ người đã AC mới xem được.
                 </p>
                 <textarea
                     id="editorial-markdown"

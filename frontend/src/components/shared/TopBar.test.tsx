@@ -63,6 +63,9 @@ describe("TopBar", () => {
             "href",
             "/studio/problems",
         );
+        expect(
+            within(setterMenu).getByRole("menuitem", { name: "Database của tôi" }),
+        ).toHaveAttribute("href", "/studio/databases");
         expect(within(setterMenu).getByRole("menuitem", { name: "Tạo khoá học" })).toHaveAttribute(
             "href",
             "/studio/courses",

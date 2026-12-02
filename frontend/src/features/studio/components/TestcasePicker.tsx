@@ -46,10 +46,6 @@ export function TestcasePicker({
     return (
         <fieldset className="flex flex-col gap-3">
             <legend className="text-sm font-semibold">Testcase</legend>
-            <p className="text-[13px] text-muted-foreground">
-                Bộ công khai là testcase mẫu, người làm bài xem được kết quả. Bộ ẩn là testcase ẩn,
-                chỉ báo đúng hay sai.
-            </p>
             <ul className="flex flex-col gap-2">
                 {variants.map((variant) => (
                     <li key={variant.id} className="flex items-center gap-2 text-sm">

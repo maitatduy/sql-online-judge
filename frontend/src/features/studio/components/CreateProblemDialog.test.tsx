@@ -33,6 +33,7 @@ describe("tạo bài mới trong Studio", () => {
 
     it("tạo bài nháp, báo thành công và đưa bài lên đầu danh sách", async () => {
         const dialog = await openCreateDialog();
+        expect(dialog.queryByText(/Bài được lưu ở trạng thái nháp/)).not.toBeInTheDocument();
 
         fireEvent.change(dialog.getByRole("textbox", { name: "Tên bài" }), {
             target: { value: "Khách hàng mua liên tiếp 3 tháng" },
@@ -45,7 +46,7 @@ describe("tạo bài mới trong Studio", () => {
         expect(screen.queryByRole("dialog", { name: "Tạo bài mới" })).not.toBeInTheDocument();
         const table = within(screen.getByRole("table", { name: "Bài của tôi" }));
         expect(await table.findByText("Khách hàng mua liên tiếp 3 tháng")).toBeInTheDocument();
-        expect(await screen.findByText("10 bài")).toBeInTheDocument();
+        expect(await screen.findByText("1-10 trong 10 bài")).toBeInTheDocument();
     });
 
     it("báo lỗi ngay khi tên bài trống, không gửi yêu cầu", async () => {

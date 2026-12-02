@@ -38,6 +38,18 @@ function fillCourse(dialog: ReturnType<typeof within>, slug: string) {
     });
 }
 
+function expectStudioBreadcrumb(trail: { label: string; href?: string }[]) {
+    const breadcrumb = within(screen.getByRole("navigation", { name: "Đường dẫn" }));
+    expect(breadcrumb.getByRole("link", { name: "Trang chủ" })).toHaveAttribute("href", "/");
+    trail.forEach(({ label, href }) => {
+        if (href) {
+            expect(breadcrumb.getByRole("link", { name: label })).toHaveAttribute("href", href);
+        } else {
+            expect(breadcrumb.getByText(label)).toHaveAttribute("aria-current", "page");
+        }
+    });
+}
+
 describe("Khoá học của tôi trong Studio", () => {
     beforeEach(() => {
         writeMockSession(SETTER_SESSION_USER);
@@ -55,6 +67,7 @@ describe("Khoá học của tôi trong Studio", () => {
         );
         expect(table.getByText("Chờ duyệt")).toBeInTheDocument();
         expect(screen.getByText("3 khoá")).toBeInTheDocument();
+        expectStudioBreadcrumb([{ label: "Khoá học của tôi" }]);
     });
 
     it("tạo khoá nháp rồi mở trang soạn của khoá đó", async () => {

@@ -52,6 +52,8 @@ describe("ProblemStudio - bước Database", () => {
         expect(select).toHaveValue("");
         expect(await within(select).findByRole("option", { name: "Trường học" })).toBeVisible();
         expect(screen.getByRole("button", { name: "Lưu" })).toBeDisabled();
+        expect(screen.queryByText(/Bài dùng database tại thời điểm/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Chạy câu lệnh trên mọi bộ dữ liệu/)).not.toBeInTheDocument();
         const steps = within(screen.getByRole("navigation", { name: "Các bước soạn bài" }));
         expect(steps.getByRole("link", { name: /Database/ })).toHaveAttribute(
             "aria-current",

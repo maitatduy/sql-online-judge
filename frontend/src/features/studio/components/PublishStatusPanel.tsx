@@ -55,7 +55,7 @@ export function PublishStatusPanel({
                 <ReviewReason title="Admin yêu cầu sửa" reason={reason} />
             ) : null}
             <p className="text-[13px] text-muted-foreground">
-                Sau khi gửi, bài bị khoá sửa cho tới khi admin duyệt xong.
+                Bài bị khoá sửa tới khi admin duyệt xong.
             </p>
             {submitError ? (
                 <p role="alert" className="text-[13px] text-destructive">

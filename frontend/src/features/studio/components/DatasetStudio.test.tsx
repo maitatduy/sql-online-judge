@@ -30,6 +30,18 @@ function recordSchemaPuts(): DatasetTable[][] {
     return bodies;
 }
 
+function expectStudioBreadcrumb(trail: { label: string; href?: string }[]) {
+    const breadcrumb = within(screen.getByRole("navigation", { name: "Đường dẫn" }));
+    expect(breadcrumb.getByRole("link", { name: "Trang chủ" })).toHaveAttribute("href", "/");
+    trail.forEach(({ label, href }) => {
+        if (href) {
+            expect(breadcrumb.getByRole("link", { name: label })).toHaveAttribute("href", href);
+        } else {
+            expect(breadcrumb.getByText(label)).toHaveAttribute("aria-current", "page");
+        }
+    });
+}
+
 describe("DatasetStudio - soạn schema", () => {
     beforeEach(() => {
         writeMockSession(SETTER_SESSION_USER);
@@ -52,10 +64,11 @@ describe("DatasetStudio - soạn schema", () => {
         expect(screen.getByRole("combobox", { name: "Kiểu, cột 3, bảng employees" })).toHaveValue(
             "DECIMAL",
         );
-        expect(screen.getByRole("link", { name: "Quay lại Database của tôi" })).toHaveAttribute(
-            "href",
-            "/studio/databases",
-        );
+        expect(screen.queryByRole("link", { name: /Quay lại/ })).not.toBeInTheDocument();
+        expectStudioBreadcrumb([
+            { label: "Database của tôi", href: "/studio/databases" },
+            { label: "Công ty" },
+        ]);
     });
 
     it("bấm Lưu thì gửi cả schema sau khi đổi tên cột rồi báo đã lưu", async () => {

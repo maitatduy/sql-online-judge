@@ -1,9 +1,6 @@
 "use client";
 
-import Link from "next/link";
-
-import { ChevronLeft } from "lucide-react";
-
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { Skeleton } from "@/components/shared/Skeleton";
@@ -30,13 +27,13 @@ export function CourseStudio({ courseId }: CourseStudioProps) {
 
     return (
         <div className="mx-auto flex max-w-[880px] flex-col gap-5 px-6 pt-7 pb-16">
-            <Link
-                href={ROUTES.studioCourses}
-                className="inline-flex w-fit items-center gap-1 text-muted-foreground hover:text-foreground"
-            >
-                <ChevronLeft aria-hidden="true" className="size-4" />
-                Khoá học của tôi
-            </Link>
+            <Breadcrumb
+                items={[
+                    { label: "Trang chủ", href: ROUTES.home },
+                    { label: "Khoá học của tôi", href: ROUTES.studioCourses },
+                    ...(course ? [{ label: course.title }] : []),
+                ]}
+            />
             {isPending ? (
                 <div role="status" aria-label="Đang tải khoá học" className="flex flex-col gap-4">
                     <Skeleton className="h-9 w-2/3" />

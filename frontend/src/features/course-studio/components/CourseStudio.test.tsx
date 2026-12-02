@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { ToastProvider } from "@/components/shared/ToastProvider";
@@ -18,6 +18,18 @@ function renderCourseStudio(courseId: string) {
     );
 }
 
+function expectStudioBreadcrumb(trail: { label: string; href?: string }[]) {
+    const breadcrumb = within(screen.getByRole("navigation", { name: "Đường dẫn" }));
+    expect(breadcrumb.getByRole("link", { name: "Trang chủ" })).toHaveAttribute("href", "/");
+    trail.forEach(({ label, href }) => {
+        if (href) {
+            expect(breadcrumb.getByRole("link", { name: label })).toHaveAttribute("href", href);
+        } else {
+            expect(breadcrumb.getByText(label)).toHaveAttribute("aria-current", "page");
+        }
+    });
+}
+
 describe("trang soạn khoá học", () => {
     beforeEach(() => {
         writeMockSession(SETTER_SESSION_USER);
@@ -29,6 +41,10 @@ describe("trang soạn khoá học", () => {
         const title = await screen.findByRole("textbox", { name: "Tên khoá" });
         expect(title).toHaveValue("Window function từ đầu");
         expect(screen.getByText("4 bài giảng, 90 phút")).toBeInTheDocument();
+        expectStudioBreadcrumb([
+            { label: "Khoá học của tôi", href: "/studio/courses" },
+            { label: "Window function từ đầu" },
+        ]);
         expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
         fireEvent.change(title, { target: { value: "Window function thực chiến" } });
         fireEvent.click(screen.getByRole("button", { name: "Lưu thông tin" }));

@@ -47,6 +47,7 @@ describe("ProblemStudio - bước Đề bài", () => {
             `/studio/problems/${DRAFT_ID}`,
         );
         expect(steps.getByRole("link", { name: /Thông tin/ })).not.toHaveAttribute("aria-current");
+        expect(screen.queryByText(/Viết bằng Markdown/)).not.toBeInTheDocument();
     });
 
     it("bấm Lưu thì gửi đề bài vừa soạn rồi báo đã lưu", async () => {
