@@ -18,7 +18,7 @@ function initialAccount(): AccountProfile {
     return {
         username: profile.username,
         email: "minh.anh@example.com",
-        displayName: profile.displayName ?? profile.username,
+        displayName: profile.displayName,
         bio: profile.bio,
         school: profile.school,
         location: profile.location,

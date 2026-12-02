@@ -23,7 +23,7 @@ interface AccountProfileFormProps {
 
 function valuesOf(profile: AccountProfile): AccountProfileValues {
     return {
-        displayName: profile.displayName,
+        displayName: profile.displayName ?? "",
         bio: profile.bio ?? "",
         school: profile.school ?? "",
         location: profile.location ?? "",

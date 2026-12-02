@@ -1,8 +1,10 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { ToastProvider } from "@/components/shared/ToastProvider";
 import { MOCK_CURRENT_PASSWORD, resetMockAccount } from "@/mocks/account";
+import { server } from "@/mocks/server";
 import { DEMO_SESSION_USER, writeMockSession } from "@/mocks/session";
 import { renderWithProviders } from "@/test/render";
 
@@ -40,6 +42,28 @@ describe("SettingsPage", () => {
             "href",
             `/u/${DEMO_SESSION_USER.username}`,
         );
+    });
+
+    it("tài khoản chưa đặt tên hiển thị vẫn mở được cài đặt để đặt tên", async () => {
+        server.use(
+            http.get("*/api/account/profile", () =>
+                HttpResponse.json({
+                    username: "contest.bot",
+                    email: "bot@example.com",
+                    displayName: null,
+                    bio: null,
+                    school: null,
+                    location: null,
+                    websiteUrl: null,
+                    avatarUrl: null,
+                    hasPassword: true,
+                }),
+            ),
+        );
+        renderSettings();
+
+        expect(await screen.findByLabelText("Tên hiển thị")).toHaveValue("");
+        expect(screen.getByText("C")).toBeInTheDocument();
     });
 
     it("điền sẵn hồ sơ hiện tại và lưu thay đổi", async () => {
