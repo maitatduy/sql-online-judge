@@ -47,7 +47,7 @@ describe("ProblemStudio - bước Thông tin", () => {
         server.events.removeAllListeners();
     });
 
-    it("mở bài nháp với thông tin hiện tại và khung 5 bước", async () => {
+    it("mở bài nháp với thông tin hiện tại và khung 3 bước", async () => {
         renderStudio();
 
         expect(await screen.findByRole("textbox", { name: "Tên bài" })).toHaveValue(
@@ -57,14 +57,18 @@ describe("ProblemStudio - bước Thông tin", () => {
             "phieu-chuyen-doi-4-buoc",
         );
         const steps = within(screen.getByRole("navigation", { name: "Các bước soạn bài" }));
-        expect(steps.getByRole("link", { name: /Thông tin/ })).toHaveAttribute(
-            "aria-current",
-            "step",
-        );
-        expect(steps.getByRole("link", { name: /Database/ })).toHaveAttribute(
+        expect(steps.getAllByRole("link").map((link) => link.textContent)).toEqual([
+            "1Đề bài",
+            "2Dữ liệu và đáp án",
+            "3Gửi duyệt",
+        ]);
+        expect(steps.getByRole("link", { name: /Đề bài/ })).toHaveAttribute("aria-current", "step");
+        expect(steps.getByRole("link", { name: /Dữ liệu và đáp án/ })).toHaveAttribute(
             "href",
-            `/studio/problems/${DRAFT_ID}/database`,
+            `/studio/problems/${DRAFT_ID}/answer`,
         );
+        expect(screen.getByRole("textbox", { name: "Đề bài" })).toBeInTheDocument();
+        expect(screen.getAllByRole("button", { name: "Lưu" })).toHaveLength(1);
         expect(screen.queryByText("Nháp")).not.toBeInTheDocument();
         expect(screen.queryByText("Problem Studio")).not.toBeInTheDocument();
         expect(screen.queryByRole("link", { name: /Quay lại/ })).not.toBeInTheDocument();

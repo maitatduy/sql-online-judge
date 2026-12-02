@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, within, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { ToastProvider } from "@/components/shared/ToastProvider";
@@ -15,7 +15,7 @@ const MAX_STATEMENT_LENGTH = 51_200;
 function renderStatement(problemId = DRAFT_ID) {
     renderWithProviders(
         <ToastProvider>
-            <ProblemStudio problemId={problemId} step="statement" />
+            <ProblemStudio problemId={problemId} />
         </ToastProvider>,
     );
 }
@@ -36,18 +36,34 @@ describe("ProblemStudio - bước Đề bài", () => {
         server.events.removeAllListeners();
     });
 
-    it("đánh dấu bước Đề bài và cho quay lại bước Thông tin", async () => {
+    it("tên bài và nội dung đề nằm chung bước Đề bài", async () => {
         renderStatement();
 
         await screen.findByRole("textbox", { name: "Đề bài" });
+        expect(screen.getByRole("textbox", { name: "Tên bài" })).toBeInTheDocument();
         const steps = within(screen.getByRole("navigation", { name: "Các bước soạn bài" }));
-        expect(steps.getByRole("link", { name: /Đề bài/ })).toHaveAttribute("aria-current", "step");
-        expect(steps.getByRole("link", { name: /Thông tin/ })).toHaveAttribute(
+        expect(steps.getByRole("link", { name: /Đề bài/ })).toHaveAttribute(
             "href",
             `/studio/problems/${DRAFT_ID}`,
         );
-        expect(steps.getByRole("link", { name: /Thông tin/ })).not.toHaveAttribute("aria-current");
         expect(screen.queryByText(/Viết bằng Markdown/)).not.toBeInTheDocument();
+    });
+
+    it("sửa tên và đề rồi bấm Lưu một lần thì gửi chung một yêu cầu", async () => {
+        const patches = recordPatches();
+        renderStatement();
+
+        fireEvent.change(await screen.findByRole("textbox", { name: "Đề bài" }), {
+            target: { value: "Tính tỉ lệ." },
+        });
+        fireEvent.change(screen.getByRole("textbox", { name: "Tên bài" }), {
+            target: { value: "Phễu chuyển đổi" },
+        });
+        await waitFor(() => expect(screen.getByRole("button", { name: "Lưu" })).toBeEnabled());
+        fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+
+        expect(await screen.findByText(/^Đã lưu \d{2}:\d{2}$/)).toBeInTheDocument();
+        expect(patches).toEqual([{ title: "Phễu chuyển đổi", statementMarkdown: "Tính tỉ lệ." }]);
     });
 
     it("bấm Lưu thì gửi đề bài vừa soạn rồi báo đã lưu", async () => {
@@ -61,9 +77,7 @@ describe("ProblemStudio - bước Đề bài", () => {
         fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
 
         expect(await screen.findByText(/^Đã lưu \d{2}:\d{2}$/)).toBeInTheDocument();
-        expect(patches).toEqual([
-            { statementMarkdown: "## Yêu cầu\nTính tỉ lệ chuyển đổi.", editorialMarkdown: "" },
-        ]);
+        expect(patches).toEqual([{ statementMarkdown: "## Yêu cầu\nTính tỉ lệ chuyển đổi." }]);
     });
 
     it("xem trước đề bài dưới dạng Markdown", async () => {

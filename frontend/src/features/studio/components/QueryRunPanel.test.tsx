@@ -42,7 +42,7 @@ const RESULT_TIMEOUT = { timeout: 4000 };
 function renderDatabaseStep(problemId = WITH_DATASET_ID) {
     renderWithProviders(
         <ToastProvider>
-            <ProblemStudio problemId={problemId} step="database" />
+            <ProblemStudio problemId={problemId} step="answer" />
         </ToastProvider>,
     );
 }

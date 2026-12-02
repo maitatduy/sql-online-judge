@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ProblemStudio } from "@/features/studio/components/ProblemStudio";
 
 export const metadata: Metadata = {
-    title: "Soạn bài",
+    title: "Đề bài",
 };
 
 export default async function ProblemStudioPage({ params }: { params: Promise<{ id: string }> }) {

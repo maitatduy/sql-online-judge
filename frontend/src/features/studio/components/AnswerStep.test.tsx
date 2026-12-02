@@ -76,15 +76,15 @@ describe("ProblemStudio - bước Đáp án và testcase", () => {
             expect(screen.queryByText(verbose)).not.toBeInTheDocument();
         }
         const steps = within(screen.getByRole("navigation", { name: "Các bước soạn bài" }));
-        expect(steps.getByRole("link", { name: /Đáp án và testcase/ })).toHaveAttribute(
+        expect(steps.getByRole("link", { name: /Dữ liệu và đáp án/ })).toHaveAttribute(
             "aria-current",
             "step",
         );
 
         fireEvent.change(postgres, { target: { value: "SELECT name FROM departments" } });
-        fireEvent.click(screen.getByRole("checkbox", { name: "Có NULL" }));
-        fireEvent.click(screen.getByRole("checkbox", { name: "Mẫu" }));
-        fireEvent.click(screen.getByRole("button", { name: "Đưa Mẫu lên trước" }));
+        expect(screen.getByRole("checkbox", { name: "Mẫu" })).toBeChecked();
+        expect(screen.getByRole("checkbox", { name: "Có NULL" })).toBeChecked();
+        fireEvent.click(screen.getByText("Nâng cao"));
         fireEvent.click(screen.getByRole("checkbox", { name: "So khớp đúng thứ tự dòng" }));
         expect(screen.getByText("Có thay đổi chưa lưu")).toBeInTheDocument();
         fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
@@ -127,7 +127,6 @@ describe("ProblemStudio - bước Đáp án và testcase", () => {
         expect(
             screen.getByRole("checkbox", { name: "Viết riêng cho PostgreSQL" }),
         ).not.toBeChecked();
-        fireEvent.click(screen.getByRole("checkbox", { name: "Mẫu" }));
         fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
 
         await screen.findByText(/^Đã lưu/);
@@ -150,7 +149,6 @@ describe("ProblemStudio - bước Đáp án và testcase", () => {
         fireEvent.change(screen.getByRole("textbox", { name: "Đáp án SQLite" }), {
             target: { value: "SELECT 1;" },
         });
-        fireEvent.click(screen.getByRole("checkbox", { name: "Mẫu" }));
         fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
 
         await screen.findByText(/^Đã lưu/);
@@ -221,7 +219,6 @@ describe("ProblemStudio - bước Đáp án và testcase", () => {
         fireEvent.change(await screen.findByRole("textbox", { name: "Đáp án PostgreSQL" }), {
             target: { value: "SELECT 1" },
         });
-        fireEvent.click(screen.getByRole("checkbox", { name: "Mẫu" }));
         fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
 
         expect(
@@ -229,16 +226,11 @@ describe("ProblemStudio - bước Đáp án và testcase", () => {
         ).toBeInTheDocument();
     });
 
-    it("bài chưa lưu database thì hướng dẫn quay lại bước Database", async () => {
+    it("bài chưa lưu database thì nhắc chọn database ở phía trên", async () => {
         renderAnswerStep(WITHOUT_DATASET_ID);
 
-        expect(
-            await screen.findByText("Chọn và lưu database cho bài ở bước 3 trước."),
-        ).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "Sang bước Database" })).toHaveAttribute(
-            "href",
-            `/studio/problems/${WITHOUT_DATASET_ID}/database`,
-        );
+        expect(await screen.findByText("Chọn và lưu database ở trên trước.")).toBeInTheDocument();
+        expect(screen.getByRole("combobox", { name: "Database của bài" })).toBeInTheDocument();
         expect(
             screen.queryByRole("textbox", { name: "Đáp án PostgreSQL" }),
         ).not.toBeInTheDocument();

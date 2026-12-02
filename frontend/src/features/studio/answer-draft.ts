@@ -34,7 +34,12 @@ export function draftFrom(answer: ProblemAnswer): AnswerDraft {
             referenceDialect,
             ...answer.solutions.map((solution) => solution.dialect),
         ]),
-        testcaseIds: answer.testcases.map((testcase) => testcase.variantId),
+        testcaseIds:
+            answer.testcases.length > 0
+                ? answer.testcases.map((testcase) => testcase.variantId)
+                : [...answer.variants]
+                      .sort((first, second) => Number(second.isPublic) - Number(first.isPublic))
+                      .map((variant) => variant.id),
         requiresOrder: answer.requiresOrder,
         compareColumnNames: answer.compareColumnNames,
         floatTolerance: String(answer.floatTolerance),

@@ -85,7 +85,7 @@ describe("ProblemStudio - bước Xem trước và xuất bản", () => {
         expect(within(statement).getByText("Chưa có đề bài")).toBeInTheDocument();
         expect(within(statement).getByRole("link", { name: "Soạn đề bài" })).toHaveAttribute(
             "href",
-            `/studio/problems/${EMPTY_DRAFT_ID}/statement`,
+            `/studio/problems/${EMPTY_DRAFT_ID}`,
         );
         const database = await findCondition("Database");
         expect(within(database).getByText("Chưa chọn database")).toBeInTheDocument();

@@ -55,6 +55,8 @@ export const problemInfoSchema = z.object({
         .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Chỉ gồm chữ thường không dấu, số và dấu gạch nối"),
     difficulty: z.enum(["EASY", "MEDIUM", "HARD"]),
     tagSlugs: z.array(z.string()).max(MAX_TAGS, "Tối đa 5 chủ đề"),
+    statementMarkdown: z.string().max(MAX_STATEMENT_LENGTH, "Đề bài tối đa 50 KB"),
+    editorialMarkdown: z.string().max(MAX_STATEMENT_LENGTH, "Lời giải tối đa 50 KB"),
 });
 
 export type ProblemInfoValues = z.infer<typeof problemInfoSchema>;

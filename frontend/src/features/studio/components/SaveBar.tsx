@@ -7,6 +7,7 @@ interface SaveBarProps {
     isSaving: boolean;
     savedAt: string | null;
     onSave: () => void;
+    label?: string;
 }
 
 function statusOf(hasChanges: boolean, isSaving: boolean, savedAt: string | null) {
@@ -19,14 +20,21 @@ function statusOf(hasChanges: boolean, isSaving: boolean, savedAt: string | null
     return savedAt ? `Đã lưu ${formatTime(savedAt)}` : null;
 }
 
-export function SaveBar({ hasChanges, canSave, isSaving, savedAt, onSave }: SaveBarProps) {
+export function SaveBar({
+    hasChanges,
+    canSave,
+    isSaving,
+    savedAt,
+    onSave,
+    label = "Lưu",
+}: SaveBarProps) {
     return (
         <div className="flex items-center justify-end gap-3">
             <span role="status" className="text-[13px] text-muted-foreground">
                 {statusOf(hasChanges, isSaving, savedAt)}
             </span>
             <Button type="button" disabled={!canSave || isSaving} onClick={onSave}>
-                Lưu
+                {label}
             </Button>
         </div>
     );

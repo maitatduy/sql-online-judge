@@ -83,16 +83,23 @@ export function AnswerForm({ problemId, answer, schema, disabled }: AnswerFormPr
                 error={fieldErrorOf(save.error, "testcaseVariantIds")}
                 onChange={(testcaseIds) => update({ testcaseIds })}
             />
-            <CompareSettings
-                requiresOrder={draft.requiresOrder}
-                compareColumnNames={draft.compareColumnNames}
-                floatTolerance={draft.floatTolerance}
-                disabled={disabled}
-                error={fieldErrorOf(save.error, "floatTolerance")}
-                onRequiresOrderChange={(requiresOrder) => update({ requiresOrder })}
-                onCompareColumnNamesChange={(compareColumnNames) => update({ compareColumnNames })}
-                onFloatToleranceChange={(floatTolerance) => update({ floatTolerance })}
-            />
+            <details className="rounded-md border px-4 py-3">
+                <summary className="cursor-pointer text-sm font-semibold">Nâng cao</summary>
+                <div className="mt-3">
+                    <CompareSettings
+                        requiresOrder={draft.requiresOrder}
+                        compareColumnNames={draft.compareColumnNames}
+                        floatTolerance={draft.floatTolerance}
+                        disabled={disabled}
+                        error={fieldErrorOf(save.error, "floatTolerance")}
+                        onRequiresOrderChange={(requiresOrder) => update({ requiresOrder })}
+                        onCompareColumnNamesChange={(compareColumnNames) =>
+                            update({ compareColumnNames })
+                        }
+                        onFloatToleranceChange={(floatTolerance) => update({ floatTolerance })}
+                    />
+                </div>
+            </details>
             {disabled ? null : (
                 <div className="border-t pt-4">
                     <SaveBar
