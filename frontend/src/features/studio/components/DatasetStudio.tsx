@@ -1,9 +1,6 @@
 "use client";
 
-import Link from "next/link";
-
-import { ArrowLeft } from "lucide-react";
-
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { Skeleton } from "@/components/shared/Skeleton";
 import { ApiRequestError } from "@/lib/api-client";
@@ -25,13 +22,13 @@ export function DatasetStudio({ datasetId }: DatasetStudioProps) {
 
     return (
         <div className="mx-auto flex max-w-[1280px] flex-col gap-5 px-6 pt-7 pb-16">
-            <Link
-                href={ROUTES.studioDatasets}
-                className="inline-flex w-fit items-center gap-1.5 text-[13px] font-semibold text-muted-foreground hover:text-foreground"
-            >
-                <ArrowLeft aria-hidden="true" className="size-4" />
-                Quay lại Database của tôi
-            </Link>
+            <Breadcrumb
+                items={[
+                    { label: "Trang chủ", href: ROUTES.home },
+                    { label: "Database của tôi", href: ROUTES.studioDatasets },
+                    ...(dataset ? [{ label: dataset.name }] : []),
+                ]}
+            />
             {isPending ? (
                 <div role="status" aria-label="Đang tải database" className="flex flex-col gap-3">
                     <Skeleton className="h-9 w-80" />

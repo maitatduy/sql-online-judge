@@ -4,6 +4,8 @@ import { useState } from "react";
 
 import { Plus } from "lucide-react";
 
+import { ROUTES } from "@/lib/routes";
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { Skeleton } from "@/components/shared/Skeleton";
@@ -23,6 +25,9 @@ export function MyCourses() {
 
     return (
         <div className="mx-auto flex max-w-[1280px] flex-col gap-5 px-6 pt-7 pb-16">
+            <Breadcrumb
+                items={[{ label: "Trang chủ", href: ROUTES.home }, { label: "Khoá học của tôi" }]}
+            />
             <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h1 className="text-[28px] font-extrabold tracking-[-0.02em]">

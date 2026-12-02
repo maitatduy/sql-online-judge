@@ -20,6 +20,18 @@ function renderEditor(courseId: string, lessonId: string) {
     );
 }
 
+function expectStudioBreadcrumb(trail: { label: string; href?: string }[]) {
+    const breadcrumb = within(screen.getByRole("navigation", { name: "Đường dẫn" }));
+    expect(breadcrumb.getByRole("link", { name: "Trang chủ" })).toHaveAttribute("href", "/");
+    trail.forEach(({ label, href }) => {
+        if (href) {
+            expect(breadcrumb.getByRole("link", { name: label })).toHaveAttribute("href", href);
+        } else {
+            expect(breadcrumb.getByText(label)).toHaveAttribute("aria-current", "page");
+        }
+    });
+}
+
 describe("trình soạn bài giảng", () => {
     beforeEach(() => {
         writeMockSession(SETTER_SESSION_USER);
@@ -31,10 +43,11 @@ describe("trình soạn bài giảng", () => {
         expect(await screen.findByRole("textbox", { name: "Tên bài giảng" })).toHaveValue(
             "ROW_NUMBER và RANK",
         );
-        expect(screen.getByRole("link", { name: "Window function từ đầu" })).toHaveAttribute(
-            "href",
-            `/studio/courses/${DRAFT_COURSE_ID}`,
-        );
+        expectStudioBreadcrumb([
+            { label: "Khoá học của tôi", href: "/studio/courses" },
+            { label: "Window function từ đầu", href: `/studio/courses/${DRAFT_COURSE_ID}` },
+            { label: "ROW_NUMBER và RANK" },
+        ]);
         fireEvent.change(screen.getByRole("textbox", { name: "Nội dung" }), {
             target: { value: "## Đánh số dòng\n\nDùng `ROW_NUMBER()`." },
         });

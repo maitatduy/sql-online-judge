@@ -29,6 +29,18 @@ function recordPatches(): unknown[] {
     return bodies;
 }
 
+function expectStudioBreadcrumb(trail: { label: string; href?: string }[]) {
+    const breadcrumb = within(screen.getByRole("navigation", { name: "Đường dẫn" }));
+    expect(breadcrumb.getByRole("link", { name: "Trang chủ" })).toHaveAttribute("href", "/");
+    trail.forEach(({ label, href }) => {
+        if (href) {
+            expect(breadcrumb.getByRole("link", { name: label })).toHaveAttribute("href", href);
+        } else {
+            expect(breadcrumb.getByText(label)).toHaveAttribute("aria-current", "page");
+        }
+    });
+}
+
 describe("ProblemStudio - bước Thông tin", () => {
     beforeEach(() => {
         writeMockSession(SETTER_SESSION_USER);
@@ -54,10 +66,12 @@ describe("ProblemStudio - bước Thông tin", () => {
             `/studio/problems/${DRAFT_ID}/database`,
         );
         expect(screen.queryByText("Nháp")).not.toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "Quay lại Bài của tôi" })).toHaveAttribute(
-            "href",
-            "/studio/problems",
-        );
+        expect(screen.queryByText("Problem Studio")).not.toBeInTheDocument();
+        expect(screen.queryByRole("link", { name: /Quay lại/ })).not.toBeInTheDocument();
+        expectStudioBreadcrumb([
+            { label: "Bài của tôi", href: "/studio/problems" },
+            { label: "Phễu chuyển đổi 4 bước" },
+        ]);
     });
 
     it("chưa bấm Lưu thì chưa gửi gì, báo có thay đổi chưa lưu", async () => {

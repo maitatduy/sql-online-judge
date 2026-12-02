@@ -33,6 +33,18 @@ function titlesIn(table: ReturnType<typeof within>) {
         .map((row: HTMLElement) => within(row).getAllByRole("cell")[0].textContent);
 }
 
+function expectStudioBreadcrumb(trail: { label: string; href?: string }[]) {
+    const breadcrumb = within(screen.getByRole("navigation", { name: "Đường dẫn" }));
+    expect(breadcrumb.getByRole("link", { name: "Trang chủ" })).toHaveAttribute("href", "/");
+    trail.forEach(({ label, href }) => {
+        if (href) {
+            expect(breadcrumb.getByRole("link", { name: label })).toHaveAttribute("href", href);
+        } else {
+            expect(breadcrumb.getByText(label)).toHaveAttribute("aria-current", "page");
+        }
+    });
+}
+
 describe("MyProblems", () => {
     beforeEach(() => {
         writeMockSession(SETTER_SESSION_USER);
@@ -41,7 +53,10 @@ describe("MyProblems", () => {
     it("hiện tổng số bài, không hiện trạng thái ở bộ lọc hay bảng", async () => {
         const table = await renderMyProblems();
 
-        expect(screen.getByText("9 bài")).toBeInTheDocument();
+        expect(screen.getByText("1-9 trong 9 bài")).toBeInTheDocument();
+        expect(screen.queryByText("9 bài")).not.toBeInTheDocument();
+        expect(screen.queryByText("Khu vực người ra đề")).not.toBeInTheDocument();
+        expectStudioBreadcrumb([{ label: "Bài của tôi" }]);
         expect(screen.queryByRole("combobox", { name: "Trạng thái" })).not.toBeInTheDocument();
         expect(table.getAllByRole("columnheader").map((header) => header.textContent)).toEqual([
             "Tên bài",

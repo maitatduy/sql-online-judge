@@ -4,6 +4,8 @@ import { useState } from "react";
 
 import { Plus, Search } from "lucide-react";
 
+import { ROUTES } from "@/lib/routes";
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { NativeSelect } from "@/components/shared/NativeSelect";
@@ -11,7 +13,6 @@ import { Skeleton } from "@/components/shared/Skeleton";
 import { Button } from "@/components/ui/button";
 import { ApiRequestError } from "@/lib/api-client";
 import { DIFFICULTIES, DIFFICULTY_LABELS, type Difficulty } from "@/lib/difficulty";
-import { formatNumber } from "@/lib/format";
 import { useDebouncedSearch } from "@/lib/useDebouncedSearch";
 
 import { useMyProblemFilters } from "../hooks/useMyProblemFilters";
@@ -35,20 +36,11 @@ export function MyProblems() {
 
     return (
         <div className="mx-auto flex max-w-[1280px] flex-col gap-5 px-6 pt-7 pb-16">
+            <Breadcrumb
+                items={[{ label: "Trang chủ", href: ROUTES.home }, { label: "Bài của tôi" }]}
+            />
             <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                    <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                        Khu vực người ra đề
-                    </p>
-                    <h1 className="mt-1.5 text-[28px] font-extrabold tracking-[-0.02em]">
-                        Bài của tôi
-                    </h1>
-                    {data ? (
-                        <p className="mt-1 text-muted-foreground">
-                            {formatNumber(data.totalItems)} bài
-                        </p>
-                    ) : null}
-                </div>
+                <h1 className="text-[28px] font-extrabold tracking-[-0.02em]">Bài của tôi</h1>
                 <Button type="button" onClick={() => setIsCreateOpen(true)}>
                     <Plus aria-hidden="true" />
                     Tạo bài mới
