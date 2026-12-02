@@ -44,10 +44,13 @@ public class AdminAiService {
 
     @Transactional(readOnly = true)
     public AiSummaryResponse summary() {
-        Instant since =
-                LocalDate.ofInstant(clock.instant(), DAY_ZONE).atStartOfDay(DAY_ZONE).toInstant();
+        LocalDate today = LocalDate.ofInstant(clock.instant(), DAY_ZONE);
+        Instant since = today.atStartOfDay(DAY_ZONE).toInstant();
+        Instant yesterday = today.minusDays(1).atStartOfDay(DAY_ZONE).toInstant();
         return new AiSummaryResponse(
                 messageRepository.countByRoleAndCreatedAtGreaterThanEqual(MessageRole.USER, since),
+                messageRepository.countByRoleAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(
+                        MessageRole.USER, yesterday, since),
                 messageRepository.countByBlockedTrueAndCreatedAtGreaterThanEqual(since),
                 messageRepository.countUsersSince(MessageRole.USER, since),
                 properties.dailyMessageLimit(),

@@ -93,6 +93,22 @@ class AdminAiApiIntegrationTest extends ContainerSupport {
     }
 
     @Test
+    @DisplayName("Số liệu có số câu hỏi hôm qua để so với hôm nay")
+    void summary_countsQuestionsOfYesterday() {
+        String conversationId = startProblemConversation();
+        ask(conversationId, "Câu hỏi hôm qua");
+        ask(conversationId, "Câu hỏi hôm nay");
+        jdbcTemplate.update(
+                "UPDATE ai_messages SET created_at = created_at - INTERVAL 1 DAY"
+                        + " WHERE content = 'Câu hỏi hôm qua'");
+
+        DocumentContext summary = JsonPath.parse(get("/api/admin/ai/summary", ADMIN).getBody());
+
+        assertThat(summary.read("$.questionsToday", Integer.class)).isEqualTo(1);
+        assertThat(summary.read("$.questionsYesterday", Integer.class)).isEqualTo(1);
+    }
+
+    @Test
     @DisplayName("Học viên không vào được API admin của AI")
     void adminApi_requiresAdmin() {
         assertThat(get("/api/admin/ai/flags", learner).getStatusCode())
