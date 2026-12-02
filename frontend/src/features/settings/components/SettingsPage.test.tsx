@@ -30,6 +30,18 @@ describe("SettingsPage", () => {
         writeMockSession(DEMO_SESSION_USER);
     });
 
+    it("có breadcrumb dẫn về hồ sơ công khai của mình", async () => {
+        renderSettings();
+
+        const breadcrumb = within(screen.getByRole("navigation", { name: "Đường dẫn" }));
+        expect(breadcrumb.getByRole("link", { name: "Trang chủ" })).toHaveAttribute("href", "/");
+        expect(breadcrumb.getByText("Cài đặt")).toHaveAttribute("aria-current", "page");
+        expect(await breadcrumb.findByRole("link", { name: "Hồ sơ của bạn" })).toHaveAttribute(
+            "href",
+            `/u/${DEMO_SESSION_USER.username}`,
+        );
+    });
+
     it("điền sẵn hồ sơ hiện tại và lưu thay đổi", async () => {
         renderSettings();
 

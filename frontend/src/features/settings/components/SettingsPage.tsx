@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { EmailPreferenceToggle } from "@/components/shared/EmailPreferenceToggle";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
@@ -25,6 +26,15 @@ export function SettingsPage() {
             id={MAIN_CONTENT_ID}
             className="mx-auto flex max-w-3xl flex-col gap-5 px-4 pt-7 pb-16"
         >
+            <Breadcrumb
+                items={[
+                    { label: "Trang chủ", href: ROUTES.home },
+                    ...(profile
+                        ? [{ label: "Hồ sơ của bạn", href: ROUTES.profile(profile.username) }]
+                        : []),
+                    { label: "Cài đặt" },
+                ]}
+            />
             <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h1 className="text-[24px] font-extrabold">Cài đặt</h1>
                 {profile ? (
