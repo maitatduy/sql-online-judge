@@ -1,8 +1,9 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { ToastProvider } from "@/components/shared/ToastProvider";
 import { SETTER_SESSION_USER, writeMockSession } from "@/mocks/session";
+import { LESSON_IMAGE_MOCK_URL } from "@/mocks/studio-course-outline";
 import { renderWithProviders } from "@/test/render";
 
 import { LessonEditor } from "./LessonEditor";
@@ -58,6 +59,27 @@ describe("trình soạn bài giảng", () => {
 
         expect(await screen.findByText("Đã lưu bài giảng.")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Lưu bài giảng" })).toBeDisabled();
+    });
+
+    it("tải ảnh lên rồi chèn vào nội dung tại vị trí con trỏ", async () => {
+        renderEditor(DRAFT_COURSE_ID, DRAFT_LESSON_ID);
+        const body = await screen.findByRole("textbox", { name: "Nội dung" });
+        fireEvent.change(body, { target: { value: "Trước\n\nSau" } });
+        (body as HTMLTextAreaElement).setSelectionRange(7, 7);
+
+        fireEvent.change(screen.getByLabelText("Chọn ảnh để chèn"), {
+            target: {
+                files: [
+                    new File([new Uint8Array([0x89, 0x50])], "so-do-join.png", {
+                        type: "image/png",
+                    }),
+                ],
+            },
+        });
+
+        await waitFor(() =>
+            expect(body).toHaveValue(`Trước\n\n![so-do-join](${LESSON_IMAGE_MOCK_URL})Sau`),
+        );
     });
 
     it("báo lỗi ở ô slug khi slug trùng bài giảng khác", async () => {

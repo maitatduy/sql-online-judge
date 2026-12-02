@@ -65,6 +65,11 @@ export const courseStudioApi = {
     updateLesson: (lessonId: string, request: LessonRequest) =>
         apiClient.patch<StudioLesson>(lessonPath(lessonId), request),
     deleteLesson: (lessonId: string) => apiClient.delete<void>(lessonPath(lessonId)),
+    uploadLessonImage: (lessonId: string, file: File) => {
+        const form = new FormData();
+        form.append("file", file);
+        return apiClient.post<{ url: string }>(`${lessonPath(lessonId)}/images`, form);
+    },
     listCells: (lessonId: string, signal?: AbortSignal) =>
         apiClient.get<StudioCell[]>(`${lessonPath(lessonId)}/cells`, { signal }),
     addCell: (lessonId: string, request: CellRequest) =>

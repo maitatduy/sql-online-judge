@@ -256,7 +256,16 @@ function lessonNotFound(located: Response): Response {
         : located;
 }
 
+export const LESSON_IMAGE_MOCK_URL = "https://res.cloudinary.com/demo/image/upload/sample.jpg";
+
 export const studioLessonHandlers: RequestHandler[] = [
+    http.post("*/api/studio/lessons/:lessonId/images", async ({ params }) => {
+        await delay();
+        const located = editable(locate(hasLesson(String(params.lessonId))));
+        return located instanceof Response
+            ? lessonNotFound(located)
+            : HttpResponse.json({ url: LESSON_IMAGE_MOCK_URL }, { status: 201 });
+    }),
     http.get("*/api/studio/lessons/:lessonId", async ({ params }) => {
         await delay();
         const lessonId = String(params.lessonId);

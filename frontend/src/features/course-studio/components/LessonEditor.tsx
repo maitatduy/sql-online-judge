@@ -28,7 +28,7 @@ export function LessonEditor({ courseId, lessonId }: LessonEditorProps) {
     const isLocked = course.data ? course.data.revisionStatus !== "DRAFT" : true;
 
     return (
-        <div className="mx-auto flex max-w-[960px] flex-col gap-5 px-6 pt-7 pb-16">
+        <div className="mx-auto flex max-w-[1280px] flex-col gap-5 px-6 pt-7 pb-16">
             <Breadcrumb
                 items={[
                     { label: "Trang chủ", href: ROUTES.home },

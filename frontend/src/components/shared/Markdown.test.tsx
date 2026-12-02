@@ -33,4 +33,19 @@ describe("Markdown", () => {
         );
         expect(screen.queryByRole("link", { name: "xấu" })).not.toBeInTheDocument();
     });
+
+    it("hiện ảnh chèn trong nội dung, co theo bề rộng khung", () => {
+        render(
+            <Markdown>
+                {"![Sơ đồ JOIN](https://res.cloudinary.com/demo/image/upload/join.png)"}
+            </Markdown>,
+        );
+
+        const image = screen.getByRole("img", { name: "Sơ đồ JOIN" });
+        expect(image).toHaveAttribute(
+            "src",
+            "https://res.cloudinary.com/demo/image/upload/join.png",
+        );
+        expect(image).toHaveClass("max-w-full");
+    });
 });

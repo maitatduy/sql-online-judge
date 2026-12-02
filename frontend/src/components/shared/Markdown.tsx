@@ -1,4 +1,5 @@
 import type { Element } from "hast";
+import Image from "next/image";
 import ReactMarkdown, { type Components } from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 
@@ -17,6 +18,18 @@ const COMPONENTS: Components = {
             {children}
         </a>
     ),
+    img: ({ src, alt }) =>
+        typeof src === "string" ? (
+            <Image
+                unoptimized
+                src={src}
+                alt={alt ?? ""}
+                width={0}
+                height={0}
+                sizes="100vw"
+                className="my-3 h-auto w-auto max-w-full rounded-md border"
+            />
+        ) : null,
     code: ({ className, children }) => (
         <code
             className={cn(
