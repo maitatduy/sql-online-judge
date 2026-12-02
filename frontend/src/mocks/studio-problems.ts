@@ -194,6 +194,10 @@ export function isEditable(problem: StoredProblem): boolean {
     return problem.status === "DRAFT" || problem.status === "CHANGES_REQUESTED";
 }
 
+function isContentEditable(problem: StoredProblem): boolean {
+    return isEditable(problem) || problem.status === "PUBLISHED";
+}
+
 function saveProblem(changed: StoredProblem): void {
     writeStudioProblems(
         readStudioProblems().map((problem) => (problem.id === changed.id ? changed : problem)),
@@ -362,11 +366,21 @@ export const studioProblemHandlers: RequestHandler[] = [
         if (!problem) {
             return apiError(404, "PROBLEM_NOT_FOUND", "Không tìm thấy bài tập");
         }
-        if (!isEditable(problem)) {
-            return apiError(422, "PROBLEM_LOCKED", "Bài đang chờ duyệt hoặc đã xuất bản");
+        if (!isContentEditable(problem)) {
+            return apiError(422, "PROBLEM_LOCKED", "Bài đang chờ duyệt");
         }
         const change = (await request.json()) as UpdateProblemRequest;
         const problems = readStudioProblems();
+        if (
+            problem.status === "PUBLISHED" &&
+            change.slug !== undefined &&
+            change.slug !== problem.slug
+        ) {
+            return validationFailed({
+                field: "slug",
+                message: "Bài đã xuất bản không đổi được slug",
+            });
+        }
         if (change.slug !== undefined && !SLUG_PATTERN.test(change.slug)) {
             return validationFailed({ field: "slug", message: "Slug không hợp lệ" });
         }

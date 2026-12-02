@@ -138,6 +138,14 @@ public class Problem extends BaseEntity {
         return status == ProblemStatus.DRAFT || status == ProblemStatus.CHANGES_REQUESTED;
     }
 
+    public boolean isContentEditableBySetter() {
+        return isEditableBySetter() || isPublished();
+    }
+
+    public boolean isPublished() {
+        return status == ProblemStatus.PUBLISHED;
+    }
+
     public boolean isPendingReview() {
         return status == ProblemStatus.PENDING_REVIEW;
     }

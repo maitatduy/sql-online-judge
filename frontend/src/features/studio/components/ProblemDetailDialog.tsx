@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { TopicTag } from "@/components/shared/TopicTag";
 
 import { useStudioProblem } from "../hooks/useStudioProblem";
-import { EDITABLE_STATUSES, type StudioProblemSummary } from "../types";
+import { CONTENT_EDITABLE_STATUSES, type StudioProblemSummary } from "../types";
 
 interface ProblemDetailDialogProps {
     problem: StudioProblemSummary;
@@ -57,7 +57,7 @@ function ProblemDetailBody({ problemId }: { problemId: string }) {
 }
 
 export function ProblemDetailDialog({ problem, onClose }: ProblemDetailDialogProps) {
-    const isEditable = EDITABLE_STATUSES.includes(problem.status);
+    const isEditable = CONTENT_EDITABLE_STATUSES.includes(problem.status);
 
     return (
         <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>

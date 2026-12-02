@@ -39,4 +39,13 @@ public class ProblemAccess {
         }
         return problem;
     }
+
+    public Problem contentEditable(UUID problemId) {
+        Problem problem = accessible(problemId);
+        if (!problem.isContentEditableBySetter()) {
+            throw new BusinessRuleException(
+                    ErrorCode.PROBLEM_LOCKED, "Bài đang chờ duyệt, chưa sửa được");
+        }
+        return problem;
+    }
 }

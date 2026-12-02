@@ -217,6 +217,11 @@ export interface CreateStudioRunRequest {
 
 export const EDITABLE_STATUSES: readonly ProblemStatus[] = ["DRAFT", "CHANGES_REQUESTED"];
 
+export const CONTENT_EDITABLE_STATUSES: readonly ProblemStatus[] = [
+    ...EDITABLE_STATUSES,
+    "PUBLISHED",
+];
+
 export type ReviewDecision = "APPROVED" | "CHANGES_REQUESTED" | "REJECTED";
 
 export interface ProblemReview {

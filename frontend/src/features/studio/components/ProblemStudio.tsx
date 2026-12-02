@@ -9,7 +9,7 @@ import { ApiRequestError } from "@/lib/api-client";
 
 import { useSaveProblem, useStudioProblem } from "../hooks/useStudioProblem";
 import { LOCKED_MESSAGES } from "../status-labels";
-import { EDITABLE_STATUSES, type StudioStep } from "../types";
+import { CONTENT_EDITABLE_STATUSES, EDITABLE_STATUSES, type StudioStep } from "../types";
 import { AnswerStep } from "./AnswerStep";
 import { DatasetStep } from "./DatasetStep";
 import { ContentStep } from "./ContentStep";
@@ -38,6 +38,8 @@ export function ProblemStudio({ problemId, step = "info" }: ProblemStudioProps) 
     });
 
     const isEditable = problem !== undefined && EDITABLE_STATUSES.includes(problem.status);
+    const isContentEditable =
+        problem !== undefined && CONTENT_EDITABLE_STATUSES.includes(problem.status);
 
     return (
         <div className="mx-auto flex max-w-[1280px] flex-col gap-5 px-6 pt-7 pb-16">
@@ -83,7 +85,8 @@ export function ProblemStudio({ problemId, step = "info" }: ProblemStudioProps) 
                             <ContentStep
                                 key={problem.id}
                                 problem={problem}
-                                disabled={!isEditable}
+                                disabled={!isContentEditable}
+                                isSlugLocked={problem.status === "PUBLISHED"}
                                 save={save}
                             />
                         ) : null}
