@@ -1,5 +1,6 @@
 import { delay, http, HttpResponse, type RequestHandler } from "msw";
 
+import type { Dialect } from "@/lib/dialect";
 import type {
     AnswerCheck,
     AnswerCheckTestcase,
@@ -39,19 +40,35 @@ function answerKeyOf(problem: StoredProblem): string {
     return JSON.stringify({ datasetId: problem.datasetId, answer: problem.answer });
 }
 
+const CHECK_DIALECTS: readonly Dialect[] = ["POSTGRESQL", "MYSQL", "SQLITE"];
+
 function dialectResultsOf(answer: SaveProblemAnswerRequest): DialectCheckResult[] {
-    const reference = answer.solutions.find((solution) => solution.dialect === "POSTGRESQL");
-    return answer.solutions.map((solution) => {
-        const matches = canonicalSql(solution.sql) === canonicalSql(reference?.sql ?? "");
+    const referenceDialect = answer.referenceDialect ?? answer.solutions[0]?.dialect;
+    const reference = answer.solutions.find((solution) => solution.dialect === referenceDialect);
+    return CHECK_DIALECTS.map((dialect) => {
+        const written = answer.solutions.find((solution) => solution.dialect === dialect);
+        const matches =
+            !written || canonicalSql(written.sql) === canonicalSql(reference?.sql ?? "");
         return {
-            dialect: solution.dialect,
+            dialect,
             verdict: matches ? "AC" : "WA",
             mismatch: matches ? "NONE" : "ROWS",
             message: null,
             runtimeMs: MOCK_RUNTIME_MS,
             rowCount: MOCK_ROW_COUNT,
+            isDerived: !written,
         };
     });
+}
+
+function supportedDialectsOf(testcases: AnswerCheckTestcase[]): Dialect[] {
+    return CHECK_DIALECTS.filter((dialect) =>
+        testcases.every((testcase) =>
+            testcase.dialects.some(
+                (result) => result.dialect === dialect && result.verdict === "AC",
+            ),
+        ),
+    );
 }
 
 function completedOf(
@@ -67,7 +84,9 @@ function completedOf(
             testcaseId: `${check.id}-${index + 1}`,
             position: index + 1,
             isPublic: variants.find((variant) => variant.id === variantId)?.isPublic ?? false,
-            isPassed: dialects.every((result) => result.verdict === "AC"),
+            isPassed: dialects
+                .filter((result) => !result.isDerived)
+                .every((result) => result.verdict === "AC"),
             systemError: null,
             dialects,
         };
@@ -75,6 +94,9 @@ function completedOf(
     return {
         ...check,
         status: testcases.every((testcase) => testcase.isPassed) ? "PASSED" : "FAILED",
+        supportedDialects: testcases.every((testcase) => testcase.isPassed)
+            ? supportedDialectsOf(testcases)
+            : [],
         checkedCount: testcases.length,
         completedAt: new Date().toISOString(),
         testcases,

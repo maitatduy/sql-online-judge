@@ -2,6 +2,7 @@ package com.sqljudge.problem.dto.response;
 
 import com.sqljudge.problem.entity.AnswerCheck;
 import com.sqljudge.problem.entity.AnswerCheckStatus;
+import com.sqljudge.problem.entity.Dialect;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -14,7 +15,8 @@ public record AnswerCheckResponse(
         boolean isCurrent,
         Instant createdAt,
         Instant completedAt,
-        List<TestcaseResult> testcases) {
+        List<TestcaseResult> testcases,
+        List<Dialect> supportedDialects) {
 
     public record TestcaseResult(
             UUID testcaseId,
@@ -25,7 +27,10 @@ public record AnswerCheckResponse(
             List<DialectCheckResult> dialects) {}
 
     public static AnswerCheckResponse of(
-            AnswerCheck check, boolean isCurrent, List<TestcaseResult> testcases) {
+            AnswerCheck check,
+            boolean isCurrent,
+            List<TestcaseResult> testcases,
+            List<Dialect> supportedDialects) {
         return new AnswerCheckResponse(
                 check.getId(),
                 check.getStatus(),
@@ -34,6 +39,7 @@ public record AnswerCheckResponse(
                 isCurrent,
                 check.getCreatedAt(),
                 check.getCompletedAt(),
-                testcases);
+                testcases,
+                supportedDialects);
     }
 }

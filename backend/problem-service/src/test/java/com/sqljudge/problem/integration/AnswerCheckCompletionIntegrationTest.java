@@ -49,6 +49,17 @@ class AnswerCheckCompletionIntegrationTest extends ContainerSupport {
                     + "\"message\":null,\"runtimeMs\":3,\"rowCount\":1},"
                     + "{\"dialect\":\"SQLITE\",\"verdict\":\"WA\",\"mismatch\":\"ROWS\","
                     + "\"message\":null,\"runtimeMs\":1,\"rowCount\":2}]";
+    private static final String DERIVED_MYSQL_FAILS =
+            "[{\"dialect\":\"POSTGRESQL\",\"verdict\":\"AC\",\"mismatch\":\"NONE\","
+                    + "\"message\":null,\"runtimeMs\":3,\"rowCount\":1},"
+                    + "{\"dialect\":\"MYSQL\",\"verdict\":\"RE\",\"mismatch\":\"NONE\","
+                    + "\"message\":\"Lỗi cú pháp\",\"runtimeMs\":1,\"rowCount\":0},"
+                    + "{\"dialect\":\"SQLITE\",\"verdict\":\"AC\",\"mismatch\":\"NONE\","
+                    + "\"message\":null,\"runtimeMs\":1,\"rowCount\":1}]";
+    private static final String DERIVED_MYSQL_AGREES =
+            DERIVED_MYSQL_FAILS
+                    .replace("\"verdict\":\"RE\"", "\"verdict\":\"AC\"")
+                    .replace("\"message\":\"Lỗi cú pháp\"", "\"message\":null");
     private static final String EXPECTED =
             "{\"columns\":[\"name\"],\"rows\":[[{\"kind\":\"TEXT\",\"value\":\"Kỹ thuật\"}]]}";
 
@@ -135,6 +146,48 @@ class AnswerCheckCompletionIntegrationTest extends ContainerSupport {
                 .isEqualTo("ROWS");
         assertThat(check.read("$.testcases[1].systemError", String.class))
                 .isEqualTo("snapshot_unavailable");
+    }
+
+    @Test
+    @DisplayName("Bản tự suy cho dialect thiếu đáp án lỗi thì vẫn đạt, chỉ không bật dialect đó")
+    void testcasesChecked_derivedDialectFails_passesWithoutThatDialect()
+            throws InterruptedException {
+        publish(checkedEvent(testcaseIds.get(0), 1, EXPECTED, DERIVED_MYSQL_FAILS));
+        publish(checkedEvent(testcaseIds.get(1), 2, EXPECTED, DERIVED_MYSQL_AGREES));
+
+        DocumentContext check = awaitStatus("PASSED");
+        assertThat(
+                        check.read(
+                                "$.testcases[0].dialects[?(@.dialect == 'MYSQL')].isDerived",
+                                List.class))
+                .containsExactly(true);
+        assertThat(
+                        check.read(
+                                "$.testcases[0].dialects[?(@.dialect == 'SQLITE')].isDerived",
+                                List.class))
+                .containsExactly(false);
+        assertThat(check.read("$.supportedDialects", List.class))
+                .containsExactly("POSTGRESQL", "SQLITE");
+        assertThat(supportedDialectsOfDraft()).isEqualTo("POSTGRESQL,SQLITE");
+    }
+
+    @Test
+    @DisplayName("Bản tự suy khớp ở mọi testcase thì dialect đó được bật cho người học")
+    void testcasesChecked_derivedDialectAgrees_isSupported() throws InterruptedException {
+        publish(checkedEvent(testcaseIds.get(0), 1, EXPECTED, DERIVED_MYSQL_AGREES));
+        publish(checkedEvent(testcaseIds.get(1), 2, EXPECTED, DERIVED_MYSQL_AGREES));
+
+        DocumentContext check = awaitStatus("PASSED");
+        assertThat(check.read("$.supportedDialects", List.class))
+                .containsExactly("POSTGRESQL", "MYSQL", "SQLITE");
+        assertThat(supportedDialectsOfDraft()).isEqualTo("POSTGRESQL,MYSQL,SQLITE");
+    }
+
+    private String supportedDialectsOfDraft() {
+        return jdbcTemplate.queryForObject(
+                "SELECT r.supported_dialects FROM problem_revisions r"
+                        + " JOIN problems p ON p.draft_revision_id = r.id",
+                String.class);
     }
 
     private String checkedEvent(String testcaseId, int position, String expected, String dialects) {

@@ -27,6 +27,7 @@ public class StudioAnswerService {
 
     private static final String SOLUTIONS_FIELD = "solutions";
     private static final String TESTCASES_FIELD = "testcaseVariantIds";
+    private static final String REFERENCE_FIELD = "referenceDialect";
 
     private final ProblemAccess problemAccess;
     private final ProblemRepository problemRepository;
@@ -45,7 +46,16 @@ public class StudioAnswerService {
             throw new BusinessRuleException(
                     ErrorCode.PROBLEM_DATASET_MISSING, "Bài chưa chọn database");
         }
-        draft.replaceReferenceSolutions(codeByDialect(request.solutions()));
+        Map<Dialect, String> codes = codeByDialect(request.solutions());
+        Dialect reference =
+                request.referenceDialect() == null
+                        ? codes.keySet().iterator().next()
+                        : request.referenceDialect();
+        if (!codes.containsKey(reference)) {
+            throw new InvalidFieldException(REFERENCE_FIELD, "Chưa có đáp án cho dialect chuẩn");
+        }
+        draft.replaceReferenceSolutions(codes);
+        draft.setReferenceDialect(reference);
         draft.replaceTestcases(variantsOf(datasetVersion, request.testcaseVariantIds()));
         problem.setRequiresOrder(request.requiresOrder());
         problem.setCompareColumnNames(request.compareColumnNames());
@@ -59,9 +69,6 @@ public class StudioAnswerService {
             if (codeByDialect.put(solution.dialect(), solution.sql()) != null) {
                 throw new InvalidFieldException(SOLUTIONS_FIELD, "Mỗi dialect chỉ có một đáp án");
             }
-        }
-        if (!codeByDialect.containsKey(Dialect.POSTGRESQL)) {
-            throw new InvalidFieldException(SOLUTIONS_FIELD, "Cần có đáp án PostgreSQL");
         }
         return codeByDialect;
     }

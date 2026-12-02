@@ -84,6 +84,10 @@ class AnswerCheckApiIntegrationTest extends ContainerSupport {
                 .isEqualTo("SELECT name FROM departments");
         assertThat(job.read("$.solutions.SQLITE", String.class))
                 .isEqualTo("SELECT name FROM departments;");
+        assertThat(job.read("$.referenceDialect", String.class)).isEqualTo("POSTGRESQL");
+        assertThat(job.read("$.solutions.MYSQL", String.class))
+                .as("dialect thiếu đáp án được thử bằng chính đáp án chuẩn")
+                .isEqualTo("SELECT name FROM departments");
         assertThat(job.read("$.testcases[*].variantId", List.class))
                 .containsExactly(sampleVariantId, hiddenVariantId);
         assertThat(job.read("$.requiresOrder", Boolean.class)).isTrue();

@@ -25,7 +25,8 @@ public record AnswerCheckRequestedEvent(
         boolean compareColumnNames,
         BigDecimal floatTolerance,
         int timeLimitMs,
-        Set<StatementType> allowedStatements) {
+        Set<StatementType> allowedStatements,
+        Dialect referenceDialect) {
 
     AnswerCheckRequest toRequest() {
         BigDecimal tolerance =
@@ -38,6 +39,7 @@ public record AnswerCheckRequestedEvent(
                 testcases,
                 new CompareOptions(requiresOrder, compareColumnNames, tolerance),
                 timeLimitMs,
-                allowedStatements == null ? Set.of() : allowedStatements);
+                allowedStatements == null ? Set.of() : allowedStatements,
+                referenceDialect);
     }
 }

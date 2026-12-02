@@ -127,6 +127,7 @@ export interface AnswerVariant {
 
 export interface ProblemAnswer {
     solutions: ReferenceSolution[];
+    referenceDialect: Dialect | null;
     testcases: { variantId: string; variantName: string; isPublic: boolean }[];
     variants: AnswerVariant[];
     requiresOrder: boolean;
@@ -136,6 +137,7 @@ export interface ProblemAnswer {
 
 export interface SaveProblemAnswerRequest {
     solutions: ReferenceSolution[];
+    referenceDialect: Dialect;
     testcaseVariantIds: string[];
     requiresOrder: boolean;
     compareColumnNames: boolean;
@@ -184,6 +186,7 @@ export interface DialectCheckResult {
     message: string | null;
     runtimeMs: number;
     rowCount: number;
+    isDerived?: boolean;
 }
 
 export interface AnswerCheckTestcase {
@@ -204,6 +207,7 @@ export interface AnswerCheck {
     createdAt: string;
     completedAt: string | null;
     testcases: AnswerCheckTestcase[];
+    supportedDialects?: Dialect[];
 }
 
 export interface CreateStudioRunRequest {

@@ -22,7 +22,8 @@ public record AnswerCheckRequestedEvent(
         boolean compareColumnNames,
         double floatTolerance,
         int timeLimitMs,
-        Set<StatementType> allowedStatements)
+        Set<StatementType> allowedStatements,
+        Dialect referenceDialect)
         implements DomainEvent {
 
     public record TestcaseJob(UUID testcaseId, UUID variantId) {}

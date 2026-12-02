@@ -12,6 +12,7 @@ import java.util.UUID;
 
 public record SaveProblemAnswerRequest(
         @NotNull(message = "Không được để trống") @Size(min = 1, max = 3, message = "Cần từ 1 đến 3 đáp án") List<@Valid @NotNull(message = "Không được để trống") SolutionRequest> solutions,
+        Dialect referenceDialect,
         @NotNull(message = "Không được để trống") @Size(min = 1, max = 20, message = "Cần từ 1 đến 20 testcase") List<@NotNull(message = "Không được để trống") UUID> testcaseVariantIds,
         boolean requiresOrder,
         boolean compareColumnNames,

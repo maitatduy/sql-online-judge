@@ -30,6 +30,7 @@ function prepareReadyDraft() {
                       statementMarkdown: "## Yêu cầu\n\nIn ra **lương trung vị** mỗi phòng ban.",
                       answer: {
                           solutions: [{ dialect: "POSTGRESQL", sql: "SELECT 1" }],
+                          referenceDialect: "POSTGRESQL",
                           testcaseVariantIds: [SAMPLE_VARIANT_ID],
                           requiresOrder: false,
                           compareColumnNames: false,
