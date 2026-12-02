@@ -26,7 +26,7 @@ export function CourseStudio({ courseId }: CourseStudioProps) {
     const isNotFound = error instanceof ApiRequestError && error.status === NOT_FOUND_STATUS;
 
     return (
-        <div className="mx-auto flex max-w-[880px] flex-col gap-5 px-6 pt-7 pb-16">
+        <div className="mx-auto flex max-w-[1280px] flex-col gap-5 px-6 pt-7 pb-16">
             <Breadcrumb
                 items={[
                     { label: "Trang chủ", href: ROUTES.home },

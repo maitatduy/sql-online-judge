@@ -110,7 +110,7 @@ export function LessonForm({ lesson, isLocked }: LessonFormProps) {
                             )}
                         </CourseFormField>
                     </div>
-                    <LessonBodyField />
+                    <LessonBodyField lessonId={lesson.id} />
                     {isLocked ? null : (
                         <div className="flex justify-end border-t pt-4">
                             <Button
