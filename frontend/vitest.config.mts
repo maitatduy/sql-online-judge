@@ -15,6 +15,7 @@ export default defineConfig({
         pool: "vmThreads",
         maxWorkers: 2,
         testTimeout: 30000,
+        hookTimeout: 30000,
         setupFiles: ["./vitest.polyfills.ts", "./vitest.setup.ts"],
         include: ["src/**/*.test.{ts,tsx}"],
         coverage: {
