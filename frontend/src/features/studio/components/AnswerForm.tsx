@@ -9,11 +9,12 @@ import type { CompletionSchema } from "@/lib/sql-completion";
 import { useUnsavedChangesWarning } from "@/lib/useUnsavedChangesWarning";
 
 import {
-    ANSWER_DIALECTS,
     type AnswerDraft,
     draftFrom,
     isDraftComplete,
     requestFrom,
+    withReference,
+    withSeparateSolution,
 } from "../answer-draft";
 import { useSaveProblemAnswer } from "../hooks/useProblemAnswer";
 import type { ProblemAnswer } from "../types";
@@ -53,18 +54,18 @@ export function AnswerForm({ problemId, answer, schema, disabled }: AnswerFormPr
     }
 
     function handleToggleDialect(dialect: Dialect, isEnabled: boolean) {
-        setDraft((current) => ({
-            ...current,
-            enabledDialects: ANSWER_DIALECTS.filter((candidate) =>
-                candidate === dialect ? isEnabled : current.enabledDialects.includes(candidate),
-            ),
-        }));
+        setDraft((current) => withSeparateSolution(current, dialect, isEnabled));
+    }
+
+    function handleReferenceChange(dialect: Dialect) {
+        setDraft((current) => withReference(current, dialect));
     }
 
     return (
         <div className="flex flex-col gap-6">
             <SolutionEditors
                 sqlByDialect={draft.sqlByDialect}
+                referenceDialect={draft.referenceDialect}
                 enabledDialects={draft.enabledDialects}
                 schema={schema}
                 disabled={disabled}
@@ -72,6 +73,7 @@ export function AnswerForm({ problemId, answer, schema, disabled }: AnswerFormPr
                 onSqlChange={(dialect, sql) =>
                     update({ sqlByDialect: { ...draft.sqlByDialect, [dialect]: sql } })
                 }
+                onReferenceChange={handleReferenceChange}
                 onToggleDialect={handleToggleDialect}
             />
             <TestcasePicker

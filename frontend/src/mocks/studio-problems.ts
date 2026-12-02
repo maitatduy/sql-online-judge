@@ -58,6 +58,7 @@ function answerOf(problem: StoredProblem): ProblemAnswer {
     const answer = problem.answer;
     return {
         solutions: answer?.solutions ?? [],
+        referenceDialect: answer?.referenceDialect ?? answer?.solutions[0]?.dialect ?? null,
         testcases: (answer?.testcaseVariantIds ?? []).flatMap((variantId) =>
             variants
                 .filter((variant) => variant.id === variantId)
@@ -343,8 +344,12 @@ export const studioProblemHandlers: RequestHandler[] = [
             return apiError(422, "PROBLEM_DATASET_MISSING", "Bài chưa chọn database");
         }
         const answer = (await request.json()) as SaveProblemAnswerRequest;
-        if (!answer.solutions.some((solution) => solution.dialect === "POSTGRESQL")) {
-            return validationFailed({ field: "solutions", message: "Cần có đáp án PostgreSQL" });
+        const referenceDialect = answer.referenceDialect ?? answer.solutions[0]?.dialect;
+        if (!answer.solutions.some((solution) => solution.dialect === referenceDialect)) {
+            return validationFailed({
+                field: "referenceDialect",
+                message: "Chưa có đáp án cho dialect chuẩn",
+            });
         }
         const updated = { ...problem, answer, updatedAt: new Date().toISOString() };
         saveProblem(updated);

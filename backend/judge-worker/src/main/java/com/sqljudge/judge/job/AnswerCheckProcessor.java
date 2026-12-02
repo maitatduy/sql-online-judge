@@ -82,7 +82,7 @@ public class AnswerCheckProcessor {
             QueryContext context) {
         NormalizedTable expected = null;
         List<DialectCheck> dialects = new ArrayList<>();
-        for (Map.Entry<Dialect, String> solution : request.solutions().entrySet()) {
+        for (Map.Entry<Dialect, String> solution : request.solutionsReferenceFirst()) {
             boolean isReference = dialects.isEmpty();
             DialectRun run = runSolution(solution.getKey(), solution.getValue(), context);
             if (isReference && run.table() != null) {

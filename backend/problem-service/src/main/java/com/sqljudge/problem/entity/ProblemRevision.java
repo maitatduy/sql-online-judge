@@ -3,7 +3,10 @@ package com.sqljudge.problem.entity;
 import com.sqljudge.common.persistence.BaseEntity;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
@@ -13,8 +16,11 @@ import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -49,6 +55,14 @@ public class ProblemRevision extends BaseEntity {
     @JoinColumn(name = "dataset_version_id")
     private DatasetVersion datasetVersion;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "reference_dialect", length = 16)
+    private Dialect referenceDialect;
+
+    @Convert(converter = DialectsConverter.class)
+    @Column(name = "supported_dialects", length = 64)
+    private Set<Dialect> supportedDialects = EnumSet.noneOf(Dialect.class);
+
     @OneToMany(mappedBy = "revision", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ReferenceSolution> referenceSolutions = new ArrayList<>();
 
@@ -59,6 +73,20 @@ public class ProblemRevision extends BaseEntity {
     ProblemRevision(Problem problem, int number) {
         this.problem = problem;
         this.number = number;
+    }
+
+    public Dialect referenceDialectOrFirst() {
+        Set<Dialect> written = writtenDialects();
+        if (referenceDialect != null && written.contains(referenceDialect)) {
+            return referenceDialect;
+        }
+        return written.stream().findFirst().orElse(null);
+    }
+
+    public Set<Dialect> writtenDialects() {
+        return referenceSolutions.stream()
+                .map(ReferenceSolution::getDialect)
+                .collect(Collectors.toCollection(() -> EnumSet.noneOf(Dialect.class)));
     }
 
     public boolean hasExpectedResults() {

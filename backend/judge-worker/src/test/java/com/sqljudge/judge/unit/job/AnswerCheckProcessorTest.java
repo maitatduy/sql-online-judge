@@ -1,6 +1,7 @@
 package com.sqljudge.judge.unit.job;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 import com.sqljudge.judge.client.DatasetSnapshotResponse;
@@ -105,6 +106,38 @@ class AnswerCheckProcessorTest {
         assertThat(runs.get(Dialect.POSTGRESQL))
                 .extracting(run -> run.limits().timeout().toMillis())
                 .containsOnly(3000L);
+    }
+
+    @Test
+    @DisplayName(
+            "Đáp án chuẩn viết bằng MySQL thì kết quả MySQL là mong đợi, dialect khác so với nó")
+    void process_mysqlReference_comparesOtherDialectsAgainstMysql() {
+        Map<Dialect, Sandbox> sandboxes = new EnumMap<>(Dialect.class);
+        sandboxes.put(Dialect.POSTGRESQL, succeedsWith(row(1, "A", null)));
+        sandboxes.put(Dialect.MYSQL, succeedsWith(row(2, "B", null)));
+
+        process(
+                sandboxes,
+                request(solutions(Dialect.POSTGRESQL, Dialect.MYSQL), false, Dialect.MYSQL));
+
+        TestcaseCheckResult first = published.get(0);
+        assertThat(first.expected().rows())
+                .containsExactly(
+                        List.of(
+                                new WireCell(CellKind.NUMBER, "2"),
+                                new WireCell(CellKind.TEXT, "B"),
+                                new WireCell(CellKind.NULL, null)));
+        assertThat(first.dialects())
+                .extracting(DialectCheck::dialect, DialectCheck::verdict)
+                .containsExactly(
+                        tuple(Dialect.MYSQL, Verdict.AC), tuple(Dialect.POSTGRESQL, Verdict.WA));
+    }
+
+    @Test
+    @DisplayName("Đáp án chuẩn không nằm trong danh sách đáp án thì không tạo được yêu cầu")
+    void request_referenceWithoutSolution_isRejected() {
+        assertThatThrownBy(() -> request(solutions(Dialect.POSTGRESQL), false, Dialect.SQLITE))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
@@ -220,7 +253,8 @@ class AnswerCheckProcessorTest {
                         List.of(orphan),
                         new CompareOptions(false, false, CompareOptions.DEFAULT_TOLERANCE),
                         3000,
-                        Set.of(StatementType.SELECT, StatementType.WITH));
+                        Set.of(StatementType.SELECT, StatementType.WITH),
+                        null);
 
         process(Map.of(Dialect.POSTGRESQL, succeedsWith(row(1, "A", null))), request);
 
@@ -248,6 +282,11 @@ class AnswerCheckProcessorTest {
     }
 
     private static AnswerCheckRequest request(Map<Dialect, String> solutions, boolean ordered) {
+        return request(solutions, ordered, null);
+    }
+
+    private static AnswerCheckRequest request(
+            Map<Dialect, String> solutions, boolean ordered, Dialect reference) {
         return new AnswerCheckRequest(
                 CHECK_ID,
                 VERSION_ID,
@@ -258,7 +297,8 @@ class AnswerCheckProcessorTest {
                         new AnswerCheckTestcase(HIDDEN_TESTCASE, HIDDEN_VARIANT)),
                 new CompareOptions(ordered, false, CompareOptions.DEFAULT_TOLERANCE),
                 3000,
-                Set.of(StatementType.SELECT, StatementType.WITH));
+                Set.of(StatementType.SELECT, StatementType.WITH),
+                reference);
     }
 
     private static Map<Dialect, String> solutions(Dialect... dialects) {

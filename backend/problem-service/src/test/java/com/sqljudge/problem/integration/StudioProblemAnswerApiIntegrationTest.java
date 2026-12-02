@@ -148,12 +148,43 @@ class StudioProblemAnswerApiIntegrationTest extends ContainerSupport {
     }
 
     @Test
-    @DisplayName("Thiếu đáp án PostgreSQL, trùng dialect hay bộ dữ liệu lạ đều báo lỗi đúng trường")
+    @DisplayName("Đáp án chuẩn viết bằng dialect nào cũng được, mặc định là đáp án đầu tiên")
+    void saveAnswer_referenceInAnyDialect_isStored() {
+        ResponseEntity<String> saved =
+                studio.send(
+                        HttpMethod.PUT,
+                        answerPath(),
+                        answerWithReference(
+                                "MYSQL",
+                                "{\"dialect\":\"MYSQL\",\"sql\":\"SELECT name FROM departments\"}",
+                                sampleVariantId));
+
+        assertThat(saved.getStatusCode()).isEqualTo(HttpStatus.OK);
+        DocumentContext answer =
+                JsonPath.parse(studio.send(HttpMethod.GET, answerPath(), null).getBody());
+        assertThat(answer.read("$.referenceDialect", String.class)).isEqualTo("MYSQL");
+        assertThat(answer.read("$.solutions[*].dialect", List.class)).containsExactly("MYSQL");
+
+        studio.send(
+                HttpMethod.PUT,
+                answerPath(),
+                answer("{\"dialect\":\"SQLITE\",\"sql\":\"SELECT 1\"}", sampleVariantId));
+        assertThat(
+                        JsonPath.parse(studio.send(HttpMethod.GET, answerPath(), null).getBody())
+                                .read("$.referenceDialect", String.class))
+                .isEqualTo("SQLITE");
+    }
+
+    @Test
+    @DisplayName(
+            "Dialect chuẩn không có đáp án, trùng dialect hay bộ dữ liệu lạ đều báo lỗi đúng"
+                    + " trường")
     void saveAnswer_invalidAnswer_reportsField() {
         assertFieldError(
-                answer("{\"dialect\":\"MYSQL\",\"sql\":\"SELECT 1\"}", sampleVariantId),
-                "solutions",
-                "Cần có đáp án PostgreSQL");
+                answerWithReference(
+                        "SQLITE", "{\"dialect\":\"MYSQL\",\"sql\":\"SELECT 1\"}", sampleVariantId),
+                "referenceDialect",
+                "Chưa có đáp án cho dialect chuẩn");
         assertFieldError(
                 answer(
                         "{\"dialect\":\"POSTGRESQL\",\"sql\":\"SELECT 1\"},"
@@ -245,6 +276,12 @@ class StudioProblemAnswerApiIntegrationTest extends ContainerSupport {
         DocumentContext error = JsonPath.parse(response.getBody());
         assertThat(error.read("$.errors[0].field", String.class)).isEqualTo(field);
         assertThat(error.read("$.errors[0].message", String.class)).isEqualTo(message);
+    }
+
+    private static String answerWithReference(
+            String referenceDialect, String solutions, String... variantIds) {
+        return answer(solutions, variantIds)
+                .replaceFirst("\\{", "{\"referenceDialect\":\"" + referenceDialect + "\",");
     }
 
     private static String answer(String solutions, String... variantIds) {

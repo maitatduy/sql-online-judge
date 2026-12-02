@@ -62,7 +62,10 @@ describe("ProblemStudio - bước Đáp án và testcase", () => {
         renderAnswerStep();
 
         const postgres = await screen.findByRole("textbox", { name: "Đáp án PostgreSQL" });
-        expect(screen.getByRole("checkbox", { name: "Thêm đáp án MySQL" })).not.toBeChecked();
+        expect(screen.getByRole("combobox", { name: "Viết đáp án bằng" })).toHaveValue(
+            "POSTGRESQL",
+        );
+        expect(screen.getByRole("checkbox", { name: "Viết riêng cho MySQL" })).not.toBeChecked();
         expect(screen.queryByRole("textbox", { name: "Đáp án MySQL" })).not.toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Lưu" })).toBeDisabled();
         for (const verbose of [
@@ -90,6 +93,7 @@ describe("ProblemStudio - bước Đáp án và testcase", () => {
         expect(puts).toEqual([
             {
                 solutions: [{ dialect: "POSTGRESQL", sql: "SELECT name FROM departments" }],
+                referenceDialect: "POSTGRESQL",
                 testcaseVariantIds: [SAMPLE_VARIANT_ID, HIDDEN_VARIANT_ID],
                 requiresOrder: true,
                 compareColumnNames: false,
@@ -103,6 +107,38 @@ describe("ProblemStudio - bước Đáp án và testcase", () => {
         ]);
     });
 
+    it("viết đáp án bằng MySQL thì chỉ cần một đáp án MySQL, dialect khác để máy tự thử", async () => {
+        const puts = recordAnswerPuts();
+        renderAnswerStep();
+
+        fireEvent.change(await screen.findByRole("textbox", { name: "Đáp án PostgreSQL" }), {
+            target: { value: "SELECT name FROM departments" },
+        });
+        fireEvent.change(screen.getByRole("combobox", { name: "Viết đáp án bằng" }), {
+            target: { value: "MYSQL" },
+        });
+
+        expect(screen.getByRole("textbox", { name: "Đáp án MySQL" })).toHaveValue(
+            "SELECT name FROM departments",
+        );
+        expect(
+            screen.queryByRole("textbox", { name: "Đáp án PostgreSQL" }),
+        ).not.toBeInTheDocument();
+        expect(
+            screen.getByRole("checkbox", { name: "Viết riêng cho PostgreSQL" }),
+        ).not.toBeChecked();
+        fireEvent.click(screen.getByRole("checkbox", { name: "Mẫu" }));
+        fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+
+        await screen.findByText(/^Đã lưu/);
+        expect(puts).toEqual([
+            expect.objectContaining({
+                solutions: [{ dialect: "MYSQL", sql: "SELECT name FROM departments" }],
+                referenceDialect: "MYSQL",
+            }),
+        ]);
+    });
+
     it("bật thêm đáp án SQLite thì có trình soạn riêng và được gửi kèm khi lưu", async () => {
         const puts = recordAnswerPuts();
         renderAnswerStep();
@@ -110,7 +146,7 @@ describe("ProblemStudio - bước Đáp án và testcase", () => {
         fireEvent.change(await screen.findByRole("textbox", { name: "Đáp án PostgreSQL" }), {
             target: { value: "SELECT 1" },
         });
-        fireEvent.click(screen.getByRole("checkbox", { name: "Thêm đáp án SQLite" }));
+        fireEvent.click(screen.getByRole("checkbox", { name: "Viết riêng cho SQLite" }));
         fireEvent.change(screen.getByRole("textbox", { name: "Đáp án SQLite" }), {
             target: { value: "SELECT 1;" },
         });
@@ -214,7 +250,8 @@ describe("ProblemStudio - bước Đáp án và testcase", () => {
         await screen.findByRole("textbox", { name: "Đáp án PostgreSQL" });
 
         expect(screen.getByRole("checkbox", { name: "Mẫu" })).toBeDisabled();
-        expect(screen.getByRole("checkbox", { name: "Thêm đáp án MySQL" })).toBeDisabled();
+        expect(screen.getByRole("checkbox", { name: "Viết riêng cho MySQL" })).toBeDisabled();
+        expect(screen.getByRole("combobox", { name: "Viết đáp án bằng" })).toBeDisabled();
         expect(screen.queryByRole("button", { name: "Lưu" })).not.toBeInTheDocument();
     });
 });

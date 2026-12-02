@@ -39,7 +39,7 @@ async function saveAnswer(sqliteSql?: string) {
         target: { value: "SELECT name FROM departments" },
     });
     if (sqliteSql) {
-        fireEvent.click(screen.getByRole("checkbox", { name: "Thêm đáp án SQLite" }));
+        fireEvent.click(screen.getByRole("checkbox", { name: "Viết riêng cho SQLite" }));
         fireEvent.change(screen.getByRole("textbox", { name: "Đáp án SQLite" }), {
             target: { value: sqliteSql },
         });
@@ -76,9 +76,11 @@ describe("ProblemStudio - kiểm tra đáp án", () => {
         fireEvent.click(screen.getByRole("button", { name: "Kiểm tra đáp án" }));
 
         expect(await screen.findByText("Đang kiểm tra: 0/2 testcase")).toBeInTheDocument();
+        expect(await screen.findByText("Đạt.")).toBeInTheDocument();
         expect(
-            await screen.findByText("Đạt: đáp án chuẩn cho cùng kết quả trên mọi dialect."),
+            screen.getByText("Người học dùng được: PostgreSQL, MySQL, SQLite"),
         ).toBeInTheDocument();
+        expect(screen.getAllByText("tự thử").length).toBeGreaterThan(0);
         const table = within(screen.getByRole("table", { name: "Kết quả kiểm tra đáp án" }));
         expect(table.getByRole("columnheader", { name: "PostgreSQL" })).toBeInTheDocument();
         expect(table.getByRole("columnheader", { name: "SQLite" })).toBeInTheDocument();
@@ -88,7 +90,8 @@ describe("ProblemStudio - kiểm tra đáp án", () => {
             expect.stringContaining("Testcase 2"),
         ]);
         expect(within(rows[1]).getByText("Ẩn")).toBeInTheDocument();
-        expect(within(rows[0]).getAllByText("AC")).toHaveLength(2);
+        expect(within(rows[0]).getAllByText("AC")).toHaveLength(3);
+        expect(within(rows[0]).getAllByText("tự thử")).toHaveLength(1);
     });
 
     it("dialect lệch kết quả hoặc lỗi máy chấm thì báo chưa đạt kèm lý do", async () => {

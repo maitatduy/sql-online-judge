@@ -3,13 +3,14 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { DIALECT_LABELS } from "@/lib/dialect";
 import { cn } from "@/lib/utils";
 
 import { useAnswerCheck, useStartAnswerCheck } from "../hooks/useAnswerCheck";
 import type { AnswerCheck } from "../types";
 import { AnswerCheckTable } from "./AnswerCheckTable";
 
-const PASSED_MESSAGE = "Đạt: đáp án chuẩn cho cùng kết quả trên mọi dialect.";
+const PASSED_MESSAGE = "Đạt.";
 const FAILED_MESSAGE = "Chưa đạt: sửa đáp án ở các testcase được đánh dấu rồi kiểm tra lại.";
 
 interface AnswerCheckPanelProps {
@@ -69,6 +70,13 @@ export function AnswerCheckPanel({ problemId, canCheck }: AnswerCheckPanelProps)
                     >
                         {check.status === "PASSED" ? PASSED_MESSAGE : FAILED_MESSAGE}
                     </p>
+                    {check.status === "PASSED" && check.supportedDialects?.length ? (
+                        <p className="text-[13px]">
+                            {`Người học dùng được: ${check.supportedDialects
+                                .map((dialect) => DIALECT_LABELS[dialect])
+                                .join(", ")}`}
+                        </p>
+                    ) : null}
                     <AnswerCheckTable testcases={check.testcases} />
                 </>
             ) : null}

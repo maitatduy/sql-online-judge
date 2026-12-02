@@ -30,6 +30,9 @@ class ProblemStatementParts {
     private final ObjectMapper objectMapper;
 
     List<Dialect> dialectsOf(ProblemRevision revision) {
+        if (!revision.getSupportedDialects().isEmpty()) {
+            return revision.getSupportedDialects().stream().sorted().toList();
+        }
         return revision.getReferenceSolutions().stream()
                 .map(ReferenceSolution::getDialect)
                 .sorted()

@@ -12,6 +12,7 @@ import com.sqljudge.problem.dto.response.AnswerCheckResponse;
 import com.sqljudge.problem.dto.response.AnswerCheckResponse.TestcaseResult;
 import com.sqljudge.problem.dto.response.DialectCheckResult;
 import com.sqljudge.problem.entity.AnswerCheck;
+import com.sqljudge.problem.entity.AnswerCheckStatus;
 import com.sqljudge.problem.entity.AnswerCheckTestcase;
 import com.sqljudge.problem.entity.AnswerCheckTestcase.TestcaseCheck;
 import com.sqljudge.problem.entity.Dialect;
@@ -28,10 +29,13 @@ import com.sqljudge.problem.event.AnswerTestcaseCheckedEvent.ExpectedTable;
 import com.sqljudge.problem.event.StudioTopics;
 import com.sqljudge.problem.repository.AnswerCheckRepository;
 import java.time.Clock;
+import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -82,8 +86,9 @@ public class AnswerCheckService {
                         problem.isCompareColumnNames(),
                         problem.getFloatTolerance(),
                         problem.getTimeLimitMs(),
-                        problem.getAllowedStatements()));
-        return AnswerCheckResponse.of(check, true, List.of());
+                        problem.getAllowedStatements(),
+                        draft.referenceDialectOrFirst()));
+        return AnswerCheckResponse.of(check, true, List.of(), List.of());
     }
 
     @Transactional(readOnly = true)
@@ -133,13 +138,49 @@ public class AnswerCheckService {
         if (event.expected() != null) {
             testcase.get().setExpectedResult(expectedResultOf(event.expected()));
         }
-        pending.get().record(testcase.get(), testcaseCheckOf(event), clock.instant());
+        AnswerCheck check = pending.get();
+        check.record(testcase.get(), testcaseCheckOf(event, check.getRevision()), clock.instant());
+        if (check.getStatus() == AnswerCheckStatus.PASSED) {
+            check.getRevision()
+                    .setSupportedDialects(
+                            EnumSet.copyOf(
+                                    supportedDialectsOf(
+                                            check.getTestcases().stream()
+                                                    .map(this::resultOf)
+                                                    .toList())));
+        }
+    }
+
+    static List<Dialect> supportedDialectsOf(List<TestcaseResult> testcases) {
+        if (testcases.isEmpty()) {
+            return List.of();
+        }
+        return Arrays.stream(Dialect.values())
+                .filter(
+                        dialect ->
+                                testcases.stream()
+                                        .allMatch(
+                                                testcase ->
+                                                        testcase.dialects().stream()
+                                                                .anyMatch(
+                                                                        result ->
+                                                                                result.dialect()
+                                                                                                == dialect
+                                                                                        && result
+                                                                                                        .verdict()
+                                                                                                == Verdict
+                                                                                                        .AC)))
+                .toList();
     }
 
     private AnswerCheckResponse responseOf(Problem problem, AnswerCheck check) {
         boolean isCurrent = currentFingerprintOf(problem).filter(check::checks).isPresent();
-        return AnswerCheckResponse.of(
-                check, isCurrent, check.getTestcases().stream().map(this::resultOf).toList());
+        List<TestcaseResult> testcases = check.getTestcases().stream().map(this::resultOf).toList();
+        List<Dialect> supported =
+                check.getStatus() == AnswerCheckStatus.PASSED
+                        ? supportedDialectsOf(testcases)
+                        : List.of();
+        return AnswerCheckResponse.of(check, isCurrent, testcases, supported);
     }
 
     private static Optional<String> currentFingerprintOf(Problem problem) {
@@ -171,9 +212,14 @@ public class AnswerCheckService {
     }
 
     private static Map<Dialect, String> solutionsOf(ProblemRevision draft) {
-        Map<Dialect, String> solutions = new EnumMap<>(Dialect.class);
+        Map<Dialect, String> written = new EnumMap<>(Dialect.class);
         for (ReferenceSolution solution : draft.getReferenceSolutions()) {
-            solutions.put(solution.getDialect(), solution.getCode());
+            written.put(solution.getDialect(), solution.getCode());
+        }
+        String reference = written.get(draft.referenceDialectOrFirst());
+        Map<Dialect, String> solutions = new EnumMap<>(Dialect.class);
+        for (Dialect dialect : Dialect.values()) {
+            solutions.put(dialect, written.getOrDefault(dialect, reference));
         }
         return solutions;
     }
@@ -193,14 +239,22 @@ public class AnswerCheckService {
                 DatasetChecksum.sha256(rowsJson));
     }
 
-    private TestcaseCheck testcaseCheckOf(AnswerTestcaseCheckedEvent event) {
+    private TestcaseCheck testcaseCheckOf(
+            AnswerTestcaseCheckedEvent event, ProblemRevision revision) {
+        Set<Dialect> written = revision.writtenDialects();
+        List<DialectCheckResult> dialects =
+                event.dialects().stream()
+                        .map(result -> result.withDerived(!written.contains(result.dialect())))
+                        .toList();
+        List<DialectCheckResult> writtenResults =
+                dialects.stream().filter(result -> !result.isDerived()).toList();
         boolean passed =
                 event.systemError() == null
                         && event.expected() != null
-                        && !event.dialects().isEmpty()
-                        && event.dialects().stream()
-                                .allMatch(dialect -> dialect.verdict() == Verdict.AC);
-        return new TestcaseCheck(passed, event.systemError(), toJson(event.dialects()));
+                        && !writtenResults.isEmpty()
+                        && writtenResults.stream()
+                                .allMatch(result -> result.verdict() == Verdict.AC);
+        return new TestcaseCheck(passed, event.systemError(), toJson(dialects));
     }
 
     private TestcaseResult resultOf(AnswerCheckTestcase testcase) {

@@ -25,7 +25,8 @@ final class AnswerFingerprint {
             boolean compareColumnNames,
             double floatTolerance,
             int timeLimitMs,
-            TreeSet<StatementType> allowedStatements) {}
+            TreeSet<StatementType> allowedStatements,
+            Dialect referenceDialect) {}
 
     private AnswerFingerprint() {}
 
@@ -45,7 +46,8 @@ final class AnswerFingerprint {
                         problem.isCompareColumnNames(),
                         problem.getFloatTolerance(),
                         problem.getTimeLimitMs(),
-                        new TreeSet<>(problem.getAllowedStatements()));
+                        new TreeSet<>(problem.getAllowedStatements()),
+                        revision.referenceDialectOrFirst());
         try {
             return DatasetChecksum.sha256(JSON.writeValueAsString(answer));
         } catch (JsonProcessingException exception) {

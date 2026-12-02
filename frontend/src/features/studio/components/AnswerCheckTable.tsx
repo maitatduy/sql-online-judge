@@ -6,7 +6,7 @@ import type { AnswerCheckTestcase, DialectCheckResult, MismatchReason } from "..
 
 const DIALECT_ORDER: readonly Dialect[] = ["POSTGRESQL", "MYSQL", "SQLITE"];
 const SYSTEM_ERROR_MESSAGE = "Máy chấm gặp lỗi khi chạy testcase này. Thử lại sau.";
-const NOT_COMPARED_MESSAGE = "Không so được vì đáp án PostgreSQL bị lỗi";
+const NOT_COMPARED_MESSAGE = "Không so được vì đáp án chuẩn bị lỗi";
 const MISMATCH_LABELS: Record<MismatchReason, string | undefined> = {
     NONE: undefined,
     COLUMN_COUNT: "Sai số cột",
@@ -36,7 +36,14 @@ function DialectCell({ result }: { result: DialectCheckResult | undefined }) {
     }
     return (
         <div className="flex flex-col items-start gap-1">
-            <VerdictBadge verdict={result.verdict} detail={MISMATCH_LABELS[result.mismatch]} />
+            <span className="flex items-center gap-1.5">
+                <VerdictBadge verdict={result.verdict} detail={MISMATCH_LABELS[result.mismatch]} />
+                {result.isDerived ? (
+                    <span className="rounded-full bg-surface-2 px-1.5 text-xs text-muted-foreground">
+                        tự thử
+                    </span>
+                ) : null}
+            </span>
             {result.message ? (
                 <span className="font-mono text-xs break-all text-destructive">
                     {result.message}

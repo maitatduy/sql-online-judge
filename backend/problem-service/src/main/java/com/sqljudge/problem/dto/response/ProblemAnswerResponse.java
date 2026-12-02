@@ -12,6 +12,7 @@ import java.util.UUID;
 
 public record ProblemAnswerResponse(
         List<SolutionResponse> solutions,
+        Dialect referenceDialect,
         List<TestcaseResponse> testcases,
         List<VariantOptionResponse> variants,
         boolean requiresOrder,
@@ -60,6 +61,7 @@ public record ProblemAnswerResponse(
                                 .toList();
         return new ProblemAnswerResponse(
                 solutions,
+                draft.referenceDialectOrFirst(),
                 testcases,
                 variants,
                 problem.isRequiresOrder(),
