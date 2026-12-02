@@ -77,6 +77,14 @@ export const studioApi = {
             `/api/studio/problems/${encodeURIComponent(problemId)}/answer-checks/latest`,
             { signal },
         ),
+    startRevision: (problemId: string) =>
+        apiClient.post<StudioProblem>(
+            `/api/studio/problems/${encodeURIComponent(problemId)}/revisions`,
+        ),
+    discardRevision: (problemId: string) =>
+        apiClient.delete<void>(
+            `/api/studio/problems/${encodeURIComponent(problemId)}/revisions/draft`,
+        ),
     submitForReview: (problemId: string) =>
         apiClient.post<StudioProblem>(
             `/api/studio/problems/${encodeURIComponent(problemId)}/submit-for-review`,

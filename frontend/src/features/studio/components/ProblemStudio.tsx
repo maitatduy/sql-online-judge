@@ -9,12 +9,14 @@ import { ApiRequestError } from "@/lib/api-client";
 
 import { useSaveProblem, useStudioProblem } from "../hooks/useStudioProblem";
 import { LOCKED_MESSAGES } from "../status-labels";
-import { CONTENT_EDITABLE_STATUSES, EDITABLE_STATUSES, type StudioStep } from "../types";
+import { canEditAnswer } from "../editability";
+import { CONTENT_EDITABLE_STATUSES, type StudioStep } from "../types";
 import { AnswerStep } from "./AnswerStep";
 import { DatasetStep } from "./DatasetStep";
 import { ContentStep } from "./ContentStep";
 import { PublishStep } from "./PublishStep";
 import { QueryRunPanel } from "./QueryRunPanel";
+import { RevisionBar } from "./RevisionBar";
 import { StudioSteps } from "./StudioSteps";
 
 const FIELD_ERROR_CODES = ["SLUG_TAKEN", "VALIDATION_FAILED"];
@@ -37,7 +39,7 @@ export function ProblemStudio({ problemId, step = "info" }: ProblemStudioProps) 
         }
     });
 
-    const isEditable = problem !== undefined && EDITABLE_STATUSES.includes(problem.status);
+    const isEditable = problem !== undefined && canEditAnswer(problem);
     const isContentEditable =
         problem !== undefined && CONTENT_EDITABLE_STATUSES.includes(problem.status);
 
@@ -74,7 +76,8 @@ export function ProblemStudio({ problemId, step = "info" }: ProblemStudioProps) 
                     <h1 className="text-[22px] font-extrabold tracking-[-0.02em]">
                         {problem.title}
                     </h1>
-                    {isEditable ? null : (
+                    {problem.status === "PUBLISHED" ? <RevisionBar problem={problem} /> : null}
+                    {isEditable || problem.status === "PUBLISHED" ? null : (
                         <p className="rounded-md bg-surface-2 px-3 py-2 text-[13px]">
                             {LOCKED_MESSAGES[problem.status]}
                         </p>

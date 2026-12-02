@@ -11,6 +11,8 @@ import { ProblemStudio } from "./ProblemStudio";
 const DRAFT_ID = "0192f3d0-0000-7000-8000-000000000001";
 const PENDING_ID = "0192f3d0-0000-7000-8000-000000000004";
 const PUBLISHED_ID = "0192f3d0-0000-7000-8000-000000000005";
+const PUBLISHED_MESSAGE = "Bài đã xuất bản, sửa đề bài là có hiệu lực ngay.";
+const EDITING_MESSAGE = "Đang soạn bản sửa, bài vẫn chạy dữ liệu và đáp án cũ đến khi được duyệt.";
 
 function renderStudio(problemId = DRAFT_ID) {
     renderWithProviders(
@@ -164,11 +166,7 @@ describe("ProblemStudio - bước Thông tin", () => {
         const patches = recordPatches();
         renderStudio(PUBLISHED_ID);
 
-        expect(
-            await screen.findByText(
-                "Bài đã xuất bản: sửa đề bài có hiệu lực ngay, dữ liệu và đáp án chưa sửa được.",
-            ),
-        ).toBeInTheDocument();
+        expect(await screen.findByText(PUBLISHED_MESSAGE)).toBeInTheDocument();
         expect(screen.getByRole("textbox", { name: "Slug" })).toHaveAttribute("readonly");
         fireEvent.change(screen.getByRole("textbox", { name: "Tên bài" }), {
             target: { value: "Đơn hàng giao trễ" },
@@ -177,6 +175,23 @@ describe("ProblemStudio - bước Thông tin", () => {
 
         expect(await screen.findByText(/^Đã lưu/)).toBeInTheDocument();
         expect(patches).toEqual([{ title: "Đơn hàng giao trễ" }]);
+    });
+
+    it("mở bản sửa dữ liệu và đáp án rồi bỏ bản sửa", async () => {
+        renderStudio(PUBLISHED_ID);
+
+        fireEvent.click(await screen.findByRole("button", { name: "Sửa dữ liệu và đáp án" }));
+
+        expect(await screen.findByText(EDITING_MESSAGE)).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: "Bỏ bản sửa" }));
+        fireEvent.click(
+            within(await screen.findByRole("alertdialog")).getByRole("button", {
+                name: "Bỏ bản sửa",
+            }),
+        );
+
+        expect(await screen.findByText(PUBLISHED_MESSAGE)).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Sửa dữ liệu và đáp án" })).toBeInTheDocument();
     });
 
     it("cho admin mở bài của setter khác", async () => {

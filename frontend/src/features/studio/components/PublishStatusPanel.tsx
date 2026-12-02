@@ -33,7 +33,12 @@ export function PublishStatusPanel({
     if (problem.status === "PENDING_REVIEW") {
         return <p className="text-[13px]">Bài đang chờ admin duyệt.</p>;
     }
-    if (problem.status === "PUBLISHED") {
+    if (problem.revisionStatus === "PENDING_REVIEW") {
+        return <p className="text-[13px]">Bản sửa đang chờ admin duyệt.</p>;
+    }
+    const isRevision =
+        problem.revisionStatus === "EDITING" || problem.revisionStatus === "CHANGES_REQUESTED";
+    if (problem.status === "PUBLISHED" && !isRevision) {
         return (
             <div className="flex flex-wrap items-center gap-3 text-[13px]">
                 <p>Bài đã xuất bản với số {problem.number}.</p>
@@ -51,11 +56,14 @@ export function PublishStatusPanel({
     }
     return (
         <div className="flex flex-col gap-3">
-            {problem.status === "CHANGES_REQUESTED" ? (
+            {problem.status === "CHANGES_REQUESTED" ||
+            problem.revisionStatus === "CHANGES_REQUESTED" ? (
                 <ReviewReason title="Admin yêu cầu sửa" reason={reason} />
             ) : null}
             <p className="text-[13px] text-muted-foreground">
-                Bài bị khoá sửa tới khi admin duyệt xong.
+                {isRevision
+                    ? "Bài vẫn chạy bản cũ tới khi admin duyệt bản sửa."
+                    : "Bài bị khoá sửa tới khi admin duyệt xong."}
             </p>
             {submitError ? (
                 <p role="alert" className="text-[13px] text-destructive">
@@ -68,7 +76,7 @@ export function PublishStatusPanel({
                 disabled={!canSubmit || isSubmitting}
                 onClick={onSubmit}
             >
-                Gửi duyệt
+                {isRevision ? "Gửi duyệt bản sửa" : "Gửi duyệt"}
             </Button>
         </div>
     );

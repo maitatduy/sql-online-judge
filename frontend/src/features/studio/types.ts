@@ -20,12 +20,15 @@ export interface StudioTag {
     name: string;
 }
 
+export type RevisionStatus = "EDITING" | "PENDING_REVIEW" | "CHANGES_REQUESTED";
+
 export interface StudioProblem {
     id: string;
     number: number | null;
     slug: string;
     title: string;
     status: ProblemStatus;
+    revisionStatus: RevisionStatus | null;
     difficulty: Difficulty;
     tags: StudioTag[];
     statementMarkdown: string;

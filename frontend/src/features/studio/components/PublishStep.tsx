@@ -9,7 +9,8 @@ import { ApiRequestError } from "@/lib/api-client";
 import { useProblemAnswer } from "../hooks/useProblemAnswer";
 import { useLatestAnswerCheck, useSubmitForReview } from "../hooks/usePublishStep";
 import { publishConditionsOf } from "../publish-conditions";
-import { EDITABLE_STATUSES, type StudioProblem } from "../types";
+import { canEditAnswer } from "../editability";
+import type { StudioProblem } from "../types";
 import { PublishConditions } from "./PublishConditions";
 import { PublishStatusPanel } from "./PublishStatusPanel";
 
@@ -23,7 +24,7 @@ export function PublishStep({ problem }: PublishStepProps) {
     const answer = useProblemAnswer(problem.id, hasDataset);
     const latestCheck = useLatestAnswerCheck(problem.id);
     const submit = useSubmitForReview(problem.id, () => showToast("Đã gửi bài cho admin duyệt."));
-    const isEditable = EDITABLE_STATUSES.includes(problem.status);
+    const isEditable = canEditAnswer(problem);
     const conditions = publishConditionsOf(
         problem,
         hasDataset ? answer.data : null,
