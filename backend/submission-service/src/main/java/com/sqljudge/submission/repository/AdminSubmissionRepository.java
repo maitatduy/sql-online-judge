@@ -23,6 +23,39 @@ public interface AdminSubmissionRepository extends JpaRepository<Submission, UUI
 
     long countByStatusAndDeletedAtIsNull(SubmissionStatus status);
 
+    long countByDeletedAtIsNull();
+
+    long countByCreatedAtGreaterThanEqualAndDeletedAtIsNull(Instant createdFrom);
+
+    @Query(
+            "SELECT COUNT(s) FROM Submission s WHERE s.deletedAt IS NULL"
+                    + " AND s.createdAt >= :from AND s.createdAt < :to")
+    long countCreatedBetween(@Param("from") Instant from, @Param("to") Instant to);
+
+    @Query(
+            value =
+                    "SELECT MONTH(CONVERT_TZ(created_at, '+00:00', :offset)) AS month,"
+                            + " COUNT(*) AS count FROM submissions WHERE deleted_at IS NULL"
+                            + " AND created_at >= :from AND created_at < :to GROUP BY month",
+            nativeQuery = true)
+    List<MonthlyCountRow> countByMonth(
+            @Param("offset") String offset, @Param("from") Instant from, @Param("to") Instant to);
+
+    @Query(
+            "SELECT s.verdict AS verdict, COUNT(s) AS count FROM Submission s"
+                    + " WHERE s.deletedAt IS NULL"
+                    + " AND s.status = com.sqljudge.submission.entity.SubmissionStatus.COMPLETED"
+                    + " AND s.createdAt >= :from GROUP BY s.verdict")
+    List<VerdictCountRow> countVerdictsSince(@Param("from") Instant from);
+
+    @Query(
+            value =
+                    "SELECT AVG(TIMESTAMPDIFF(MICROSECOND, created_at, judged_at)) / 1000"
+                            + " FROM submissions WHERE deleted_at IS NULL AND status = 'COMPLETED'"
+                            + " AND judged_at >= :from",
+            nativeQuery = true)
+    Double averageWaitMsSince(@Param("from") Instant from);
+
     @Query(
             "SELECT COUNT(s) FROM Submission s WHERE s.deletedAt IS NULL"
                     + " AND s.status <> com.sqljudge.submission.entity.SubmissionStatus.COMPLETED"
