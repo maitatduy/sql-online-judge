@@ -64,8 +64,8 @@ public record ProblemAnswerResponse(
                 draft.referenceDialectOrFirst(),
                 testcases,
                 variants,
-                problem.isRequiresOrder(),
-                problem.isCompareColumnNames(),
-                problem.getFloatTolerance());
+                draft.isRequiresOrder(),
+                draft.isCompareColumnNames(),
+                draft.getFloatTolerance());
     }
 }

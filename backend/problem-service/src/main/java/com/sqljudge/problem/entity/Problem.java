@@ -116,6 +116,10 @@ public class Problem extends BaseEntity {
     @Column(name = "deleted_at")
     private Instant deletedAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "revision_status", length = 20)
+    private RevisionStatus revisionStatus;
+
     @Version
     @Column(name = "version", nullable = false)
     private long version;
@@ -150,10 +154,39 @@ public class Problem extends BaseEntity {
         return status == ProblemStatus.PENDING_REVIEW;
     }
 
+    public boolean isAnswerEditableBySetter() {
+        return isEditableBySetter() || isRevisionOpen();
+    }
+
+    public boolean isRevisionOpen() {
+        return revisionStatus == RevisionStatus.EDITING
+                || revisionStatus == RevisionStatus.CHANGES_REQUESTED;
+    }
+
     public ProblemRevision addRevision(int revisionNumber) {
         ProblemRevision revision = new ProblemRevision(this, revisionNumber);
         revisions.add(revision);
         return revision;
+    }
+
+    public void startRevision() {
+        ProblemRevision revision = addRevision(nextRevisionNumber());
+        revision.copyAnswerFrom(publishedRevision);
+        draftRevision = revision;
+        revisionStatus = RevisionStatus.EDITING;
+    }
+
+    public void discardRevision() {
+        draftRevision = publishedRevision;
+        revisionStatus = null;
+    }
+
+    public void submitForReview() {
+        if (isPublished()) {
+            revisionStatus = RevisionStatus.PENDING_REVIEW;
+            return;
+        }
+        status = ProblemStatus.PENDING_REVIEW;
     }
 
     public Optional<ProblemReview> latestReview() {
@@ -212,9 +245,16 @@ public class Problem extends BaseEntity {
     private void approveDraft(UUID reviewerId, String checksum, Instant now) {
         recordReview(reviewerId, ReviewDecision.APPROVED, null);
         draftRevision.freeze(checksum, now);
+        requiresOrder = draftRevision.isRequiresOrder();
+        compareColumnNames = draftRevision.isCompareColumnNames();
+        floatTolerance = draftRevision.getFloatTolerance();
         status = ProblemStatus.PUBLISHED;
         publishedRevision = draftRevision;
         publishedAt = now;
+    }
+
+    private int nextRevisionNumber() {
+        return revisions.stream().mapToInt(ProblemRevision::getNumber).max().orElse(0) + 1;
     }
 
     private void recordReview(UUID reviewerId, ReviewDecision decision, String reason) {

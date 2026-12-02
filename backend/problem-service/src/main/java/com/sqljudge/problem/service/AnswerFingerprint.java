@@ -42,9 +42,9 @@ final class AnswerFingerprint {
                         revision.getTestcases().stream()
                                 .map(testcase -> testcase.getDatasetVariant().getId())
                                 .toList(),
-                        problem.isRequiresOrder(),
-                        problem.isCompareColumnNames(),
-                        problem.getFloatTolerance(),
+                        revision.isRequiresOrder(),
+                        revision.isCompareColumnNames(),
+                        revision.getFloatTolerance(),
                         problem.getTimeLimitMs(),
                         new TreeSet<>(problem.getAllowedStatements()),
                         revision.referenceDialectOrFirst());

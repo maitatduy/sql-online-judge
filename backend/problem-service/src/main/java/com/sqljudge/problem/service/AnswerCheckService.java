@@ -82,9 +82,9 @@ public class AnswerCheckService {
                                                         testcase.getId(),
                                                         testcase.getDatasetVariant().getId()))
                                 .toList(),
-                        problem.isRequiresOrder(),
-                        problem.isCompareColumnNames(),
-                        problem.getFloatTolerance(),
+                        draft.isRequiresOrder(),
+                        draft.isCompareColumnNames(),
+                        draft.getFloatTolerance(),
                         problem.getTimeLimitMs(),
                         problem.getAllowedStatements(),
                         draft.referenceDialectOrFirst()));

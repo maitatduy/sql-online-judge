@@ -4,7 +4,6 @@ import com.sqljudge.common.error.ErrorCode;
 import com.sqljudge.common.exception.BusinessRuleException;
 import com.sqljudge.problem.dto.response.StudioProblemResponse;
 import com.sqljudge.problem.entity.Problem;
-import com.sqljudge.problem.entity.ProblemStatus;
 import com.sqljudge.problem.repository.ProblemRepository;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +32,7 @@ public class StudioReviewService {
                     ErrorCode.PROBLEM_ANSWER_NOT_VERIFIED,
                     "Đáp án chưa đạt kiểm tra hoặc đã sửa sau lần kiểm tra gần nhất");
         }
-        problem.setStatus(ProblemStatus.PENDING_REVIEW);
+        problem.submitForReview();
         Problem submitted = problemRepository.saveAndFlush(problem);
         log.info("problem_submitted_for_review problemId={}", submitted.getId());
         return StudioProblemResponse.from(submitted);
