@@ -29,6 +29,7 @@ function queueOf(): JudgeQueue {
         systemErrorsLastDay: attention.filter((submission) => submission.verdict === "SE").length,
         judgedLastHour: 318,
         stuckAfterMinutes: 2,
+        averageWaitMs: 2100,
     };
 }
 

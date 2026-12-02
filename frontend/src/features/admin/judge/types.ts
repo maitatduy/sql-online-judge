@@ -7,6 +7,7 @@ export interface JudgeQueue {
     systemErrorsLastDay: number;
     judgedLastHour: number;
     stuckAfterMinutes: number;
+    averageWaitMs: number;
 }
 
 export interface JudgeAttention {

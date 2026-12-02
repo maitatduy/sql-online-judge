@@ -29,6 +29,8 @@ describe("useUserCounts", () => {
             setters: 3,
             moderators: 2,
             banned: 2,
+            newLast7Days: 6,
+            newPrevious7Days: 5,
         });
     });
 

@@ -1,15 +1,24 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
 import { ToastProvider } from "@/components/shared/ToastProvider";
-import { buildAdminOverview } from "@/mocks/admin-fixtures";
+import { buildSubmissionStats } from "@/mocks/admin-fixtures";
 import { server } from "@/mocks/server";
 import { ADMIN_SESSION_USER, writeMockSession } from "@/mocks/session";
 import { renderWithProviders } from "@/test/render";
 
 import { AdminOverview } from "./AdminOverview";
+
+const QUEUE = {
+    waiting: 120,
+    judging: 26,
+    stuck: 0,
+    systemErrorsLastDay: 0,
+    judgedLastHour: 900,
+    stuckAfterMinutes: 2,
+    averageWaitMs: 3800,
+};
 
 function renderOverview() {
     writeMockSession(ADMIN_SESSION_USER);
@@ -24,16 +33,22 @@ async function findTile(name: string) {
     return within(await screen.findByRole("group", { name }));
 }
 
+function respondWithQueue(queue: typeof QUEUE) {
+    server.use(http.get("*/api/admin/judge/queue", () => HttpResponse.json(queue)));
+}
+
 describe("AdminOverview", () => {
-    it("hiện số liệu tính từ trước đến giờ kèm mức tăng", async () => {
+    it("mỗi ô số liệu so với kỳ trước bằng chữ Tăng, Giảm", async () => {
         renderOverview();
 
+        const submissions = await findTile("Bài nộp 7 ngày");
+        expect(await submissions.findByText("44.307")).toBeInTheDocument();
+        expect(submissions.getByText("Tăng 4% so với 7 ngày trước")).toBeInTheDocument();
+        const ai = await findTile("Câu hỏi AI hôm nay");
+        expect(await ai.findByText("128")).toBeInTheDocument();
+        expect(ai.getByText("Tăng 14% so với hôm qua")).toBeInTheDocument();
         const users = await findTile("Tổng người dùng");
-
-        expect(users.getByText("48.260")).toBeInTheDocument();
-        expect(users.getByText("Tăng 2% so với tuần trước")).toBeInTheDocument();
-        expect((await findTile("Bài nộp")).getByText("1.284.530")).toBeInTheDocument();
-        expect((await findTile("Tin nhắn trợ lý AI")).getByText("3.905.110")).toBeInTheDocument();
+        expect(await users.findByText("Tăng 20% người mới so với tuần trước")).toBeInTheDocument();
     });
 
     it("không có bộ lọc khoảng thời gian và dòng thời điểm cập nhật dưới tiêu đề", async () => {
@@ -54,7 +69,6 @@ describe("AdminOverview", () => {
         expect(
             screen.getByRole("img", { name: /^Tổng 1\.284\.530 bài nộp: AC 43%/ }),
         ).toBeInTheDocument();
-        expect(screen.queryByText(/Bài nộp theo giờ/)).not.toBeInTheDocument();
         expect(
             screen.getByRole("heading", { level: 3, name: /^Bài nộp theo tháng năm \d{4}$/ }),
         ).toBeInTheDocument();
@@ -80,97 +94,50 @@ describe("AdminOverview", () => {
         expect(await screen.findByText("5/6 hoạt động")).toBeInTheDocument();
     });
 
-    it("cảnh báo bằng chữ khi hàng đợi chấm đang cao", async () => {
+    it("hàng đợi gộp bài chờ và đang chấm, cảnh báo bằng chữ khi có bài bị kẹt", async () => {
+        respondWithQueue({ ...QUEUE, stuck: 3 });
         renderOverview();
 
         const queue = await findTile("Hàng đợi chấm");
 
-        expect(queue.getByText("146")).toBeInTheDocument();
+        expect(await queue.findByText("146")).toBeInTheDocument();
         expect(queue.getByText("Chờ trung bình 3,8 giây")).toBeInTheDocument();
         expect(queue.getByText("Cao hơn bình thường")).toBeInTheDocument();
     });
 
-    it("không cảnh báo khi hàng đợi chấm bình thường", async () => {
-        server.use(
-            http.get("*/api/admin/overview", () =>
-                HttpResponse.json({
-                    ...buildAdminOverview(),
-                    queue: { size: 107, averageWaitMs: 2100, isDegraded: false },
-                }),
-            ),
-        );
+    it("không cảnh báo khi không có bài bị kẹt", async () => {
+        respondWithQueue(QUEUE);
         renderOverview();
 
         const queue = await findTile("Hàng đợi chấm");
 
-        expect(queue.getByText("107")).toBeInTheDocument();
+        expect(await queue.findByText("146")).toBeInTheDocument();
         expect(queue.queryByText("Cao hơn bình thường")).not.toBeInTheDocument();
     });
 
     it("hiện chữ Không đổi khi chỉ số không thay đổi", async () => {
         server.use(
-            http.get("*/api/admin/overview", () =>
-                HttpResponse.json({
-                    ...buildAdminOverview(),
-                    submissions: {
-                        value: 1284530,
-                        changePercent: 0,
-                        changeNote: "so với tuần trước",
-                    },
-                }),
+            http.get("*/api/admin/submissions/stats", () =>
+                HttpResponse.json({ ...buildSubmissionStats(), previous7Days: 44307 }),
             ),
         );
         renderOverview();
 
-        expect(
-            (await findTile("Bài nộp")).getByText("Không đổi so với tuần trước"),
-        ).toBeInTheDocument();
+        const submissions = await findTile("Bài nộp 7 ngày");
+        expect(await submissions.findByText("Không đổi so với 7 ngày trước")).toBeInTheDocument();
     });
 
-    it("báo số liệu đã cũ kèm thời điểm khi làm mới nền bị lỗi", async () => {
-        writeMockSession(ADMIN_SESSION_USER);
-        const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-        render(
-            <QueryClientProvider client={queryClient}>
-                <ToastProvider>
-                    <AdminOverview />
-                </ToastProvider>
-            </QueryClientProvider>,
-        );
-        await findTile("Tổng người dùng");
-
-        expect(screen.queryByText(/Chưa cập nhật được số liệu mới/)).not.toBeInTheDocument();
-
-        server.use(
-            http.get("*/api/admin/overview", () =>
-                HttpResponse.json(
-                    { status: 500, code: "INTERNAL_ERROR", message: "Đã có lỗi xảy ra" },
-                    { status: 500 },
-                ),
-            ),
-        );
-        await queryClient.invalidateQueries({ queryKey: ["admin", "overview"] });
-        await waitFor(() => expect(queryClient.isFetching()).toBe(0));
-
-        expect(
-            await screen.findByText(
-                /^Chưa cập nhật được số liệu mới\. Đang hiện số liệu lúc \d{2}:\d{2}\.$/,
-            ),
-        ).toBeInTheDocument();
-        expect((await findTile("Tổng người dùng")).getByText("48.260")).toBeInTheDocument();
-    });
-
-    it("báo đang tải trước khi có số liệu", () => {
+    it("báo đang tải riêng từng ô trước khi có số liệu", () => {
         renderOverview();
 
-        expect(screen.getByRole("status", { name: "Đang tải số liệu tổng quan" })).toBeVisible();
+        expect(screen.getByRole("status", { name: "Đang tải bài nộp 7 ngày" })).toBeInTheDocument();
         expect(screen.getByRole("heading", { level: 1, name: "Tổng quan" })).toBeInTheDocument();
     });
 
-    it("hiện lỗi kèm mã lỗi và tải lại được", async () => {
+    it("một nguồn lỗi chỉ làm ô của nó báo lỗi, các ô khác vẫn hiện và tải lại được", async () => {
         server.use(
             http.get(
-                "*/api/admin/overview",
+                "*/api/admin/submissions/stats",
                 () =>
                     HttpResponse.json(
                         {
@@ -186,10 +153,13 @@ describe("AdminOverview", () => {
         );
         renderOverview();
 
-        expect(await screen.findByRole("alert")).toHaveTextContent("4bf92f3577b34da6");
+        const submissions = await findTile("Bài nộp 7 ngày");
+        expect(await submissions.findByText("Chưa tải được")).toBeInTheDocument();
+        expect(await (await findTile("Câu hỏi AI hôm nay")).findByText("128")).toBeInTheDocument();
+        expect(await screen.findByText(/4bf92f3577b34da6/)).toBeInTheDocument();
 
-        fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
+        fireEvent.click(submissions.getByRole("button", { name: "Thử lại" }));
 
-        expect((await findTile("Tổng người dùng")).getByText("48.260")).toBeInTheDocument();
+        expect(await submissions.findByText("44.307")).toBeInTheDocument();
     });
 });

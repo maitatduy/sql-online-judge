@@ -2,9 +2,9 @@ import { delay, http, HttpResponse, type RequestHandler } from "msw";
 
 import {
     ADMIN_PENDING_TASKS,
-    buildAdminOverview,
     buildJudgeWorkers,
     buildNavigationCounts,
+    buildSubmissionStats,
 } from "./admin-fixtures";
 import { adminAuditLogHandlers } from "./admin-audit-log";
 import { adminRoleInvitationHandlers } from "./admin-role-invitations";
@@ -44,9 +44,9 @@ export const adminHandlers: RequestHandler[] = [
         return HttpResponse.json(buildNavigationCounts(currentWorkers()));
     }),
 
-    http.get("*/api/admin/overview", async () => {
+    http.get("*/api/admin/submissions/stats", async () => {
         await delay();
-        return HttpResponse.json(buildAdminOverview(currentWorkers()));
+        return HttpResponse.json(buildSubmissionStats());
     }),
 
     http.get("*/api/admin/judge/workers", async () => {

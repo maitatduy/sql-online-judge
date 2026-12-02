@@ -35,14 +35,19 @@ export interface MonthlySubmissions {
     months: MonthlyCount[];
 }
 
-export interface AdminOverviewResponse {
-    users: MetricSummary;
-    submissions: MetricSummary;
-    aiMessages: MetricSummary;
-    queue: JudgeQueueSummary;
-    submissionTotals: SubmissionTotals;
-    monthlySubmissions: MonthlySubmissions;
-    verdictDistribution: VerdictShare[];
+export interface VerdictCount {
+    verdict: Verdict;
+    count: number;
+}
+
+export interface AdminSubmissionStats {
+    today: number;
+    last7Days: number;
+    previous7Days: number;
+    allTime: number;
+    year: number;
+    months: MonthlyCount[];
+    verdicts: VerdictCount[];
 }
 
 export type PendingTaskType = "PROBLEM_REVIEW" | "ABUSE_REPORT" | "AI_FLAG" | "SUPPORT_MESSAGE";

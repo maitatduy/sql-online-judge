@@ -68,6 +68,8 @@ function countUsers(users: AdminUserSummary[]): UserCountsResponse {
         setters: countWhere((user) => user.role === "SETTER"),
         moderators: countWhere((user) => user.role === "MODERATOR"),
         banned: countWhere((user) => user.status === "BANNED"),
+        newLast7Days: 6,
+        newPrevious7Days: 5,
     };
 }
 
