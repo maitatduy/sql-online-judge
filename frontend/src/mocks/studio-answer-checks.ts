@@ -12,7 +12,7 @@ import { apiError } from "./api-error";
 import { readStudioDatasets } from "./studio-datasets";
 import {
     findAccessibleStudioProblem,
-    isEditable,
+    isAnswerEditable,
     readStudioProblems,
     type StoredProblem,
     toStudioProblemDetail,
@@ -192,8 +192,8 @@ export const studioAnswerCheckHandlers: RequestHandler[] = [
         if (!problem) {
             return apiError(404, "PROBLEM_NOT_FOUND", "Không tìm thấy bài tập");
         }
-        if (!isEditable(problem)) {
-            return apiError(422, "PROBLEM_LOCKED", "Bài đang chờ duyệt hoặc đã xuất bản");
+        if (!isAnswerEditable(problem)) {
+            return apiError(422, "PROBLEM_LOCKED", "Bài đang chờ duyệt hoặc chưa mở bản sửa");
         }
         if (!problem.statementMarkdown.trim()) {
             return apiError(422, "PROBLEM_STATEMENT_MISSING", "Bài chưa có đề bài");
@@ -207,7 +207,9 @@ export const studioAnswerCheckHandlers: RequestHandler[] = [
         }
         const submitted: StoredProblem = {
             ...problem,
-            status: "PENDING_REVIEW",
+            ...(problem.status === "PUBLISHED"
+                ? { revisionStatus: "PENDING_REVIEW" as const }
+                : { status: "PENDING_REVIEW" as const }),
             updatedAt: new Date().toISOString(),
         };
         writeStudioProblems(

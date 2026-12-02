@@ -4,6 +4,7 @@ import type { ProblemVisibility } from "@/features/admin/problem-reviews/types";
 import type {
     ProblemAnswer,
     ProblemReview,
+    RevisionStatus,
     ProblemStatus,
     SaveProblemAnswerRequest,
     StudioProblem,
@@ -37,6 +38,8 @@ export interface StoredProblem extends StudioProblemSummary {
     latestReview?: ProblemReview;
     visibility?: ProblemVisibility;
     hiddenFromVisibility?: ProblemVisibility;
+    revisionStatus?: RevisionStatus;
+    revisionBase?: { datasetId?: string; answer?: SaveProblemAnswerRequest };
 }
 
 const COMPANY_DATASET_ID = "0192f3e0-0000-7000-8000-000000000001";
@@ -182,6 +185,7 @@ export function toStudioProblemDetail(problem: StoredProblem): StudioProblem {
         editorialMarkdown: problem.editorialMarkdown ?? null,
         dataset: datasetOf(problem.datasetId),
         latestReview: problem.latestReview ?? null,
+        revisionStatus: problem.revisionStatus ?? null,
     };
 }
 
@@ -192,6 +196,14 @@ function datasetOf(datasetId: string | undefined): StudioProblem["dataset"] {
 
 export function isEditable(problem: StoredProblem): boolean {
     return problem.status === "DRAFT" || problem.status === "CHANGES_REQUESTED";
+}
+
+export function isAnswerEditable(problem: StoredProblem): boolean {
+    return (
+        isEditable(problem) ||
+        problem.revisionStatus === "EDITING" ||
+        problem.revisionStatus === "CHANGES_REQUESTED"
+    );
 }
 
 function isContentEditable(problem: StoredProblem): boolean {
@@ -297,8 +309,8 @@ export const studioProblemHandlers: RequestHandler[] = [
         if (!problem) {
             return apiError(404, "PROBLEM_NOT_FOUND", "Không tìm thấy bài tập");
         }
-        if (!isEditable(problem)) {
-            return apiError(422, "PROBLEM_LOCKED", "Bài đang chờ duyệt hoặc đã xuất bản");
+        if (!isAnswerEditable(problem)) {
+            return apiError(422, "PROBLEM_LOCKED", "Bài đang chờ duyệt hoặc chưa mở bản sửa");
         }
         const { datasetId } = (await request.json()) as { datasetId?: string };
         if (!datasetId) {
@@ -341,8 +353,8 @@ export const studioProblemHandlers: RequestHandler[] = [
         if (!problem) {
             return apiError(404, "PROBLEM_NOT_FOUND", "Không tìm thấy bài tập");
         }
-        if (!isEditable(problem)) {
-            return apiError(422, "PROBLEM_LOCKED", "Bài đang chờ duyệt hoặc đã xuất bản");
+        if (!isAnswerEditable(problem)) {
+            return apiError(422, "PROBLEM_LOCKED", "Bài đang chờ duyệt hoặc chưa mở bản sửa");
         }
         if (!problem.datasetId) {
             return apiError(422, "PROBLEM_DATASET_MISSING", "Bài chưa chọn database");
@@ -358,6 +370,48 @@ export const studioProblemHandlers: RequestHandler[] = [
         const updated = { ...problem, answer, updatedAt: new Date().toISOString() };
         saveProblem(updated);
         return HttpResponse.json(answerOf(updated));
+    }),
+
+    http.post("*/api/studio/problems/:problemId/revisions", async ({ params }) => {
+        await delay();
+        const problem = findAccessibleStudioProblem(String(params.problemId));
+        if (!problem) {
+            return apiError(404, "PROBLEM_NOT_FOUND", "Không tìm thấy bài tập");
+        }
+        if (problem.status !== "PUBLISHED") {
+            return apiError(422, "PROBLEM_LOCKED", "Chỉ mở bản sửa cho bài đã xuất bản");
+        }
+        if (problem.revisionStatus) {
+            return HttpResponse.json(toStudioProblemDetail(problem));
+        }
+        const revised: StoredProblem = {
+            ...problem,
+            revisionStatus: "EDITING",
+            revisionBase: { datasetId: problem.datasetId, answer: problem.answer },
+        };
+        saveProblem(revised);
+        return HttpResponse.json(toStudioProblemDetail(revised));
+    }),
+
+    http.delete("*/api/studio/problems/:problemId/revisions/draft", async ({ params }) => {
+        await delay();
+        const problem = findAccessibleStudioProblem(String(params.problemId));
+        if (!problem) {
+            return apiError(404, "PROBLEM_NOT_FOUND", "Không tìm thấy bài tập");
+        }
+        if (
+            problem.revisionStatus !== "EDITING" &&
+            problem.revisionStatus !== "CHANGES_REQUESTED"
+        ) {
+            return apiError(422, "PROBLEM_LOCKED", "Không có bản sửa nào đang soạn để huỷ");
+        }
+        saveProblem({
+            ...problem,
+            ...problem.revisionBase,
+            revisionStatus: undefined,
+            revisionBase: undefined,
+        });
+        return new HttpResponse(null, { status: 204 });
     }),
 
     http.patch("*/api/studio/problems/:problemId", async ({ params, request }) => {

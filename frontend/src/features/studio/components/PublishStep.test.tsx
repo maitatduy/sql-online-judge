@@ -171,4 +171,29 @@ describe("ProblemStudio - bước Xem trước và xuất bản", () => {
         );
         expect(screen.queryByRole("button", { name: "Gửi duyệt" })).not.toBeInTheDocument();
     });
+
+    it("bài đã xuất bản đang có bản sửa thì gửi duyệt bản sửa", async () => {
+        setRevisionStatus("EDITING");
+        renderPublishStep(PUBLISHED_ID);
+
+        expect(
+            await screen.findByRole("button", { name: "Gửi duyệt bản sửa" }),
+        ).toBeInTheDocument();
+    });
+
+    it("bản sửa đang chờ duyệt thì báo đang chờ, không gửi lại được", async () => {
+        setRevisionStatus("PENDING_REVIEW");
+        renderPublishStep(PUBLISHED_ID);
+
+        expect(await screen.findByText("Bản sửa đang chờ admin duyệt.")).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Gửi duyệt bản sửa" })).not.toBeInTheDocument();
+    });
 });
+
+function setRevisionStatus(revisionStatus: "EDITING" | "PENDING_REVIEW") {
+    writeStudioProblems(
+        readStudioProblems().map((problem) =>
+            problem.id === PUBLISHED_ID ? { ...problem, revisionStatus } : problem,
+        ),
+    );
+}
