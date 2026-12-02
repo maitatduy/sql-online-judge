@@ -44,8 +44,6 @@ async function saveAnswer(sqliteSql?: string) {
             target: { value: sqliteSql },
         });
     }
-    fireEvent.click(screen.getByRole("checkbox", { name: "Mẫu" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Có NULL" }));
     fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
     await screen.findByText(/^Đã lưu/);
 }

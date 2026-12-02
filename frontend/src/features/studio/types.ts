@@ -112,7 +112,7 @@ export interface UpdateDatasetRequest {
     description?: string;
 }
 
-export type StudioStep = "info" | "statement" | "database" | "answer" | "publish";
+export type StudioStep = "info" | "answer" | "publish";
 
 export interface ReferenceSolution {
     dialect: Dialect;

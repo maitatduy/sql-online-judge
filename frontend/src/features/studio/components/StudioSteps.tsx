@@ -5,11 +5,9 @@ import { cn } from "@/lib/utils";
 import type { StudioStep } from "../types";
 
 const STEPS: { step: StudioStep; label: string; path: string }[] = [
-    { step: "info", label: "Thông tin", path: "" },
-    { step: "statement", label: "Đề bài", path: "/statement" },
-    { step: "database", label: "Database", path: "/database" },
-    { step: "answer", label: "Đáp án và testcase", path: "/answer" },
-    { step: "publish", label: "Xem trước và xuất bản", path: "/publish" },
+    { step: "info", label: "Đề bài", path: "" },
+    { step: "answer", label: "Dữ liệu và đáp án", path: "/answer" },
+    { step: "publish", label: "Gửi duyệt", path: "/publish" },
 ];
 const STEP_CLASS = "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm";
 const NUMBER_CLASS =

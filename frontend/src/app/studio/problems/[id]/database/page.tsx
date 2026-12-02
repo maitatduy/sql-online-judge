@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-
-import { ProblemStudio } from "@/features/studio/components/ProblemStudio";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
-    title: "Chọn database cho bài",
+    title: "Dữ liệu và đáp án",
 };
 
 export default async function ProblemDatabasePage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
-    return <ProblemStudio problemId={id} step="database" />;
+    redirect(`/studio/problems/${encodeURIComponent(id)}/answer`);
 }

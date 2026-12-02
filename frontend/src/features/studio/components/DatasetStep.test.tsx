@@ -16,7 +16,7 @@ const STORE_DATASET_ID = "0192f3e0-0000-7000-8000-000000000003";
 function renderDatasetStep(problemId = DRAFT_ID) {
     renderWithProviders(
         <ToastProvider>
-            <ProblemStudio problemId={problemId} step="database" />
+            <ProblemStudio problemId={problemId} step="answer" />
         </ToastProvider>,
     );
 }
@@ -51,11 +51,11 @@ describe("ProblemStudio - bước Database", () => {
         const select = await screen.findByRole("combobox", { name: "Database của bài" });
         expect(select).toHaveValue("");
         expect(await within(select).findByRole("option", { name: "Trường học" })).toBeVisible();
-        expect(screen.getByRole("button", { name: "Lưu" })).toBeDisabled();
+        expect(screen.getByRole("button", { name: "Dùng database này" })).toBeDisabled();
         expect(screen.queryByText(/Bài dùng database tại thời điểm/)).not.toBeInTheDocument();
         expect(screen.queryByText(/Chạy câu lệnh trên mọi bộ dữ liệu/)).not.toBeInTheDocument();
         const steps = within(screen.getByRole("navigation", { name: "Các bước soạn bài" }));
-        expect(steps.getByRole("link", { name: /Database/ })).toHaveAttribute(
+        expect(steps.getByRole("link", { name: /Dữ liệu và đáp án/ })).toHaveAttribute(
             "aria-current",
             "step",
         );
@@ -72,7 +72,7 @@ describe("ProblemStudio - bước Database", () => {
         expect(preview.getByText("orders")).toBeInTheDocument();
         expect(preview.getByText("customer_id")).toBeInTheDocument();
         expect(screen.getByText("Có thay đổi chưa lưu")).toBeInTheDocument();
-        fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+        fireEvent.click(screen.getByRole("button", { name: "Dùng database này" }));
 
         expect(await screen.findByText(/^Đã lưu \d{2}:\d{2}$/)).toBeInTheDocument();
         expect(puts).toEqual([{ datasetId: STORE_DATASET_ID }]);
@@ -85,7 +85,7 @@ describe("ProblemStudio - bước Database", () => {
         renderDatasetStep();
 
         await chooseDatabase("Trường học");
-        fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+        fireEvent.click(screen.getByRole("button", { name: "Dùng database này" }));
 
         expect(await screen.findByRole("alert")).toHaveTextContent(
             "Cần ít nhất một bộ dữ liệu công khai",
@@ -102,13 +102,13 @@ describe("ProblemStudio - bước Database", () => {
             true,
         );
         expect(await screen.findByText("departments")).toBeInTheDocument();
-        expect(screen.getByRole("button", { name: "Lưu" })).toBeEnabled();
+        expect(screen.getByRole("button", { name: "Dùng database này" })).toBeEnabled();
     });
 
     it("bài đang chờ duyệt thì không đổi được database", async () => {
         renderDatasetStep(PENDING_ID);
 
         expect(await screen.findByRole("combobox", { name: "Database của bài" })).toBeDisabled();
-        expect(screen.queryByRole("button", { name: "Lưu" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Dùng database này" })).not.toBeInTheDocument();
     });
 });

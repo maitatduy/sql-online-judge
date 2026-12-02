@@ -99,6 +99,7 @@ export function DatasetStep({ problem, disabled }: DatasetStepProps) {
                         isSaving={chosen.isSaving}
                         savedAt={chosen.savedAt}
                         onSave={() => chosen.choose(datasetId)}
+                        label="Dùng database này"
                     />
                 </div>
             )}

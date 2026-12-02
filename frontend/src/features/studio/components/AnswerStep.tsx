@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import { ErrorState } from "@/components/shared/ErrorState";
 import { Skeleton } from "@/components/shared/Skeleton";
 import { ApiRequestError } from "@/lib/api-client";
@@ -32,13 +30,7 @@ export function AnswerStep({ problem, disabled }: AnswerStepProps) {
             <div className="mt-5">
                 {!hasDataset ? (
                     <p className="text-[13px] text-muted-foreground">
-                        Chọn và lưu database cho bài ở bước 3 trước.{" "}
-                        <Link
-                            href={`/studio/problems/${problem.id}/database`}
-                            className="font-semibold text-brand hover:underline"
-                        >
-                            Sang bước Database
-                        </Link>
+                        Chọn và lưu database ở trên trước.
                     </p>
                 ) : null}
                 {hasDataset && isPending ? (

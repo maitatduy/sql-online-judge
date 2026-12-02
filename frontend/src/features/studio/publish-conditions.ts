@@ -50,7 +50,7 @@ export function publishConditionsOf(
             label: "Đề bài",
             isMet: hasStatement,
             detail: hasStatement ? "Đã có đề bài" : "Chưa có đề bài",
-            action: { label: "Soạn đề bài", step: "/statement" },
+            action: { label: "Soạn đề bài", step: "" },
         },
         {
             label: "Database",
@@ -58,7 +58,7 @@ export function publishConditionsOf(
             detail: problem.dataset
                 ? `Dùng database ${problem.dataset.name}`
                 : "Chưa chọn database",
-            action: { label: "Chọn database", step: "/database" },
+            action: { label: "Chọn database", step: "/answer" },
         },
         answerCondition(answer),
         {

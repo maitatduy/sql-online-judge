@@ -12,10 +12,9 @@ import { LOCKED_MESSAGES } from "../status-labels";
 import { EDITABLE_STATUSES, type StudioStep } from "../types";
 import { AnswerStep } from "./AnswerStep";
 import { DatasetStep } from "./DatasetStep";
-import { InfoStep } from "./InfoStep";
+import { ContentStep } from "./ContentStep";
 import { PublishStep } from "./PublishStep";
 import { QueryRunPanel } from "./QueryRunPanel";
-import { StatementStep } from "./StatementStep";
 import { StudioSteps } from "./StudioSteps";
 
 const FIELD_ERROR_CODES = ["SLUG_TAKEN", "VALIDATION_FAILED"];
@@ -81,37 +80,27 @@ export function ProblemStudio({ problemId, step = "info" }: ProblemStudioProps) 
                     <div className="grid gap-6 md:grid-cols-[220px_1fr]">
                         <StudioSteps problemId={problem.id} currentStep={step} />
                         {step === "info" ? (
-                            <InfoStep
+                            <ContentStep
                                 key={problem.id}
                                 problem={problem}
                                 disabled={!isEditable}
                                 save={save}
                             />
                         ) : null}
-                        {step === "statement" ? (
-                            <StatementStep
-                                key={problem.id}
-                                problem={problem}
-                                disabled={!isEditable}
-                                save={save}
-                            />
-                        ) : null}
-                        {step === "database" ? (
+                        {step === "answer" ? (
                             <div className="flex min-w-0 flex-col gap-6">
                                 <DatasetStep
                                     key={`dataset-${problem.id}`}
                                     problem={problem}
                                     disabled={!isEditable}
                                 />
+                                <AnswerStep
+                                    key={`answer-${problem.id}`}
+                                    problem={problem}
+                                    disabled={!isEditable}
+                                />
                                 <QueryRunPanel key={`run-${problem.id}`} problem={problem} />
                             </div>
-                        ) : null}
-                        {step === "answer" ? (
-                            <AnswerStep
-                                key={`answer-${problem.id}`}
-                                problem={problem}
-                                disabled={!isEditable}
-                            />
                         ) : null}
                         {step === "publish" ? (
                             <PublishStep key={`publish-${problem.id}`} problem={problem} />
