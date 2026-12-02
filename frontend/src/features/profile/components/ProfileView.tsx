@@ -2,9 +2,11 @@
 
 import { notFound } from "next/navigation";
 
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { MAIN_CONTENT_ID } from "@/components/shared/SkipLink";
 import { ApiRequestError } from "@/lib/api-client";
+import { ROUTES } from "@/lib/routes";
 
 import { useProfile, useRatingSummary, useSolvedSummary } from "../hooks/useProfile";
 
@@ -41,6 +43,13 @@ export function ProfileView({ username }: ProfileViewProps) {
             id={MAIN_CONTENT_ID}
             className="mx-auto flex max-w-7xl flex-wrap items-start gap-6 px-4 pt-7 pb-16 md:px-6"
         >
+            <Breadcrumb
+                items={[
+                    { label: "Trang chủ", href: ROUTES.home },
+                    { label: profile?.displayName ?? profile?.username ?? username },
+                ]}
+                className="w-full"
+            />
             {isPending ? <ProfileSkeleton /> : null}
             {profile ? (
                 <>

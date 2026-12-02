@@ -62,7 +62,10 @@ export function AvatarSettings({ profile }: AvatarSettingsProps) {
                     className="size-18 rounded-full object-cover"
                 />
             ) : (
-                <Avatar name={profile.displayName} className="size-18 text-2xl" />
+                <Avatar
+                    name={profile.displayName ?? profile.username}
+                    className="size-18 text-2xl"
+                />
             )}
             <div className="min-w-0 flex-1">
                 <h2 id="avatar-settings" className="text-base font-bold">

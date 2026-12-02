@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { peakRating, ratingAxisDomain, ratingChange, tierRangeLabel } from "./rating-tiers";
+import {
+    dateTickIndices,
+    peakRating,
+    ratingAxisDomain,
+    ratingAxisTicks,
+    ratingChange,
+    tierRangeLabel,
+    tiersWithin,
+} from "./rating-tiers";
 
 describe("peakRating", () => {
     it("trả rating cao nhất trong lịch sử", () => {
@@ -9,12 +17,41 @@ describe("peakRating", () => {
 });
 
 describe("ratingAxisDomain", () => {
-    it("chừa khoảng dưới điểm thấp nhất và vươn tới hạng kế tiếp phía trên", () => {
-        expect(ratingAxisDomain([{ rating: 1320 }, { rating: 1487 }])).toEqual([1250, 1700]);
+    it("ôm sát dữ liệu, chừa một khoảng nhỏ trên và dưới, làm tròn theo 50", () => {
+        expect(ratingAxisDomain([{ rating: 1320 }, { rating: 1487 }])).toEqual([1250, 1550]);
+        expect(ratingAxisDomain([{ rating: 1610 }, { rating: 1702 }])).toEqual([1550, 1800]);
     });
 
-    it("chỉ chừa khoảng phía trên khi đã ở hạng cao nhất", () => {
-        expect(ratingAxisDomain([{ rating: 1610 }, { rating: 1702 }])).toEqual([1550, 1850]);
+    it("vươn tới mốc hạng kế tiếp khi rating đã ở gần mốc đó", () => {
+        expect(ratingAxisDomain([{ rating: 1500 }, { rating: 1516 }])).toEqual([1450, 1650]);
+    });
+
+    it("một contest vẫn có khoảng trục đủ rộng", () => {
+        expect(ratingAxisDomain([{ rating: 1500 }])).toEqual([1450, 1550]);
+    });
+});
+
+describe("ratingAxisTicks", () => {
+    it("chia vạch tròn số, tối đa 6 vạch", () => {
+        expect(ratingAxisTicks([1450, 1650])).toEqual([1450, 1500, 1550, 1600, 1650]);
+        expect(ratingAxisTicks([1250, 1550])).toEqual([1300, 1400, 1500]);
+        expect(ratingAxisTicks([800, 2400])).toEqual([1000, 1500, 2000]);
+    });
+});
+
+describe("tiersWithin", () => {
+    it("chỉ giữ mốc hạng nằm hẳn bên trong khoảng trục", () => {
+        expect(tiersWithin([1450, 1650]).map((tier) => tier.minRating)).toEqual([1600]);
+        expect(tiersWithin([1250, 1550]).map((tier) => tier.minRating)).toEqual([1400]);
+        expect(tiersWithin([1400, 1500])).toEqual([]);
+    });
+});
+
+describe("dateTickIndices", () => {
+    it("ghi ngày cho mọi contest khi ít, rải đều và giữ hai đầu khi nhiều", () => {
+        expect(dateTickIndices(1)).toEqual([0]);
+        expect(dateTickIndices(3)).toEqual([0, 1, 2]);
+        expect(dateTickIndices(12)).toEqual([0, 3, 6, 8, 11]);
     });
 });
 

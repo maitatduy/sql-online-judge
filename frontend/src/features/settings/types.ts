@@ -1,7 +1,7 @@
 export interface AccountProfile {
     username: string;
     email: string;
-    displayName: string;
+    displayName: string | null;
     bio: string | null;
     school: string | null;
     location: string | null;

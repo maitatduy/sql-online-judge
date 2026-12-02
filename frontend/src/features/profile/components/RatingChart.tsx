@@ -1,19 +1,35 @@
 "use client";
 
-import { useId } from "react";
-import { Area, AreaChart, ReferenceLine, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, CartesianGrid, ReferenceLine, Tooltip, XAxis, YAxis } from "recharts";
 
 import { formatDateKey, vietnamDateKey } from "@/lib/activity-calendar";
-import { RATING_TIERS, ratingAxisDomain, tierRangeLabel } from "../rating-tiers";
-import type { RatingPoint } from "../types";
+import { formatNumber } from "@/lib/format";
 
-const CHART_HEIGHT_PX = 190;
-const DAY_PREFIX_LENGTH = "dd/".length;
+import {
+    dateTickIndices,
+    ratingAxisDomain,
+    ratingAxisTicks,
+    ratingChange,
+    tierRangeLabel,
+    tiersWithin,
+} from "../rating-tiers";
+import type { RatingPoint } from "../types";
+import { RatingTooltip } from "./RatingTooltip";
+
+const RATING_CHART_HEIGHT_PX = 220;
+
+const DAY_MONTH_LENGTH = "dd/MM".length;
 const AXIS_FONT_SIZE_PX = 12;
-const LEADING_GAP_IN_STEPS = 0.45;
-const TRAILING_GAP_IN_STEPS = 0.45;
+const Y_AXIS_WIDTH_PX = 44;
+const X_PADDING_IN_STEPS = 0.4;
 const LINE_COLOR = "var(--chart-1)";
 const GUIDE_COLOR = "var(--text-muted)";
+const GRID_COLOR = "var(--line)";
+const SURFACE_COLOR = "var(--card)";
+const TEXT_COLOR = "var(--text)";
+const POINT_RADIUS = 4;
+const LATEST_POINT_RADIUS = 5;
+const END_LABEL_OFFSET_PX = 12;
 
 interface RatingChartProps {
     points: RatingPoint[];
@@ -26,30 +42,53 @@ interface RatingDotProps {
     index?: number;
 }
 
-function monthOf(point: RatingPoint): string {
-    return formatDateKey(vietnamDateKey(new Date(point.finishedAt))).slice(DAY_PREFIX_LENGTH);
+interface RatingTooltipContentProps {
+    active?: boolean;
+    payload?: ReadonlyArray<{ payload?: { index?: number } }>;
+}
+
+function dayMonthOf(point: RatingPoint): string {
+    return formatDateKey(vietnamDateKey(new Date(point.finishedAt))).slice(0, DAY_MONTH_LENGTH);
 }
 
 export function RatingChart({ points, onActivePointChange }: RatingChartProps) {
-    const fillGradientId = `rating-fill-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
     const lastIndex = points.length - 1;
-    const [axisMin, axisMax] = ratingAxisDomain(points);
+    const domain = ratingAxisDomain(points);
 
-    function renderLatestDot({ cx = 0, cy = 0, index = 0 }: RatingDotProps) {
-        if (index !== lastIndex) {
-            return <g key={index} />;
-        }
+    function renderDot({ cx = 0, cy = 0, index = 0 }: RatingDotProps) {
+        const isLatest = index === lastIndex;
         return (
-            <circle
-                key={index}
-                cx={cx}
-                cy={cy}
-                r={4.5}
-                fill={LINE_COLOR}
-                strokeWidth={2}
-                className="stroke-background"
-            />
+            <g key={index}>
+                <circle
+                    cx={cx}
+                    cy={cy}
+                    r={isLatest ? LATEST_POINT_RADIUS : POINT_RADIUS}
+                    fill={LINE_COLOR}
+                    stroke={SURFACE_COLOR}
+                    strokeWidth={2}
+                />
+                {isLatest ? (
+                    <text
+                        x={cx}
+                        y={cy - END_LABEL_OFFSET_PX}
+                        textAnchor="middle"
+                        fontSize={AXIS_FONT_SIZE_PX}
+                        fontWeight={700}
+                        fill={TEXT_COLOR}
+                    >
+                        {formatNumber(points[index].rating)}
+                    </text>
+                ) : null}
+            </g>
         );
+    }
+
+    function renderTooltip({ active, payload }: RatingTooltipContentProps) {
+        const index = payload?.[0]?.payload?.index;
+        if (!active || index === undefined) {
+            return null;
+        }
+        return <RatingTooltip point={points[index]} change={ratingChange(points, index)} />;
     }
 
     return (
@@ -57,8 +96,8 @@ export function RatingChart({ points, onActivePointChange }: RatingChartProps) {
             responsive
             accessibilityLayer={false}
             data={points.map((point, index) => ({ ...point, index }))}
-            margin={{ top: 12, right: 0, bottom: 0, left: 0 }}
-            style={{ width: "100%", height: CHART_HEIGHT_PX }}
+            margin={{ top: 24, right: 24, bottom: 0, left: 0 }}
+            style={{ width: "100%", height: RATING_CHART_HEIGHT_PX }}
             onMouseMove={({ activeTooltipIndex }) =>
                 onActivePointChange(
                     activeTooltipIndex === null || activeTooltipIndex === undefined
@@ -68,33 +107,34 @@ export function RatingChart({ points, onActivePointChange }: RatingChartProps) {
             }
             onMouseLeave={() => onActivePointChange(null)}
         >
-            <defs>
-                <linearGradient id={fillGradientId} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor={LINE_COLOR} stopOpacity={0.16} />
-                    <stop offset="1" stopColor={LINE_COLOR} stopOpacity={0} />
-                </linearGradient>
-            </defs>
+            <CartesianGrid vertical={false} stroke={GRID_COLOR} />
             <XAxis
                 dataKey="index"
                 type="number"
-                domain={[-LEADING_GAP_IN_STEPS, lastIndex + TRAILING_GAP_IN_STEPS]}
-                height={26}
+                domain={[-X_PADDING_IN_STEPS, lastIndex + X_PADDING_IN_STEPS]}
+                height={28}
                 axisLine={false}
                 tickLine={false}
-                ticks={[0, lastIndex]}
+                ticks={dateTickIndices(points.length)}
                 interval={0}
-                tickFormatter={(pointIndex: number) => monthOf(points[pointIndex])}
+                tickFormatter={(pointIndex: number) => dayMonthOf(points[pointIndex])}
                 tick={{ fontSize: AXIS_FONT_SIZE_PX, fill: GUIDE_COLOR }}
             />
-            <YAxis hide domain={[axisMin, axisMax]} />
-            {RATING_TIERS.map((tier) => (
+            <YAxis
+                domain={domain}
+                ticks={ratingAxisTicks(domain)}
+                width={Y_AXIS_WIDTH_PX}
+                axisLine={false}
+                tickLine={false}
+                tickFormatter={(rating: number) => formatNumber(rating)}
+                tick={{ fontSize: AXIS_FONT_SIZE_PX, fill: GUIDE_COLOR }}
+            />
+            {tiersWithin(domain).map((tier) => (
                 <ReferenceLine
                     key={tier.title}
                     y={tier.minRating}
                     stroke={GUIDE_COLOR}
-                    strokeOpacity={0.3}
-                    strokeDasharray="4 4"
-                    ifOverflow="hidden"
+                    strokeOpacity={0.6}
                     label={{
                         value: tierRangeLabel(tier),
                         position: "insideBottomLeft",
@@ -103,16 +143,29 @@ export function RatingChart({ points, onActivePointChange }: RatingChartProps) {
                     }}
                 />
             ))}
-            <Tooltip content={() => null} cursor={{ stroke: GUIDE_COLOR, strokeOpacity: 0.45 }} />
+            <Tooltip
+                content={renderTooltip}
+                cursor={{ stroke: GUIDE_COLOR, strokeOpacity: 0.5 }}
+                isAnimationActive={false}
+            />
             <Area
-                type="monotone"
+                type="linear"
                 dataKey="rating"
+                baseValue={domain[0]}
                 stroke={LINE_COLOR}
                 strokeWidth={2}
-                fill={`url(#${fillGradientId})`}
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                fill={LINE_COLOR}
+                fillOpacity={0.1}
                 isAnimationActive={false}
-                dot={renderLatestDot}
-                activeDot={{ r: 5, fill: LINE_COLOR, stroke: "var(--bg)", strokeWidth: 2 }}
+                dot={renderDot}
+                activeDot={{
+                    r: LATEST_POINT_RADIUS + 1,
+                    fill: LINE_COLOR,
+                    stroke: SURFACE_COLOR,
+                    strokeWidth: 2,
+                }}
             />
         </AreaChart>
     );

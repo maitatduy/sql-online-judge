@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { notFound } from "next/navigation";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -25,6 +25,17 @@ describe("ProfileView", () => {
 
     beforeEach(() => {
         vi.mocked(notFound).mockClear();
+    });
+
+    it("có breadcrumb Trang chủ, tạm ghi username khi đang tải rồi đổi sang tên hiển thị", async () => {
+        renderWithProviders(<ProfileView username="minh.anh" />);
+
+        const breadcrumb = () => within(screen.getByRole("navigation", { name: "Đường dẫn" }));
+        expect(breadcrumb().getByRole("link", { name: "Trang chủ" })).toHaveAttribute("href", "/");
+        expect(breadcrumb().getByText("minh.anh")).toHaveAttribute("aria-current", "page");
+
+        await screen.findByRole("heading", { level: 1, name: "Nguyễn Minh Anh" });
+        expect(breadcrumb().getByText("Nguyễn Minh Anh")).toHaveAttribute("aria-current", "page");
     });
 
     it("báo đang tải rồi hiện hồ sơ trong vùng nội dung chính", async () => {
