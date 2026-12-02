@@ -103,7 +103,7 @@ describe("MyProblems - bộ lọc, phân trang và hành động", () => {
         );
     });
 
-    it("chỉ sửa được bài nháp hoặc cần sửa", async () => {
+    it("sửa được bài nháp và bài đã xuất bản, không sửa được bài chờ duyệt", async () => {
         const table = await renderMyProblems();
 
         expect(
@@ -112,8 +112,13 @@ describe("MyProblems - bộ lọc, phân trang và hành động", () => {
             }),
         ).toHaveAttribute("href", "/studio/problems/0192f3d0-0000-7000-8000-000000000001");
         expect(
-            rowOf(table, "Cặp sinh viên cùng lớp").getByRole("button", {
+            rowOf(table, "Cặp sinh viên cùng lớp").getByRole("link", {
                 name: "Sửa Cặp sinh viên cùng lớp",
+            }),
+        ).toHaveAttribute("href", "/studio/problems/0192f3d0-0000-7000-8000-000000000006");
+        expect(
+            rowOf(table, "Tỉ lệ giữ chân theo cohort tháng").getByRole("button", {
+                name: "Sửa Tỉ lệ giữ chân theo cohort tháng",
             }),
         ).toBeDisabled();
     });

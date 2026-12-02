@@ -44,7 +44,7 @@ public class StudioProblemEditService {
 
     @Transactional
     public StudioProblemResponse update(UUID problemId, UpdateProblemRequest request) {
-        Problem problem = problemAccess.editable(problemId);
+        Problem problem = problemAccess.contentEditable(problemId);
         if (request.title() != null) {
             problem.setTitle(request.title().trim());
         }
@@ -63,7 +63,11 @@ public class StudioProblemEditService {
         if (request.editorialMarkdown() != null) {
             problem.setEditorialMarkdown(request.editorialMarkdown());
         }
-        return StudioProblemResponse.from(problemRepository.saveAndFlush(problem));
+        Problem saved = problemRepository.saveAndFlush(problem);
+        if (saved.isPublished()) {
+            evictDetailAfterCommit(saved.getSlug(), saved.getId());
+        }
+        return StudioProblemResponse.from(saved);
     }
 
     @Transactional
@@ -99,6 +103,12 @@ public class StudioProblemEditService {
     }
 
     private void changeSlug(Problem problem, String slug) {
+        if (slug.equals(problem.getSlug())) {
+            return;
+        }
+        if (problem.isPublished()) {
+            throw new InvalidFieldException("slug", "Bài đã xuất bản không đổi được slug");
+        }
         if (problemRepository.existsBySlugAndIdNot(slug, problem.getId())) {
             throw new ConflictException(ErrorCode.SLUG_TAKEN, "Slug đã được bài khác dùng");
         }

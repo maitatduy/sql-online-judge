@@ -10,6 +10,7 @@ import { ProblemStudio } from "./ProblemStudio";
 
 const DRAFT_ID = "0192f3d0-0000-7000-8000-000000000001";
 const PENDING_ID = "0192f3d0-0000-7000-8000-000000000004";
+const PUBLISHED_ID = "0192f3d0-0000-7000-8000-000000000005";
 
 function renderStudio(problemId = DRAFT_ID) {
     renderWithProviders(
@@ -157,6 +158,25 @@ describe("ProblemStudio - bước Thông tin", () => {
             await screen.findByText("Bài đang chờ duyệt nên chưa sửa được."),
         ).toBeInTheDocument();
         expect(screen.getByRole("textbox", { name: "Tên bài" })).toBeDisabled();
+    });
+
+    it("bài đã xuất bản sửa được đề bài ngay nhưng giữ nguyên slug", async () => {
+        const patches = recordPatches();
+        renderStudio(PUBLISHED_ID);
+
+        expect(
+            await screen.findByText(
+                "Bài đã xuất bản: sửa đề bài có hiệu lực ngay, dữ liệu và đáp án chưa sửa được.",
+            ),
+        ).toBeInTheDocument();
+        expect(screen.getByRole("textbox", { name: "Slug" })).toHaveAttribute("readonly");
+        fireEvent.change(screen.getByRole("textbox", { name: "Tên bài" }), {
+            target: { value: "Đơn hàng giao trễ" },
+        });
+        fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+
+        expect(await screen.findByText(/^Đã lưu/)).toBeInTheDocument();
+        expect(patches).toEqual([{ title: "Đơn hàng giao trễ" }]);
     });
 
     it("cho admin mở bài của setter khác", async () => {

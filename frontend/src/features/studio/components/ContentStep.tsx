@@ -22,6 +22,7 @@ type ContentField = keyof ProblemInfoValues;
 interface ContentStepProps {
     problem: StudioProblem;
     disabled: boolean;
+    isSlugLocked: boolean;
     save: ProblemSave;
 }
 
@@ -57,7 +58,7 @@ function changesOf(values: ProblemInfoValues, problem: StudioProblem): UpdatePro
     };
 }
 
-export function ContentStep({ problem, disabled, save }: ContentStepProps) {
+export function ContentStep({ problem, disabled, isSlugLocked, save }: ContentStepProps) {
     const { data: tags } = useStudioTags();
     const {
         register,
@@ -85,7 +86,7 @@ export function ContentStep({ problem, disabled, save }: ContentStepProps) {
         return errors[field]?.message ?? serverErrorOf(save.error, field);
     }
 
-    function textField(field: "title" | "slug", label: string) {
+    function textField(field: "title" | "slug", label: string, isReadOnly = false) {
         const message = errorOf(field);
         return (
             <div className="flex flex-col gap-1.5">
@@ -93,6 +94,8 @@ export function ContentStep({ problem, disabled, save }: ContentStepProps) {
                 <Input
                     id={`problem-${field}`}
                     autoComplete="off"
+                    readOnly={isReadOnly}
+                    className={isReadOnly ? "bg-surface-2 text-muted-foreground" : undefined}
                     {...(message
                         ? { "aria-invalid": true, "aria-describedby": `problem-${field}-error` }
                         : {})}
@@ -125,7 +128,7 @@ export function ContentStep({ problem, disabled, save }: ContentStepProps) {
                 <fieldset disabled={disabled} className="mt-4 flex flex-col gap-4">
                     <div className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)]">
                         {textField("title", "Tên bài")}
-                        {textField("slug", "Slug")}
+                        {textField("slug", "Slug", isSlugLocked)}
                         <div className="flex flex-col gap-1.5">
                             <Label htmlFor="problem-difficulty">Độ khó</Label>
                             <NativeSelect id="problem-difficulty" {...register("difficulty")}>

@@ -146,6 +146,40 @@ class StudioProblemEditApiIntegrationTest extends ContainerSupport {
                 .isEqualTo("PROBLEM_LOCKED");
     }
 
+    @Test
+    @DisplayName("Bài đã xuất bản sửa ngay được tên, độ khó, chủ đề, đề bài và lời giải")
+    void patch_publishedProblemContent_appliesImmediately() {
+        jdbcTemplate.update("UPDATE problems SET status = 'PUBLISHED'");
+
+        ResponseEntity<String> response =
+                patch(
+                        SETTER,
+                        "{\"title\":\"Tên mới\",\"difficulty\":\"EASY\",\"tagSlugs\":[\"join\"],"
+                                + "\"statementMarkdown\":\"Đề mới.\","
+                                + "\"editorialMarkdown\":\"Lời giải mới.\"}");
+        DocumentContext problem = JsonPath.parse(response.getBody());
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(problem.read("$.title", String.class)).isEqualTo("Tên mới");
+        assertThat(problem.read("$.difficulty", String.class)).isEqualTo("EASY");
+        assertThat(problem.read("$.tags[*].slug", List.class)).containsExactly("join");
+        assertThat(problem.read("$.statementMarkdown", String.class)).isEqualTo("Đề mới.");
+        assertThat(problem.read("$.editorialMarkdown", String.class)).isEqualTo("Lời giải mới.");
+        assertThat(problem.read("$.status", String.class)).isEqualTo("PUBLISHED");
+    }
+
+    @Test
+    @DisplayName("Bài đã xuất bản không đổi được slug để giữ nguyên đường dẫn")
+    void patch_publishedProblemSlug_returnsFieldError() {
+        jdbcTemplate.update("UPDATE problems SET status = 'PUBLISHED'");
+
+        ResponseEntity<String> response = patch(SETTER, "{\"slug\":\"slug-moi\"}");
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(JsonPath.parse(response.getBody()).read("$.errors[0].field", String.class))
+                .isEqualTo("slug");
+    }
+
     private String url() {
         return PATH + "/" + problemId;
     }

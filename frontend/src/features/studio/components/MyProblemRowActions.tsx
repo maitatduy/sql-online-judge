@@ -10,7 +10,7 @@ import { useToast } from "@/components/shared/ToastProvider";
 import { useCurrentUser } from "@/lib/useCurrentUser";
 
 import { useDeleteProblem } from "../hooks/useDeleteProblem";
-import { EDITABLE_STATUSES, type StudioProblemSummary } from "../types";
+import { CONTENT_EDITABLE_STATUSES, EDITABLE_STATUSES, type StudioProblemSummary } from "../types";
 import { ProblemDetailDialog } from "./ProblemDetailDialog";
 
 interface MyProblemRowActionsProps {
@@ -23,8 +23,8 @@ export function MyProblemRowActions({ problem }: MyProblemRowActionsProps) {
     const deleteProblem = useDeleteProblem();
     const [isDetailOpen, setIsDetailOpen] = useState(false);
     const [isDeleteOpen, setIsDeleteOpen] = useState(false);
-    const isEditable = EDITABLE_STATUSES.includes(problem.status);
-    const canDelete = isEditable || currentUser?.role === "ADMIN";
+    const isEditable = CONTENT_EDITABLE_STATUSES.includes(problem.status);
+    const canDelete = EDITABLE_STATUSES.includes(problem.status) || currentUser?.role === "ADMIN";
 
     function confirmDelete() {
         deleteProblem.mutate(problem.id, {
@@ -47,7 +47,7 @@ export function MyProblemRowActions({ problem }: MyProblemRowActionsProps) {
             <IconAction
                 label={`Sửa ${problem.title}`}
                 tooltip={
-                    isEditable ? "Sửa" : "Bài đang chờ duyệt hoặc đã xuất bản nên chưa sửa được"
+                    isEditable ? "Sửa" : "Bài đang chờ duyệt hoặc bị từ chối nên không sửa được"
                 }
                 icon={Pencil}
                 href={`/studio/problems/${problem.id}`}
