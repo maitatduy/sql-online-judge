@@ -12,7 +12,7 @@ interface RatingSummaryProps {
     activeIndex: number;
 }
 
-function RatingChange({ change }: { change: number }) {
+export function RatingChange({ change }: { change: number }) {
     const isGain = change > 0;
     const Icon = isGain ? TrendingUp : TrendingDown;
 

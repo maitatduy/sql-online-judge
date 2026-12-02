@@ -20,7 +20,7 @@ import type { RatingPoint } from "../types";
 
 import { RatingSummary } from "./RatingSummary";
 
-const CHART_PLACEHOLDER_CLASS_NAME = "mt-3 h-[190px]";
+const CHART_PLACEHOLDER_CLASS_NAME = "mt-3 h-[220px]";
 
 const RatingChart = dynamic(
     () => import("./RatingChart").then((chartModule) => chartModule.RatingChart),
