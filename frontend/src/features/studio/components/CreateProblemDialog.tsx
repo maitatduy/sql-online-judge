@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 
 import { useToast } from "@/components/shared/ToastProvider";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiRequestError } from "@/lib/api-client";
@@ -65,11 +65,8 @@ export function CreateProblemDialog({ open, onOpenChange }: CreateProblemDialogP
 
     return (
         <Dialog open={open} onOpenChange={changeOpen}>
-            <DialogContent>
+            <DialogContent aria-describedby={undefined}>
                 <DialogTitle>Tạo bài mới</DialogTitle>
-                <DialogDescription>
-                    Bài được lưu ở trạng thái nháp. Bạn soạn đề, dataset và đáp án sau.
-                </DialogDescription>
                 <form
                     noValidate
                     onSubmit={handleSubmit(submitCreate)}

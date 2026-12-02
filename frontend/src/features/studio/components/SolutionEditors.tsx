@@ -29,8 +29,7 @@ export function SolutionEditors({
         <fieldset className="flex flex-col gap-3">
             <legend className="text-sm font-semibold">Đáp án chuẩn</legend>
             <p className="text-[13px] text-muted-foreground">
-                Bắt buộc có đáp án PostgreSQL. Thêm MySQL hoặc SQLite nếu bài hỗ trợ các dialect đó,
-                đáp án mọi dialect phải cho cùng kết quả.
+                PostgreSQL bắt buộc. MySQL, SQLite thêm nếu bài hỗ trợ.
             </p>
             <div className="flex flex-wrap gap-4">
                 {OPTIONAL_DIALECTS.map((dialect) => (

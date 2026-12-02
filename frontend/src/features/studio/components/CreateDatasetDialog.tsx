@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 
 import { useToast } from "@/components/shared/ToastProvider";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiRequestError } from "@/lib/api-client";
@@ -85,11 +85,8 @@ export function CreateDatasetDialog({ open, onOpenChange }: CreateDatasetDialogP
 
     return (
         <Dialog open={open} onOpenChange={changeOpen}>
-            <DialogContent>
+            <DialogContent aria-describedby={undefined}>
                 <DialogTitle>Tạo database</DialogTitle>
-                <DialogDescription>
-                    Database gồm schema và các bộ dữ liệu, dùng chung cho nhiều bài.
-                </DialogDescription>
                 <form
                     noValidate
                     onSubmit={handleSubmit(submitCreate)}

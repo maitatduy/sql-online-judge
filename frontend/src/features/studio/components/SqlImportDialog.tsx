@@ -196,8 +196,7 @@ export function SqlImportDialog({ open, dataset, onOpenChange, onApply }: SqlImp
             <DialogContent className="sm:max-w-2xl">
                 <DialogTitle>Nhập từ file SQL</DialogTitle>
                 <DialogDescription>
-                    Chỉ nhận câu CREATE TABLE và INSERT. File chỉ được đọc để xem trước, chưa có gì
-                    được lưu cho tới khi bạn bấm Lưu.
+                    Chỉ nhận CREATE TABLE và INSERT, chưa lưu cho tới khi bấm Lưu.
                 </DialogDescription>
                 <SqlImportForm
                     dataset={dataset}

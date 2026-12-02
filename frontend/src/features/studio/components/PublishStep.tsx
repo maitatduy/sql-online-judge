@@ -73,7 +73,7 @@ export function PublishStep({ problem }: PublishStepProps) {
                 className="flex flex-col gap-3 rounded-lg border bg-card p-6"
             >
                 <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                    Xem trước như người học thấy
+                    Xem trước
                 </p>
                 <div className="flex flex-wrap items-center gap-3">
                     <h2 className="text-[22px] font-extrabold tracking-[-0.02em]">

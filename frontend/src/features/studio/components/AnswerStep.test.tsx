@@ -65,6 +65,13 @@ describe("ProblemStudio - bước Đáp án và testcase", () => {
         expect(screen.getByRole("checkbox", { name: "Thêm đáp án MySQL" })).not.toBeChecked();
         expect(screen.queryByRole("textbox", { name: "Đáp án MySQL" })).not.toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Lưu" })).toBeDisabled();
+        for (const verbose of [
+            /Đáp án chuẩn dùng để tính/,
+            /Bộ công khai là testcase mẫu/,
+            /so với kết quả PostgreSQL/,
+        ]) {
+            expect(screen.queryByText(verbose)).not.toBeInTheDocument();
+        }
         const steps = within(screen.getByRole("navigation", { name: "Các bước soạn bài" }));
         expect(steps.getByRole("link", { name: /Đáp án và testcase/ })).toHaveAttribute(
             "aria-current",

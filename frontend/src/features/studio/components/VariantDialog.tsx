@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ApiRequestError } from "@/lib/api-client";
@@ -70,11 +70,8 @@ export function VariantDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent>
+            <DialogContent aria-describedby={undefined}>
                 <DialogTitle>{title}</DialogTitle>
-                <DialogDescription>
-                    Bộ công khai hiện trong đề và dùng khi chạy thử. Bộ ẩn chỉ dùng khi chấm.
-                </DialogDescription>
                 <form noValidate onSubmit={handleSubmit(submit)} className="flex flex-col gap-4">
                     <div className="flex flex-col gap-1.5">
                         <Label htmlFor="variant-name">Tên bộ dữ liệu</Label>

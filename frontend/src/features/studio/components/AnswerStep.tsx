@@ -29,9 +29,6 @@ export function AnswerStep({ problem, disabled }: AnswerStepProps) {
             <h2 id="answer-step-title" className="text-base font-bold">
                 Đáp án và testcase
             </h2>
-            <p className="mt-1 text-[13px] text-muted-foreground">
-                Đáp án chuẩn dùng để tính kết quả mong đợi của từng testcase khi kiểm tra bài.
-            </p>
             <div className="mt-5">
                 {!hasDataset ? (
                     <p className="text-[13px] text-muted-foreground">

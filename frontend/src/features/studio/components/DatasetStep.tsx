@@ -49,10 +49,6 @@ export function DatasetStep({ problem, disabled }: DatasetStepProps) {
             <h2 id="dataset-step-title" className="text-base font-bold">
                 Database
             </h2>
-            <p className="mt-1 text-[13px] text-muted-foreground">
-                Bài dùng database tại thời điểm bấm Lưu. Sửa database sau đó thì bấm Lưu lại để bài
-                dùng dữ liệu mới.
-            </p>
             <div className="mt-4 flex flex-col gap-1.5">
                 <Label htmlFor="problem-dataset">Database của bài</Label>
                 <NativeSelect

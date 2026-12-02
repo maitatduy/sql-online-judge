@@ -19,6 +19,7 @@ const PUBLIC_LINKS: SiteLink[] = [
 
 const STUDIO_LINKS: SiteLink[] = [
     { label: "Ra đề", href: ROUTES.studioProblems },
+    { label: "Database của tôi", href: ROUTES.studioDatasets },
     { label: "Tạo khoá học", href: ROUTES.studioCourses },
 ];
 

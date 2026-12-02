@@ -87,9 +87,6 @@ export function DatasetVariants({ dataset, drafts, onDraftsChange }: DatasetVari
     return (
         <section aria-label="Bộ dữ liệu" className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-[13px] text-muted-foreground">
-                    Mỗi bộ dữ liệu là một bản dữ liệu đầy đủ cho mọi bảng trong schema.
-                </p>
                 <Button type="button" variant="outline" onClick={() => setIsAddOpen(true)}>
                     <Plus aria-hidden="true" />
                     Thêm bộ dữ liệu

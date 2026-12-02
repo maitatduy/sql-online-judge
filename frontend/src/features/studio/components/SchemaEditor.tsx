@@ -22,7 +22,7 @@ export function SchemaEditor({ tables, errorOf, onChange }: SchemaEditorProps) {
                     Schema
                 </h2>
                 <p className="mt-1 text-[13px] text-muted-foreground">
-                    Tên bảng và tên cột viết thường không dấu, ví dụ employees, department_id.
+                    Chữ thường không dấu, ví dụ department_id.
                 </p>
             </div>
             {tables.map((table, tableIndex) => (

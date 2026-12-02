@@ -60,5 +60,6 @@ describe("StudioShell", () => {
 
         expect(await screen.findByText("Nội dung Studio")).toBeInTheDocument();
         expect(screen.getByRole("banner")).toBeInTheDocument();
+        expect(screen.queryByRole("link", { name: "Database của tôi" })).not.toBeInTheDocument();
     });
 });

@@ -39,9 +39,6 @@ export function AnswerCheckPanel({ problemId, canCheck }: AnswerCheckPanelProps)
                 <h3 id="answer-check-title" className="text-sm font-semibold">
                     Kiểm tra đáp án
                 </h3>
-                <p className="mt-1 text-[13px] text-muted-foreground">
-                    Chạy đáp án chuẩn trên mọi testcase và mọi dialect, so với kết quả PostgreSQL.
-                </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
                 <Button
