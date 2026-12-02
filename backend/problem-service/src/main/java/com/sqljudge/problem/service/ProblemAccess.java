@@ -33,9 +33,9 @@ public class ProblemAccess {
 
     public Problem editable(UUID problemId) {
         Problem problem = accessible(problemId);
-        if (!problem.isEditableBySetter()) {
+        if (!problem.isAnswerEditableBySetter()) {
             throw new BusinessRuleException(
-                    ErrorCode.PROBLEM_LOCKED, "Bài đang chờ duyệt hoặc đã xuất bản, chưa sửa được");
+                    ErrorCode.PROBLEM_LOCKED, "Bài đang chờ duyệt hoặc chưa mở bản sửa");
         }
         return problem;
     }

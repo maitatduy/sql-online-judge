@@ -5,6 +5,7 @@ import com.sqljudge.problem.entity.Problem;
 import com.sqljudge.problem.entity.ProblemRevision;
 import com.sqljudge.problem.entity.ProblemStatus;
 import com.sqljudge.problem.entity.ProblemVisibility;
+import com.sqljudge.problem.entity.RevisionStatus;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
@@ -16,6 +17,7 @@ public record StudioProblemResponse(
         String slug,
         String title,
         ProblemStatus status,
+        RevisionStatus revisionStatus,
         ProblemVisibility visibility,
         Difficulty difficulty,
         List<TagResponse> tags,
@@ -36,6 +38,7 @@ public record StudioProblemResponse(
                 problem.getSlug(),
                 problem.getTitle(),
                 problem.getStatus(),
+                problem.getRevisionStatus(),
                 problem.getVisibility(),
                 problem.getDifficulty(),
                 problem.getTags().stream()

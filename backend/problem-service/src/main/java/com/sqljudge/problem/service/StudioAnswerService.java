@@ -57,9 +57,9 @@ public class StudioAnswerService {
         draft.replaceReferenceSolutions(codes);
         draft.setReferenceDialect(reference);
         draft.replaceTestcases(variantsOf(datasetVersion, request.testcaseVariantIds()));
-        problem.setRequiresOrder(request.requiresOrder());
-        problem.setCompareColumnNames(request.compareColumnNames());
-        problem.setFloatTolerance(request.floatTolerance());
+        draft.setRequiresOrder(request.requiresOrder());
+        draft.setCompareColumnNames(request.compareColumnNames());
+        draft.setFloatTolerance(request.floatTolerance());
         return ProblemAnswerResponse.from(problemRepository.saveAndFlush(problem));
     }
 

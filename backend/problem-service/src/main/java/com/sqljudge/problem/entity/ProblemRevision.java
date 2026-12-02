@@ -63,6 +63,15 @@ public class ProblemRevision extends BaseEntity {
     @Column(name = "supported_dialects", length = 64)
     private Set<Dialect> supportedDialects = EnumSet.noneOf(Dialect.class);
 
+    @Column(name = "requires_order", nullable = false)
+    private boolean requiresOrder;
+
+    @Column(name = "compare_column_names", nullable = false)
+    private boolean compareColumnNames;
+
+    @Column(name = "float_tolerance", nullable = false)
+    private double floatTolerance = 1e-6;
+
     @OneToMany(mappedBy = "revision", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ReferenceSolution> referenceSolutions = new ArrayList<>();
 
@@ -73,6 +82,21 @@ public class ProblemRevision extends BaseEntity {
     ProblemRevision(Problem problem, int number) {
         this.problem = problem;
         this.number = number;
+    }
+
+    void copyAnswerFrom(ProblemRevision source) {
+        datasetVersion = source.getDatasetVersion();
+        referenceDialect = source.getReferenceDialect();
+        requiresOrder = source.isRequiresOrder();
+        compareColumnNames = source.isCompareColumnNames();
+        floatTolerance = source.getFloatTolerance();
+        source.getReferenceSolutions()
+                .forEach(
+                        solution ->
+                                addReferenceSolution(
+                                        new ReferenceSolution(
+                                                solution.getDialect(), solution.getCode())));
+        source.getTestcases().forEach(testcase -> addTestcase(testcase.getDatasetVariant()));
     }
 
     public Dialect referenceDialectOrFirst() {
