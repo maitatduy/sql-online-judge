@@ -1,7 +1,9 @@
 package com.sqljudge.learning.controller;
 
 import com.sqljudge.learning.dto.request.LessonRequest;
+import com.sqljudge.learning.dto.response.LessonImageResponse;
 import com.sqljudge.learning.dto.response.StudioLessonResponse;
+import com.sqljudge.learning.service.StudioLessonImageService;
 import com.sqljudge.learning.service.StudioLessonService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -9,6 +11,8 @@ import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -17,7 +21,9 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @PreAuthorize("hasAnyRole('SETTER', 'ADMIN')")
@@ -25,6 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class StudioLessonController {
 
     private final StudioLessonService studioLessonService;
+    private final StudioLessonImageService studioLessonImageService;
 
     @PostMapping("/api/studio/chapters/{chapterId}/lessons")
     @Operation(summary = "Thêm bài giảng vào cuối chương")
@@ -54,6 +61,21 @@ public class StudioLessonController {
     public StudioLessonResponse update(
             @PathVariable UUID lessonId, @Valid @RequestBody LessonRequest request) {
         return studioLessonService.update(lessonId, request);
+    }
+
+    @PostMapping(
+            path = "/api/studio/lessons/{lessonId}/images",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @Operation(summary = "Tải ảnh PNG, JPG, WEBP hoặc GIF tối đa 5 MB để chèn vào bài giảng")
+    @ApiResponse(responseCode = "201", description = "Đường dẫn ảnh đã lưu")
+    @ApiResponse(responseCode = "400", description = "Không phải ảnh hợp lệ hoặc quá 5 MB")
+    @ApiResponse(responseCode = "404", description = "Không có bài hoặc không phải của người gọi")
+    @ApiResponse(responseCode = "422", description = "Khoá đang chờ duyệt")
+    @ApiResponse(responseCode = "503", description = "Kho ảnh tạm thời không dùng được")
+    public ResponseEntity<LessonImageResponse> uploadImage(
+            @PathVariable UUID lessonId, @RequestPart("file") MultipartFile file) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(studioLessonImageService.upload(lessonId, file));
     }
 
     @DeleteMapping("/api/studio/lessons/{lessonId}")
