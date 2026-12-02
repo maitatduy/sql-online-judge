@@ -5,6 +5,10 @@ server:
 spring:
   application:
     name: learning-service
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 6MB
   jpa:
     open-in-view: false
     hibernate:
@@ -70,6 +74,13 @@ sqljudge:
     send-timeout: 10s
     claim-timeout: 60s
   problem-service-url: ${PROBLEM_SERVICE_URL}
+  lesson-images:
+    cloudinary:
+      cloud-name: ${CLOUDINARY_CLOUD_NAME}
+      api-key: ${CLOUDINARY_API_KEY}
+      api-secret: ${CLOUDINARY_API_SECRET}
+      folder: sqljudge/lessons
+      timeout-seconds: 10
   internal:
     api-token: ${INTERNAL_API_TOKEN}
 

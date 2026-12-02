@@ -17,5 +17,12 @@ sqljudge:
   outbox:
     relay-enabled: false
   problem-service-url: http://localhost:1
+  lesson-images:
+    cloudinary:
+      cloud-name: test-cloud
+      api-key: test-key
+      api-secret: test-secret
+      folder: sqljudge/lessons
+      timeout-seconds: 1
   internal:
     api-token: test-internal-token
