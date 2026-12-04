@@ -58,6 +58,8 @@ sqljudge:
     consumer-concurrency: 2
     rejudge-concurrency: 1
     publish-timeout: 10s
+    worker-name: ${HOSTNAME:${COMPUTERNAME:judge-worker}}
+    heartbeat-interval: 10s
   problem-service-url: ${PROBLEM_SERVICE_URL}
   internal:
     api-token: ${INTERNAL_API_TOKEN}

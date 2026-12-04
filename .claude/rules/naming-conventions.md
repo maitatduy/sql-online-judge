@@ -46,6 +46,7 @@ Xem bảng đặt tên trong `database.md`. Tên database: `sqljudge_<service>` 
 | `sqljudge.submission.rejudge-requested` | submission → judge-worker |
 | `sqljudge.judge.progress` | judge-worker → submission (đang chấm testcase n/m) |
 | `sqljudge.judge.completed` | judge-worker → submission |
+| `sqljudge.judge.heartbeat-sent` | judge-worker → submission (trạng thái worker mỗi 10 giây, giữ 1 giờ) |
 | `sqljudge.submission.judged` | submission → contest, auth (thống kê), notification |
 | `sqljudge.problem.published` | problem → learning, notification |
 | `sqljudge.studio.run-requested` | problem → judge-worker (chạy thử SQL trong Problem Studio) |
@@ -71,6 +72,7 @@ Khoá: `sqljudge:<service>:<thực-thể>:<id>[:<thuộc-tính>]` - chữ thư�
 | Rate limit nộp bài | `sqljudge:gateway:ratelimit:submit:{userId}` | 60 giây |
 | Hạn mức AI | `sqljudge:ai:quota:{userId}:{yyyyMMdd}` | 26 giờ |
 | Khoá chống chấm trùng | `sqljudge:judge:lock:{submissionId}` | 2 phút |
+| Trạng thái judge-worker theo heartbeat | `sqljudge:submission:judge-worker:{workerName}` | 10 phút |
 | Refresh token bị thu hồi | `sqljudge:auth:revoked:{jti}` | bằng thời hạn token |
 | Phiên bị thu hồi (gateway chặn access token có `sid` này) | `sqljudge:auth:revoked-session:{sessionId}` | 15 phút (thời hạn access token) |
 | Mọi phiên của người dùng bị thu hồi (gateway chặn token cấp trước thời điểm lưu) | `sqljudge:auth:revoked-user:{userId}` | 15 phút |

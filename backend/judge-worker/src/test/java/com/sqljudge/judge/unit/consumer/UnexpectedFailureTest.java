@@ -17,10 +17,12 @@ import com.sqljudge.judge.job.CodeRunResult;
 import com.sqljudge.judge.job.RunOutcome;
 import com.sqljudge.judge.job.SubmissionJudgeProcessor;
 import com.sqljudge.judge.job.SubmissionJudgement;
+import com.sqljudge.judge.job.WorkerActivity;
 import com.sqljudge.judge.metrics.JudgeMetrics;
 import com.sqljudge.judge.publisher.CodeRunPublisher;
 import com.sqljudge.judge.publisher.SubmissionJudgePublisher;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import java.time.Clock;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -45,7 +47,8 @@ class UnexpectedFailureTest {
                         mock(JudgePackageProvider.class),
                         processor,
                         publisher,
-                        new JudgeMetrics(new SimpleMeterRegistry()));
+                        new JudgeMetrics(new SimpleMeterRegistry()),
+                        new WorkerActivity(Clock.systemUTC()));
 
         consumer.onSubmissionCreated(
                 """
