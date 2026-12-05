@@ -20,6 +20,7 @@ public class KafkaConfig {
     private static final int PARTITIONS = 3;
     private static final int REPLICAS = 1;
     private static final int LARGE_MESSAGE_BYTES = 10 * 1024 * 1024;
+    private static final long HEARTBEAT_RETENTION_MS = 60L * 60 * 1000;
     private static final int MAX_RETRIES = 3;
     private static final long INITIAL_BACKOFF_MS = 1_000;
     private static final double BACKOFF_MULTIPLIER = 2.0;
@@ -78,6 +79,15 @@ public class KafkaConfig {
                 .partitions(PARTITIONS)
                 .replicas(REPLICAS)
                 .config(TopicConfig.MAX_MESSAGE_BYTES_CONFIG, String.valueOf(LARGE_MESSAGE_BYTES))
+                .build();
+    }
+
+    @Bean
+    NewTopic heartbeatSentTopic() {
+        return TopicBuilder.name(JudgeTopics.HEARTBEAT_SENT)
+                .partitions(PARTITIONS)
+                .replicas(REPLICAS)
+                .config(TopicConfig.RETENTION_MS_CONFIG, String.valueOf(HEARTBEAT_RETENTION_MS))
                 .build();
     }
 

@@ -13,10 +13,12 @@ import com.sqljudge.judge.consumer.SubmissionCreatedConsumer;
 import com.sqljudge.judge.job.SubmissionJudgeProcessor;
 import com.sqljudge.judge.job.SubmissionJudgeRequest;
 import com.sqljudge.judge.job.SubmissionJudgement;
+import com.sqljudge.judge.job.WorkerActivity;
 import com.sqljudge.judge.metrics.JudgeMetrics;
 import com.sqljudge.judge.publisher.SubmissionJudgePublisher;
 import io.micrometer.prometheusmetrics.PrometheusConfig;
 import io.micrometer.prometheusmetrics.PrometheusMeterRegistry;
+import java.time.Clock;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -70,7 +72,8 @@ class JudgeMetricsTest {
                 mock(JudgePackageProvider.class),
                 processor,
                 mock(SubmissionJudgePublisher.class),
-                new JudgeMetrics(registry));
+                new JudgeMetrics(registry),
+                new WorkerActivity(Clock.systemUTC()));
     }
 
     private static SubmissionJudgement judgement(UUID submissionId, Verdict verdict) {

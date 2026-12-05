@@ -10,6 +10,7 @@ import com.sqljudge.judge.job.JudgePackage;
 import com.sqljudge.judge.job.SubmissionJudgeProcessor;
 import com.sqljudge.judge.job.SubmissionJudgeRequest;
 import com.sqljudge.judge.job.SubmissionJudgement;
+import com.sqljudge.judge.job.WorkerActivity;
 import com.sqljudge.judge.metrics.JudgeMetrics;
 import com.sqljudge.judge.publisher.SubmissionJudgePublisher;
 import io.micrometer.core.instrument.Timer;
@@ -28,18 +29,21 @@ public class SubmissionCreatedConsumer {
     private final SubmissionJudgeProcessor processor;
     private final SubmissionJudgePublisher publisher;
     private final JudgeMetrics metrics;
+    private final WorkerActivity activity;
 
     public SubmissionCreatedConsumer(
             ObjectMapper objectMapper,
             JudgePackageProvider judgePackages,
             SubmissionJudgeProcessor processor,
             SubmissionJudgePublisher publisher,
-            JudgeMetrics metrics) {
+            JudgeMetrics metrics,
+            WorkerActivity activity) {
         this.objectMapper = objectMapper;
         this.judgePackages = judgePackages;
         this.processor = processor;
         this.publisher = publisher;
         this.metrics = metrics;
+        this.activity = activity;
     }
 
     @KafkaListener(
@@ -49,7 +53,13 @@ public class SubmissionCreatedConsumer {
         SubmissionCreatedEvent event =
                 objectMapper.readValue(payload, SubmissionCreatedEvent.class);
         Timer.Sample judging = metrics.startJudging();
-        SubmissionJudgement judgement = judge(event);
+        activity.started();
+        SubmissionJudgement judgement;
+        try {
+            judgement = judge(event);
+        } finally {
+            activity.finished();
+        }
         metrics.judged(judging, event.dialect(), judgement.verdict());
         publisher.completed(judgement);
         log.info(
