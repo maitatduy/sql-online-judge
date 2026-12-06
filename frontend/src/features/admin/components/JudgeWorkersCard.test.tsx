@@ -13,11 +13,11 @@ import { JudgeWorkersCard } from "./JudgeWorkersCard";
 
 const HEALTHY_WORKER: JudgeWorker = {
     name: "judge-pg-01",
-    dialect: "POSTGRESQL",
     status: "ONLINE",
-    judgedPerHour: 1250,
+    activeJobs: 0,
+    judgedLastHour: 1250,
     cpuPercent: 41,
-    disconnectedAt: null,
+    lastSeenAt: new Date().toISOString(),
 };
 
 function renderCard() {
@@ -38,25 +38,27 @@ async function findWorkerRow(name: string) {
 }
 
 describe("JudgeWorkersCard", () => {
-    it("liệt kê mọi worker với đủ bốn cột", async () => {
+    it("liệt kê mọi worker với đủ năm cột", async () => {
         renderCard();
         await findWorkerRow("judge-pg-01");
 
         expect(screen.getAllByRole("columnheader").map((header) => header.textContent)).toEqual([
             "Worker",
             "Trạng thái",
+            "Đang chấm",
             "Đã chấm/giờ",
             "CPU",
         ]);
         expect(screen.getAllByRole("row")).toHaveLength(7);
     });
 
-    it("hiện trạng thái bằng chữ, số bài đã chấm và CPU của worker đang bận", async () => {
+    it("hiện trạng thái bằng chữ, số job đang chấm, số bài đã chấm và CPU", async () => {
         renderCard();
 
         const busyWorker = await findWorkerRow("judge-pg-01");
 
         expect(busyWorker.getByText("Bận")).toBeInTheDocument();
+        expect(busyWorker.getByRole("cell", { name: "2" })).toBeInTheDocument();
         expect(busyWorker.getByText("212")).toBeInTheDocument();
         expect(busyWorker.getByText("92%")).toBeInTheDocument();
     });
@@ -85,12 +87,13 @@ describe("JudgeWorkersCard", () => {
         expect((await findWorkerRow("judge-pg-01")).getByText("1.250")).toBeInTheDocument();
     });
 
-    it("gọi worker đang khởi động lại đúng tên trạng thái", async () => {
-        respondWithWorkers([{ ...HEALTHY_WORKER, status: "RESTARTING", cpuPercent: null }]);
+    it("cảnh báo worker mất kết nối kèm thời điểm báo cuối, không có nút khởi động lại", async () => {
         renderCard();
 
-        expect((await findWorkerRow("judge-pg-01")).getByText("Khởi động lại")).toBeInTheDocument();
-        expect(screen.getByText("0/1 hoạt động")).toBeInTheDocument();
+        expect(await screen.findByRole("alert")).toHaveTextContent(
+            /^judge-my-02 mất kết nối từ \d{2}:\d{2}$/,
+        );
+        expect(screen.queryByRole("button", { name: /Khởi động lại/ })).not.toBeInTheDocument();
     });
 
     it("có tiêu đề và đường tới trang chi tiết ngay cả khi đang tải", () => {
