@@ -2,7 +2,9 @@ package com.sqljudge.submission.controller;
 
 import com.sqljudge.submission.dto.response.JudgeAttentionResponse;
 import com.sqljudge.submission.dto.response.JudgeQueueResponse;
+import com.sqljudge.submission.dto.response.JudgeWorkersResponse;
 import com.sqljudge.submission.service.JudgeQueueService;
+import com.sqljudge.submission.service.JudgeWorkerRegistry;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import java.util.UUID;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminJudgeController {
 
     private final JudgeQueueService judgeQueueService;
+    private final JudgeWorkerRegistry judgeWorkerRegistry;
 
     @GetMapping("/api/admin/judge/queue")
     @Operation(summary = "Số bài đang chờ, đang chấm, bị kẹt, lỗi hệ thống chấm và đã chấm")
@@ -27,6 +30,17 @@ public class AdminJudgeController {
     @ApiResponse(responseCode = "403", description = "Không phải ADMIN")
     public JudgeQueueResponse queue() {
         return judgeQueueService.queue();
+    }
+
+    @GetMapping("/api/admin/judge/workers")
+    @Operation(
+            summary =
+                    "Các judge-worker theo heartbeat gần nhất: đang hoạt động, đang bận hoặc mất"
+                            + " kết nối khi quá 30 giây không báo")
+    @ApiResponse(responseCode = "200", description = "Danh sách worker theo tên")
+    @ApiResponse(responseCode = "403", description = "Không phải ADMIN")
+    public JudgeWorkersResponse workers() {
+        return judgeWorkerRegistry.workers();
     }
 
     @GetMapping("/api/admin/judge/attention")
