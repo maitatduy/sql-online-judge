@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { AdminOverviewResponse, JudgeWorkersResponse } from "@/features/admin/types";
+import type { JudgeWorkersResponse } from "@/features/admin/types";
 import type { AdminServiceCounts } from "@/lib/admin-navigation";
 import { apiClient } from "@/lib/api-client";
 import type { CurrentUser } from "@/lib/current-user";
@@ -22,7 +22,7 @@ describe("API quản trị giả", () => {
     });
 
     it("trả 401 cho mọi đường dẫn quản trị khi chưa đăng nhập", async () => {
-        await expect(apiClient.get("/api/admin/overview")).rejects.toMatchObject({
+        await expect(apiClient.get("/api/admin/submissions/stats")).rejects.toMatchObject({
             status: 401,
             code: "UNAUTHENTICATED",
         });
@@ -97,25 +97,21 @@ describe("POST /api/admin/judge/workers/{name}/restart", () => {
 describe("số liệu sau khi worker hoạt động lại", () => {
     const LONG_AGO_MS = 60_000;
 
-    it("hàng đợi cao và sidebar báo sự cố khi còn worker mất kết nối", async () => {
+    it("sidebar báo sự cố khi còn worker mất kết nối", async () => {
         writeMockSession(ADMIN_SESSION_USER);
 
-        const overview = await apiClient.get<AdminOverviewResponse>("/api/admin/overview");
         const counts = await apiClient.get<AdminServiceCounts>("/api/admin/navigation-counts");
 
-        expect(overview.queue).toEqual({ size: 146, averageWaitMs: 3800, isDegraded: true });
         expect(counts.hasJudgeIncident).toBe(true);
     });
 
-    it("hàng đợi về bình thường và sidebar hết báo sự cố khi mọi worker hoạt động", async () => {
+    it("sidebar hết báo sự cố khi mọi worker hoạt động", async () => {
         writeMockSession(ADMIN_SESSION_USER);
         recordWorkerRestart("judge-my-02", Date.now() - LONG_AGO_MS);
 
-        const overview = await apiClient.get<AdminOverviewResponse>("/api/admin/overview");
         const counts = await apiClient.get<AdminServiceCounts>("/api/admin/navigation-counts");
         const { items } = await apiClient.get<JudgeWorkersResponse>("/api/admin/judge/workers");
 
-        expect(overview.queue).toEqual({ size: 107, averageWaitMs: 2100, isDegraded: false });
         expect(counts.hasJudgeIncident).toBe(false);
         expect(items.find((worker) => worker.name === "judge-my-02")?.status).toBe("ONLINE");
     });

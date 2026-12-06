@@ -21,7 +21,7 @@ export function useWorkerRecoveryToast(workers: JudgeWorker[] | undefined): void
             return;
         }
         recoveredNames.forEach((name) => showToast(`${name} đã hoạt động trở lại.`));
-        void queryClient.invalidateQueries({ queryKey: ["admin", "overview"] });
+        void queryClient.invalidateQueries({ queryKey: ["admin", "judge", "queue"] });
         void queryClient.invalidateQueries({ queryKey: ["admin", "navigation-counts"] });
     }, [workers, queryClient, showToast]);
 }

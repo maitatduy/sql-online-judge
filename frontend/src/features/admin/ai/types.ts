@@ -4,6 +4,7 @@ export type AiBlockReason = "SOLUTION_REVEAL" | "MODEL_REFUSAL";
 
 export interface AiSummary {
     questionsToday: number;
+    questionsYesterday: number;
     blockedToday: number;
     activeUsersToday: number;
     dailyMessageLimit: number;

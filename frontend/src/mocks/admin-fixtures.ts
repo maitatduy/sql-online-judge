@@ -1,8 +1,7 @@
 import type {
-    AdminOverviewResponse,
-    JudgeQueueSummary,
+    AdminSubmissionStats,
     JudgeWorker,
-    MonthlySubmissions,
+    MonthlyCount,
     PendingTask,
     WorkerStatus,
 } from "@/features/admin/types";
@@ -11,14 +10,13 @@ import type { Verdict } from "@/lib/verdict";
 
 const MINUTE_MS = 60_000;
 const DISTRIBUTION_VERDICTS: Verdict[] = ["AC", "WA", "OM", "TLE", "RE", "FS"];
-const VERDICT_PERCENTS = [43, 35, 5, 7, 8, 2];
 const VERDICT_COUNTS = [552348, 449586, 64227, 89917, 102762, 25690];
 const HOUR_MS = 60 * MINUTE_MS;
 const VIETNAM_UTC_OFFSET_MS = 7 * HOUR_MS;
 const MONTHLY_COUNTS = [
     86420, 79310, 98210, 104560, 112340, 96780, 88150, 101920, 118470, 124630, 109870, 93540,
 ];
-const WEEKLY_CHANGE_NOTE = "so với tuần trước";
+const MONTHS_PER_YEAR = 12;
 
 export const ADMIN_PENDING_TASKS: PendingTask[] = [
     { type: "PROBLEM_REVIEW", count: 5, detail: "Cũ nhất gửi 3 ngày trước" },
@@ -121,40 +119,25 @@ export function buildNavigationCounts(workers: JudgeWorker[]): AdminServiceCount
     };
 }
 
-function buildQueueSummary(workers: JudgeWorker[]): JudgeQueueSummary {
-    return hasWorkerWithStatus(workers, ["DISCONNECTED", "RESTARTING"])
-        ? { size: 146, averageWaitMs: 3800, isDegraded: true }
-        : { size: 107, averageWaitMs: 2100, isDegraded: false };
+function monthsUpTo(currentMonth: number): MonthlyCount[] {
+    return Array.from({ length: MONTHS_PER_YEAR }, (_, index) => ({
+        month: index + 1,
+        count: index < currentMonth ? MONTHLY_COUNTS[index] : 0,
+    }));
 }
 
-function buildMonthlySubmissions(now: Date): MonthlySubmissions {
+export function buildSubmissionStats(now: Date = new Date()): AdminSubmissionStats {
     const vietnamNow = new Date(now.getTime() + VIETNAM_UTC_OFFSET_MS);
-    const currentMonth = vietnamNow.getUTCMonth() + 1;
-
     return {
+        today: 9807,
+        last7Days: 44307,
+        previous7Days: 42603,
+        allTime: 1284530,
         year: vietnamNow.getUTCFullYear(),
-        months: MONTHLY_COUNTS.slice(0, currentMonth).map((count, index) => ({
-            month: index + 1,
-            count,
-        })),
-    };
-}
-
-export function buildAdminOverview(
-    workers: JudgeWorker[] = buildJudgeWorkers(new Date()),
-    now: Date = new Date(),
-): AdminOverviewResponse {
-    return {
-        users: { value: 48260, changePercent: 2, changeNote: WEEKLY_CHANGE_NOTE },
-        submissions: { value: 1284530, changePercent: 4, changeNote: WEEKLY_CHANGE_NOTE },
-        aiMessages: { value: 3905110, changePercent: 5, changeNote: WEEKLY_CHANGE_NOTE },
-        queue: buildQueueSummary(workers),
-        submissionTotals: { allTime: 1284530, today: 9807, last7Days: 44307 },
-        monthlySubmissions: buildMonthlySubmissions(now),
-        verdictDistribution: DISTRIBUTION_VERDICTS.map((verdict, index) => ({
+        months: monthsUpTo(vietnamNow.getUTCMonth() + 1),
+        verdicts: DISTRIBUTION_VERDICTS.map((verdict, index) => ({
             verdict,
             count: VERDICT_COUNTS[index],
-            percent: VERDICT_PERCENTS[index],
         })),
     };
 }

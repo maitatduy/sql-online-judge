@@ -12,7 +12,7 @@ import type {
     RoleInvitationSummary,
 } from "./invitations/types";
 import type {
-    AdminOverviewResponse,
+    AdminSubmissionStats,
     JudgeWorkersResponse,
     PendingTasksResponse,
     RestartWorkerRequest,
@@ -164,8 +164,8 @@ export const adminApi = {
                 signal,
             })
         ).totalItems,
-    getOverview: (signal?: AbortSignal) =>
-        apiClient.get<AdminOverviewResponse>("/api/admin/overview", { signal }),
+    getSubmissionStats: (signal?: AbortSignal) =>
+        apiClient.get<AdminSubmissionStats>("/api/admin/submissions/stats", { signal }),
     getJudgeWorkers: (signal?: AbortSignal) =>
         apiClient.get<JudgeWorkersResponse>("/api/admin/judge/workers", { signal }),
     restartWorker: ({ name, reason }: RestartWorkerRequest) =>

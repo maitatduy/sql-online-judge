@@ -65,7 +65,7 @@ describe("worker hoạt động lại", () => {
         await queryClient.invalidateQueries({ queryKey: WORKERS_QUERY_KEY });
         await screen.findByText("judge-my-02 đã hoạt động trở lại.");
 
-        expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ["admin", "overview"] });
+        expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ["admin", "judge", "queue"] });
         expect(invalidateQueries).toHaveBeenCalledWith({
             queryKey: ["admin", "navigation-counts"],
         });
