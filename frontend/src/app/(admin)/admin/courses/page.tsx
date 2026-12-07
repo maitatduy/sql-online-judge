@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { AdminCourses } from "@/features/admin/components/courses/AdminCourses";
 
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function AdminCoursesPage() {
-    return <AdminCourses />;
+    return (
+        <Suspense>
+            <AdminCourses />
+        </Suspense>
+    );
 }

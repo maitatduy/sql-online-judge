@@ -64,6 +64,23 @@ class AdminCourseCatalogApiIntegrationTest extends ContainerSupport {
     }
 
     @Test
+    @DisplayName("Tìm khoá theo tên hoặc slug, không phân biệt hoa thường, coi % là chữ thường")
+    void catalog_searchesTitleAndSlug() throws Exception {
+        JsonNode byTitle = body(send(HttpMethod.GET, CATALOG + "?q=KHOÁ SQL", ADMIN));
+        JsonNode bySlug = body(send(HttpMethod.GET, CATALOG + "?q=nhap", ADMIN));
+        JsonNode wildcard = body(send(HttpMethod.GET, CATALOG + "?q=%25", ADMIN));
+
+        assertThat(byTitle.get("items"))
+                .extracting(item -> item.get("slug").asText())
+                .containsExactly("sql-co-ban");
+        assertThat(bySlug.get("items"))
+                .extracting(item -> item.get("slug").asText())
+                .containsExactly("ban-nhap");
+        assertThat(bySlug.get("totalItems").asInt()).isEqualTo(1);
+        assertThat(wildcard.get("totalItems").asInt()).isZero();
+    }
+
+    @Test
     @DisplayName("Ẩn khoá thì người học không còn thấy, hiện lại thì thấy lại")
     void archiveAndRestore_toggleCatalogueVisibility() throws Exception {
         String courseId =

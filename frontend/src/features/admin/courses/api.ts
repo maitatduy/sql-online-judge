@@ -1,13 +1,19 @@
 import { apiClient } from "@/lib/api-client";
 
-import type { AdminCourseAction, AdminCoursePage, AdminCourseStatus } from "./types";
+import type { AdminCourseFilters } from "./search-params";
+import type { AdminCourseAction, AdminCoursePage } from "./types";
 
-export const ADMIN_COURSES_PAGE_SIZE = 100;
+export const ADMIN_COURSES_PAGE_SIZE = 20;
 
 export const adminCourseApi = {
-    getCatalog: (status: AdminCourseStatus | null, signal?: AbortSignal) =>
+    getCatalog: ({ q, status, page }: AdminCourseFilters, signal?: AbortSignal) =>
         apiClient.get<AdminCoursePage>("/api/admin/courses/catalog", {
-            params: { status: status ?? undefined, page: 1, size: ADMIN_COURSES_PAGE_SIZE },
+            params: {
+                q: q || undefined,
+                status: status ?? undefined,
+                page,
+                size: ADMIN_COURSES_PAGE_SIZE,
+            },
             signal,
         }),
     changeVisibility: (courseId: string, action: AdminCourseAction) =>
