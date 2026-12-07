@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -30,15 +31,16 @@ public class AdminCourseCatalogController {
     private final AdminCourseCatalogService adminCourseCatalogService;
 
     @GetMapping("/catalog")
-    @Operation(summary = "Mọi khoá chưa xoá, lọc theo trạng thái, cập nhật gần nhất lên đầu")
+    @Operation(summary = "Mọi khoá chưa xoá, lọc theo trạng thái và tên, cập nhật gần nhất lên đầu")
     @ApiResponse(responseCode = "200", description = "Trang khoá học")
     @ApiResponse(responseCode = "403", description = "Không phải ADMIN")
     public PageResponse<AdminCourseItem> catalog(
             @RequestParam(required = false) CourseStatus status,
+            @RequestParam(required = false) @Size(max = 100, message = "Tối đa 100 ký tự") String q,
             @RequestParam(defaultValue = "1") @Min(value = 1, message = "Phải từ 1 trở lên") int page,
             @RequestParam(defaultValue = "20")
                     @Min(value = 1, message = "Phải từ 1 đến 100") @Max(value = MAX_PAGE_SIZE, message = "Phải từ 1 đến 100") int size) {
-        return adminCourseCatalogService.catalog(status, page, size);
+        return adminCourseCatalogService.catalog(status, q, page, size);
     }
 
     @PostMapping("/{courseId}/archive")

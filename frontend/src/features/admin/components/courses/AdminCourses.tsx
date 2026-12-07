@@ -1,112 +1,161 @@
 "use client";
 
+import { Plus, Search } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
-import { BookOpen } from "lucide-react";
-
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
+import { DeleteConfirmDialog } from "@/components/shared/DeleteConfirmDialog";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
-import { NativeSelect } from "@/components/shared/NativeSelect";
-import { Skeleton } from "@/components/shared/Skeleton";
+import { Pagination } from "@/components/shared/Pagination";
 import { MAIN_CONTENT_ID } from "@/components/shared/SkipLink";
+import { useToast } from "@/components/shared/ToastProvider";
+import { Button } from "@/components/ui/button";
 import { ApiRequestError } from "@/lib/api-client";
-import { formatNumber } from "@/lib/format";
+import { ROUTES } from "@/lib/routes";
 
-import type { AdminCourseStatus } from "../../courses/types";
-import { useAdminCourses } from "../../hooks/useAdminCourses";
-import { AdminCourseRow } from "./AdminCourseRow";
-
-const HEADER_CLASS = "border-b px-4 py-2.5 text-left text-sm font-semibold text-muted-foreground";
-const SKELETON_ROW_COUNT = 4;
-const STATUS_OPTIONS: { value: AdminCourseStatus; label: string }[] = [
-    { value: "PUBLISHED", label: "Đã xuất bản" },
-    { value: "DRAFT", label: "Bản nháp" },
-    { value: "ARCHIVED", label: "Đã ẩn" },
-];
+import { courseCatalogHref, hasActiveCourseFilter } from "../../courses/search-params";
+import type { AdminCourseAction, AdminCourseItem } from "../../courses/types";
+import { useAdminCourseFilters } from "../../hooks/useAdminCourseFilters";
+import { useAdminCourses, useCourseVisibility } from "../../hooks/useAdminCourses";
+import { StaleDataNotice } from "../StaleDataNotice";
+import { BlockLoading } from "../users/BlockStates";
+import { AdminCourseTable } from "./AdminCourseTable";
+import { CourseFiltersBar } from "./CourseFiltersBar";
 
 export function AdminCourses() {
-    const [status, setStatus] = useState<AdminCourseStatus | null>(null);
-    const { data, error, isPending, refetch } = useAdminCourses(status);
+    const { filters, changeFilters, clearFilters } = useAdminCourseFilters();
+    const { data, dataUpdatedAt, error, isPending, isRefetchError, refetch } =
+        useAdminCourses(filters);
+    const visibility = useCourseVisibility();
+    const showToast = useToast();
     const [now] = useState(() => new Date());
+    const [archiving, setArchiving] = useState<AdminCourseItem | null>(null);
+    const hasCourses = data ? data.items.length > 0 : false;
+    const isFiltered = hasActiveCourseFilter(filters);
+
+    function change(action: AdminCourseAction, course: AdminCourseItem) {
+        void visibility
+            .mutateAsync({ courseId: course.courseId, action })
+            .then(() =>
+                showToast(
+                    action === "archive"
+                        ? `Đã ẩn khoá ${course.title}.`
+                        : `Đã hiện lại khoá ${course.title}.`,
+                ),
+            )
+            .catch((mutationError: Error) => showToast(mutationError.message, "error"))
+            .finally(() => setArchiving(null));
+    }
+
+    function handleAction(action: AdminCourseAction, course: AdminCourseItem) {
+        if (action === "archive") {
+            setArchiving(course);
+            return;
+        }
+        change(action, course);
+    }
 
     return (
         <main id={MAIN_CONTENT_ID} className="flex flex-col gap-4 px-4 pt-6 pb-10 md:px-7">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                    <h1 className="text-[24px] font-extrabold tracking-[-0.02em]">Khoá học</h1>
-                    {data ? (
-                        <p className="mt-1 text-muted-foreground">
-                            {formatNumber(data.totalItems)} khoá
-                        </p>
-                    ) : null}
-                </div>
-                <NativeSelect
-                    aria-label="Trạng thái"
-                    value={status ?? ""}
-                    onChange={(event) =>
-                        setStatus((event.target.value || null) as AdminCourseStatus | null)
-                    }
-                    className="h-10 text-base"
-                >
-                    <option value="">Mọi trạng thái</option>
-                    {STATUS_OPTIONS.map((option) => (
-                        <option key={option.value} value={option.value}>
-                            {option.label}
-                        </option>
-                    ))}
-                </NativeSelect>
+            <Breadcrumb
+                items={[{ label: "Tổng quan", href: ROUTES.admin }, { label: "Khoá học" }]}
+            />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <h1 className="text-[26px] font-extrabold">Khoá học</h1>
+                <Button asChild size="sm">
+                    <Link href={ROUTES.studioCourses}>
+                        <Plus aria-hidden="true" />
+                        Tạo khoá
+                    </Link>
+                </Button>
             </div>
-            {isPending ? (
-                <div role="status" aria-label="Đang tải khoá học" className="flex flex-col gap-3">
-                    {Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
-                        <Skeleton key={index} className="h-14" />
-                    ))}
-                </div>
-            ) : null}
-            {error && !data ? (
-                <ErrorState
-                    title="Chưa tải được khoá học"
-                    message={error.message}
-                    traceId={error instanceof ApiRequestError ? error.traceId : undefined}
-                    onRetry={() => void refetch()}
+            {isRefetchError ? <StaleDataNotice updatedAtMs={dataUpdatedAt} /> : null}
+            <section
+                aria-label="Danh sách khoá học"
+                className="overflow-hidden rounded-lg border bg-card"
+            >
+                <CourseFiltersBar
+                    filters={filters}
+                    onChange={changeFilters}
+                    onClear={clearFilters}
                 />
-            ) : null}
-            {data && data.items.length === 0 ? (
-                <EmptyState title="Không có khoá nào." icon={<BookOpen />} />
-            ) : null}
-            {data && data.items.length > 0 ? (
-                <div className="overflow-x-auto rounded-lg border bg-card">
-                    <table aria-label="Khoá học" className="w-full min-w-[760px] border-collapse">
-                        <thead>
-                            <tr>
-                                <th scope="col" className={HEADER_CLASS}>
-                                    Khoá học
-                                </th>
-                                <th scope="col" className={HEADER_CLASS}>
-                                    Trạng thái
-                                </th>
-                                <th scope="col" className={HEADER_CLASS}>
-                                    Độ khó
-                                </th>
-                                <th scope="col" className={HEADER_CLASS}>
-                                    Bài giảng
-                                </th>
-                                <th scope="col" className={HEADER_CLASS}>
-                                    Cập nhật
-                                </th>
-                                <th scope="col" className={HEADER_CLASS}>
-                                    Thao tác
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {data.items.map((course) => (
-                                <AdminCourseRow key={course.courseId} course={course} now={now} />
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            ) : null}
+                {isPending ? (
+                    <div className="p-4">
+                        <BlockLoading label="Đang tải khoá học" rows={6} />
+                    </div>
+                ) : null}
+                {!data && error ? (
+                    <ErrorState
+                        title="Chưa tải được khoá học"
+                        message={error.message}
+                        traceId={error instanceof ApiRequestError ? error.traceId : undefined}
+                        onRetry={() => void refetch()}
+                        className="border-0"
+                    />
+                ) : null}
+                {data && hasCourses ? (
+                    <>
+                        <AdminCourseTable
+                            courses={data.items}
+                            now={now}
+                            isChanging={visibility.isPending}
+                            onAction={handleAction}
+                        />
+                        <Pagination
+                            result={data}
+                            hrefOf={(page) => courseCatalogHref({ ...filters, page })}
+                            unit="khoá"
+                        />
+                    </>
+                ) : null}
+                {data && !hasCourses && isFiltered ? (
+                    <EmptyState
+                        title="Không có khoá khớp bộ lọc"
+                        icon={<Search />}
+                        action={
+                            <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={clearFilters}
+                            >
+                                Xoá lọc
+                            </Button>
+                        }
+                        className="border-0"
+                    />
+                ) : null}
+                {data && !hasCourses && !isFiltered ? (
+                    <EmptyState
+                        title="Chưa có khoá học nào"
+                        action={
+                            <Button asChild size="sm" variant="outline">
+                                <Link href={ROUTES.studioCourses}>Tạo khoá</Link>
+                            </Button>
+                        }
+                        className="border-0"
+                    />
+                ) : null}
+            </section>
+            <DeleteConfirmDialog
+                open={archiving !== null}
+                onOpenChange={(isOpen) => {
+                    if (!isOpen) {
+                        setArchiving(null);
+                    }
+                }}
+                title={`Ẩn khoá ${archiving?.title ?? ""}?`}
+                description="Khoá biến khỏi trang học. Tiến độ của học viên vẫn được giữ, có thể hiện lại sau."
+                confirmLabel="Ẩn khoá"
+                isPending={visibility.isPending}
+                onConfirm={() => {
+                    if (archiving) {
+                        change("archive", archiving);
+                    }
+                }}
+            />
         </main>
     );
 }

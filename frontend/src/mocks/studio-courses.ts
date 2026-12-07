@@ -357,9 +357,17 @@ export const adminCourseCatalogHandlers: RequestHandler[] = [
         if (denied) {
             return denied;
         }
-        const status = new URL(request.url).searchParams.get("status");
-        const items = readCourses()
+        const url = new URL(request.url);
+        const status = url.searchParams.get("status");
+        const keyword = url.searchParams.get("q")?.toLowerCase() ?? "";
+        const page = Number(url.searchParams.get("page") ?? 1);
+        const size = Number(url.searchParams.get("size") ?? 20);
+        const matches = readCourses()
             .filter((course) => !status || course.status === status)
+            .filter(
+                (course) =>
+                    course.title.toLowerCase().includes(keyword) || course.slug.includes(keyword),
+            )
             .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt))
             .map((course) => ({
                 courseId: course.id,
@@ -374,11 +382,11 @@ export const adminCourseCatalogHandlers: RequestHandler[] = [
                 publishedAt: course.status === "DRAFT" ? null : course.updatedAt,
             }));
         return HttpResponse.json({
-            items,
-            page: 1,
-            size: 100,
-            totalItems: items.length,
-            totalPages: 1,
+            items: matches.slice((page - 1) * size, page * size),
+            page,
+            size,
+            totalItems: matches.length,
+            totalPages: Math.ceil(matches.length / size),
         });
     }),
     http.post("*/api/admin/courses/:courseId/archive", async ({ params }) => {

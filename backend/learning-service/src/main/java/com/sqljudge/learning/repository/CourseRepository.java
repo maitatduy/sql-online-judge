@@ -56,12 +56,21 @@ public interface CourseRepository extends JpaRepository<Course, UUID> {
                         ON w.id = COALESCE(c.draftRevisionId, c.publishedRevisionId)
                     LEFT JOIN CourseRevision p ON p.id = c.publishedRevisionId
                     WHERE c.deletedAt IS NULL AND (:status IS NULL OR c.status = :status)
+                      AND (:pattern IS NULL OR LOWER(w.title) LIKE :pattern ESCAPE '!'
+                          OR LOWER(c.slug) LIKE :pattern ESCAPE '!')
                     ORDER BY c.updatedAt DESC
                     """,
             countQuery =
                     """
                     SELECT COUNT(c) FROM Course c
+                    JOIN CourseRevision w
+                        ON w.id = COALESCE(c.draftRevisionId, c.publishedRevisionId)
                     WHERE c.deletedAt IS NULL AND (:status IS NULL OR c.status = :status)
+                      AND (:pattern IS NULL OR LOWER(w.title) LIKE :pattern ESCAPE '!'
+                          OR LOWER(c.slug) LIKE :pattern ESCAPE '!')
                     """)
-    Page<AdminCourseItem> findCatalog(@Param("status") CourseStatus status, Pageable pageable);
+    Page<AdminCourseItem> findCatalog(
+            @Param("status") CourseStatus status,
+            @Param("pattern") String pattern,
+            Pageable pageable);
 }

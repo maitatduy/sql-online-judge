@@ -20,6 +20,7 @@ export const ROUTES = {
     studioDatasets: "/studio/databases",
     studioCourses: "/studio/courses",
     adminProblems: "/admin/problems",
+    adminCourses: "/admin/courses",
     adminUsers: "/admin/users",
     adminMessages: "/admin/messages",
     adminReports: "/admin/reports",

@@ -26,9 +26,13 @@ public class AdminCourseCatalogService {
     private final StudioCourseAccess courseAccess;
 
     @Transactional(readOnly = true)
-    public PageResponse<AdminCourseItem> catalog(CourseStatus status, int page, int size) {
+    public PageResponse<AdminCourseItem> catalog(
+            CourseStatus status, String keyword, int page, int size) {
         return PageResponse.from(
-                courseRepository.findCatalog(status, PageRequest.of(page - 1, size)),
+                courseRepository.findCatalog(
+                        status,
+                        LikePatterns.containingIgnoreCase(keyword),
+                        PageRequest.of(page - 1, size)),
                 Function.identity());
     }
 

@@ -1,14 +1,15 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { adminCourseApi } from "../courses/api";
-import type { AdminCourseAction, AdminCourseStatus } from "../courses/types";
+import type { AdminCourseFilters } from "../courses/search-params";
+import type { AdminCourseAction } from "../courses/types";
 
 const ADMIN_COURSES_KEY = "admin-courses";
 
-export function useAdminCourses(status: AdminCourseStatus | null) {
+export function useAdminCourses(filters: AdminCourseFilters) {
     return useQuery({
-        queryKey: [ADMIN_COURSES_KEY, status],
-        queryFn: ({ signal }) => adminCourseApi.getCatalog(status, signal),
+        queryKey: [ADMIN_COURSES_KEY, filters],
+        queryFn: ({ signal }) => adminCourseApi.getCatalog(filters, signal),
         placeholderData: keepPreviousData,
     });
 }
