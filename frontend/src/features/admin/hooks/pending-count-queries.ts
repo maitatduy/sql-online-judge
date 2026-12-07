@@ -22,6 +22,7 @@ export const pendingCourseReviewsQuery = pendingCountQuery(
     adminApi.getPendingCourseCount,
 );
 export const openReportsQuery = pendingCountQuery("reports", adminApi.getOpenReportCount);
+export const liveContestsQuery = pendingCountQuery("live-contests", adminApi.getLiveContestCount);
 export const blockedAiQuestionsQuery = pendingCountQuery(
     "blocked-ai-questions",
     adminApi.getBlockedAiQuestionsToday,

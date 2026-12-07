@@ -62,7 +62,6 @@
     --count-review: #c2410c;
     --count-report: #c81e1e;
     --count-ai-flag: #6d28d9;
-    --count-support: #475569;
     --count-live: #1d4ed8;
 
     --role-setter: #c2410c;
@@ -181,7 +180,6 @@
     --count-review: #c2410c;
     --count-report: #c81e1e;
     --count-ai-flag: #6d28d9;
-    --count-support: #475569;
     --count-live: #1d4ed8;
 
     --role-setter: #fb923c;
@@ -327,7 +325,6 @@
     --color-count-review: var(--count-review);
     --color-count-report: var(--count-report);
     --color-count-ai-flag: var(--count-ai-flag);
-    --color-count-support: var(--count-support);
     --color-count-live: var(--count-live);
 
     --color-role-setter: var(--role-setter);

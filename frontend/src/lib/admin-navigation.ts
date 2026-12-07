@@ -19,22 +19,14 @@ import { ROUTES } from "@/lib/routes";
 
 export interface AdminNavigationCounts {
     abuseReports: number;
-    supportMessages: number;
     problemReviews: number;
     courseReviews: number;
     hasLiveContest: boolean;
     hasJudgeIncident: boolean;
 }
 
-export type AdminServiceCounts = Omit<AdminNavigationCounts, "problemReviews" | "courseReviews">;
-
 export type AdminNavigationIndicator =
-    | "abuseReports"
-    | "supportMessages"
-    | "problemReviews"
-    | "courseReviews"
-    | "liveContest"
-    | "judgeIncident";
+    "abuseReports" | "problemReviews" | "courseReviews" | "liveContest" | "judgeIncident";
 
 export interface AdminNavigationItem {
     label: string;
@@ -81,7 +73,6 @@ export const ADMIN_NAVIGATION_GROUPS: AdminNavigationGroup[] = [
                 label: "Thông báo & tin nhắn",
                 href: ADMIN_ROUTES.messages,
                 icon: Mail,
-                indicator: "supportMessages",
             },
         ],
     },

@@ -1,10 +1,4 @@
-import type {
-    AdminSubmissionStats,
-    JudgeWorker,
-    MonthlyCount,
-    WorkerStatus,
-} from "@/features/admin/types";
-import type { AdminServiceCounts } from "@/lib/admin-navigation";
+import type { AdminSubmissionStats, JudgeWorker, MonthlyCount } from "@/features/admin/types";
 import type { Verdict } from "@/lib/verdict";
 
 const MINUTE_MS = 60_000;
@@ -73,19 +67,6 @@ export function buildJudgeWorkers(now: Date): JudgeWorker[] {
             ...connected,
         },
     ];
-}
-
-function hasWorkerWithStatus(workers: JudgeWorker[], statuses: WorkerStatus[]): boolean {
-    return workers.some((worker) => statuses.includes(worker.status));
-}
-
-export function buildNavigationCounts(workers: JudgeWorker[]): AdminServiceCounts {
-    return {
-        abuseReports: 12,
-        supportMessages: 3,
-        hasLiveContest: true,
-        hasJudgeIncident: hasWorkerWithStatus(workers, ["DISCONNECTED"]),
-    };
 }
 
 function monthsUpTo(currentMonth: number): MonthlyCount[] {
