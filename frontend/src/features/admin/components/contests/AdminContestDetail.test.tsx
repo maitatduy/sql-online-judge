@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ToastProvider } from "@/components/shared/ToastProvider";
@@ -111,9 +111,9 @@ describe("chi tiết contest cho admin", () => {
         renderDetail(UPCOMING_ID);
 
         const library = within(await screen.findByRole("region", { name: "Thêm từ kho bài" }));
-        const hidden = (await library.findByText("Cặp sinh viên cùng lớp")).closest("li");
+        const hidden = (await library.findByText("Cặp sinh viên cùng lớp")).closest("tr");
         expect(hidden).toHaveTextContent("Đang ẩn");
-        expect(library.getByText(BOOKING_GAPS).closest("li")).toHaveTextContent(
+        expect(library.getByText(BOOKING_GAPS).closest("tr")).toHaveTextContent(
             "Chỉ trong contest",
         );
         expect(library.queryByText("Đơn hàng giao trễ theo vùng")).toBeNull();
@@ -147,6 +147,26 @@ describe("chi tiết contest cho admin", () => {
 
         expect(await screen.findByText("Đã xoá contest SQL Cup 2.")).toBeInTheDocument();
         expect(pushRoute).toHaveBeenCalledWith("/admin/contests");
+    });
+
+    it("tìm và lọc bài trong kho, bài đã thêm hiện Đã thêm", async () => {
+        renderDetail(UPCOMING_ID);
+
+        const library = within(await screen.findByRole("region", { name: "Thêm từ kho bài" }));
+        await library.findByText(BEST_SELLERS);
+        fireEvent.change(library.getByRole("combobox", { name: "Lọc theo độ khó" }), {
+            target: { value: "HARD" },
+        });
+        await waitFor(() => expect(library.queryByText(BEST_SELLERS)).toBeNull());
+        fireEvent.click(library.getByRole("button", { name: `Thêm ${BOOKING_GAPS}` }));
+        expect(library.getByText(BOOKING_GAPS).closest("tr")).toHaveTextContent("Đã thêm");
+
+        fireEvent.change(library.getByRole("searchbox", { name: "Tìm bài trong kho" }), {
+            target: { value: "không có bài này" },
+        });
+        expect(await library.findByText("Không có bài khớp bộ lọc")).toBeInTheDocument();
+        fireEvent.click(library.getAllByRole("button", { name: "Xoá lọc" })[1]);
+        expect(await library.findByText(BEST_SELLERS)).toBeInTheDocument();
     });
 
     it("hiện lỗi khi không có contest", async () => {

@@ -121,20 +121,14 @@ export function AdminContestDetail({ contestId }: AdminContestDetailProps) {
                             </div>
                         ) : null}
                     </div>
+                    <ContestFacts contest={contest} />
                     {isUpcoming ? (
-                        <ContestProblemsEditor
-                            key={contest.id}
-                            contest={contest}
-                            facts={<ContestFacts contest={contest} />}
-                        />
+                        <ContestProblemsEditor key={contest.id} contest={contest} />
                     ) : (
-                        <div className="flex max-w-4xl flex-col gap-5">
-                            <ContestFacts contest={contest} />
-                            <section className="flex flex-col gap-3 rounded-lg border bg-card p-5">
-                                <h2 className="text-base font-bold">Bài trong contest</h2>
-                                <ContestProblemList problems={contest.problems} />
-                            </section>
-                        </div>
+                        <section className="flex flex-col gap-3 rounded-lg border bg-card p-5">
+                            <h2 className="text-base font-bold">Bài trong contest</h2>
+                            <ContestProblemList problems={contest.problems} />
+                        </section>
                     )}
                     {isEditing ? (
                         <ContestFormDialog open contest={contest} onOpenChange={setIsEditing} />
