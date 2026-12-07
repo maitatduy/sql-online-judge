@@ -109,7 +109,7 @@ export function ContestFormDialog({ open, onOpenChange, contest }: ContestFormDi
 
     return (
         <Dialog open={open} onOpenChange={changeOpen}>
-            <DialogContent className="sm:max-w-lg">
+            <DialogContent className="sm:max-w-2xl">
                 <DialogTitle>{isEditing ? "Sửa contest" : "Tạo contest"}</DialogTitle>
                 <DialogDescription className="text-base">
                     {isEditing
