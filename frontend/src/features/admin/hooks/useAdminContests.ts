@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 
 import { adminContestApi } from "../contests/api";
 import type { AdminContestFilters } from "../contests/search-params";
-import type { CreateContestRequest } from "../contests/types";
+import type { CreateContestRequest, UpdateContestRequest } from "../contests/types";
 
 const ADMIN_CONTESTS_KEY = "admin-contests";
 const ADMIN_CONTEST_KEY = "admin-contest";
@@ -28,6 +28,28 @@ export function useCreateContest() {
     return useMutation({
         mutationFn: (request: CreateContestRequest) => adminContestApi.create(request),
         onSuccess: () => queryClient.invalidateQueries({ queryKey: [ADMIN_CONTESTS_KEY] }),
+    });
+}
+
+export function useUpdateContest(contestId: string) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (request: UpdateContestRequest) => adminContestApi.update(contestId, request),
+        onSuccess: (contest) => {
+            queryClient.setQueryData([ADMIN_CONTEST_KEY, contestId], contest);
+            return queryClient.invalidateQueries({ queryKey: [ADMIN_CONTESTS_KEY] });
+        },
+    });
+}
+
+export function useDeleteContest() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (contestId: string) => adminContestApi.remove(contestId),
+        onSuccess: (_result, contestId) => {
+            queryClient.removeQueries({ queryKey: [ADMIN_CONTEST_KEY, contestId] });
+            return queryClient.invalidateQueries({ queryKey: [ADMIN_CONTESTS_KEY] });
+        },
     });
 }
 
