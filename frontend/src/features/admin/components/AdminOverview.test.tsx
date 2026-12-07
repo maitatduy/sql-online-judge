@@ -3,7 +3,6 @@ import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
 import { ToastProvider } from "@/components/shared/ToastProvider";
-import { buildSubmissionStats } from "@/mocks/admin-fixtures";
 import { server } from "@/mocks/server";
 import { ADMIN_SESSION_USER, writeMockSession } from "@/mocks/session";
 import { renderWithProviders } from "@/test/render";
@@ -38,17 +37,16 @@ function respondWithQueue(queue: typeof QUEUE) {
 }
 
 describe("AdminOverview", () => {
-    it("mỗi ô số liệu so với kỳ trước bằng chữ Tăng, Giảm", async () => {
+    it("ô số liệu chỉ hiện con số, không so với kỳ trước", async () => {
         renderOverview();
 
         const submissions = await findTile("Bài nộp 7 ngày");
         expect(await submissions.findByText("44.307")).toBeInTheDocument();
-        expect(submissions.getByText("Tăng 4% so với 7 ngày trước")).toBeInTheDocument();
         const ai = await findTile("Câu hỏi AI hôm nay");
         expect(await ai.findByText("128")).toBeInTheDocument();
-        expect(ai.getByText("Tăng 14% so với hôm qua")).toBeInTheDocument();
-        const users = await findTile("Tổng người dùng");
-        expect(await users.findByText("Tăng 20% người mới so với tuần trước")).toBeInTheDocument();
+        await findTile("Tổng người dùng");
+
+        expect(screen.queryByText(/so với/)).not.toBeInTheDocument();
     });
 
     it("không có bộ lọc khoảng thời gian và dòng thời điểm cập nhật dưới tiêu đề", async () => {
@@ -113,18 +111,6 @@ describe("AdminOverview", () => {
 
         expect(await queue.findByText("146")).toBeInTheDocument();
         expect(queue.queryByText("Cao hơn bình thường")).not.toBeInTheDocument();
-    });
-
-    it("hiện chữ Không đổi khi chỉ số không thay đổi", async () => {
-        server.use(
-            http.get("*/api/admin/submissions/stats", () =>
-                HttpResponse.json({ ...buildSubmissionStats(), previous7Days: 44307 }),
-            ),
-        );
-        renderOverview();
-
-        const submissions = await findTile("Bài nộp 7 ngày");
-        expect(await submissions.findByText("Không đổi so với 7 ngày trước")).toBeInTheDocument();
     });
 
     it("báo đang tải riêng từng ô trước khi có số liệu", () => {

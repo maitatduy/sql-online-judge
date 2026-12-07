@@ -1,11 +1,5 @@
 import type { Verdict } from "@/lib/verdict";
 
-export interface MetricSummary {
-    value: number;
-    changePercent: number;
-    changeNote: string;
-}
-
 export interface JudgeQueueSummary {
     size: number;
     averageWaitMs: number;
