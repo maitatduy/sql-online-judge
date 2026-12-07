@@ -1,11 +1,6 @@
 import { delay, http, HttpResponse, type RequestHandler } from "msw";
 
-import {
-    ADMIN_PENDING_TASKS,
-    buildJudgeWorkers,
-    buildNavigationCounts,
-    buildSubmissionStats,
-} from "./admin-fixtures";
+import { buildJudgeWorkers, buildNavigationCounts, buildSubmissionStats } from "./admin-fixtures";
 import { adminAuditLogHandlers } from "./admin-audit-log";
 import { adminRoleInvitationHandlers } from "./admin-role-invitations";
 import { adminUserExportHandlers } from "./admin-user-export-handlers";
@@ -42,11 +37,6 @@ export const adminHandlers: RequestHandler[] = [
     http.get("*/api/admin/judge/workers", async () => {
         await delay();
         return HttpResponse.json({ items: currentWorkers() });
-    }),
-
-    http.get("*/api/admin/pending-tasks", async () => {
-        await delay();
-        return HttpResponse.json({ items: ADMIN_PENDING_TASKS });
     }),
 
     ...adminUserHandlers,

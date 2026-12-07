@@ -9,7 +9,7 @@ interface QueryTileProps<T> {
     label: string;
     query: UseQueryResult<T, Error>;
     renderValue: (data: T) => React.ReactNode;
-    renderDetail: (data: T) => React.ReactNode;
+    renderDetail?: (data: T) => React.ReactNode;
 }
 
 function TileError({ onRetry }: { onRetry: () => void }) {
@@ -35,7 +35,7 @@ export function QueryTile<T>({ label, query, renderValue, renderDetail }: QueryT
     if (data !== undefined) {
         return (
             <StatTile label={label} value={renderValue(data)}>
-                {renderDetail(data)}
+                {renderDetail?.(data)}
             </StatTile>
         );
     }

@@ -1,11 +1,5 @@
 import type { Verdict } from "@/lib/verdict";
 
-export interface MetricSummary {
-    value: number;
-    changePercent: number;
-    changeNote: string;
-}
-
 export interface JudgeQueueSummary {
     size: number;
     averageWaitMs: number;
@@ -49,16 +43,12 @@ export interface AdminSubmissionStats {
     verdicts: VerdictCount[];
 }
 
-export type PendingTaskType = "PROBLEM_REVIEW" | "ABUSE_REPORT" | "AI_FLAG" | "SUPPORT_MESSAGE";
+export type PendingTaskType = "PROBLEM_REVIEW" | "COURSE_REVIEW" | "ABUSE_REPORT" | "AI_BLOCKED";
 
 export interface PendingTask {
     type: PendingTaskType;
+    status: "pending" | "error" | "success";
     count: number;
-    detail: string;
-}
-
-export interface PendingTasksResponse {
-    items: PendingTask[];
 }
 
 export type WorkerStatus = "ONLINE" | "BUSY" | "DISCONNECTED";

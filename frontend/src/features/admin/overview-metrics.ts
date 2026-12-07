@@ -1,16 +1,7 @@
 import type { JudgeQueue } from "./judge/types";
-import type { JudgeQueueSummary, MetricSummary, VerdictCount, VerdictShare } from "./types";
+import type { JudgeQueueSummary, VerdictCount, VerdictShare } from "./types";
 
 const PERCENT = 100;
-
-export function metricOf(
-    current: number,
-    previous: number,
-    changeNote: string,
-    value = current,
-): MetricSummary {
-    return { value, changePercent: changePercentOf(current, previous), changeNote };
-}
 
 export function queueSummaryOf(queue: JudgeQueue): JudgeQueueSummary {
     return {
@@ -27,11 +18,4 @@ export function verdictSharesOf(verdicts: VerdictCount[]): VerdictShare[] {
         count,
         percent: (count * PERCENT) / total,
     }));
-}
-
-function changePercentOf(current: number, previous: number): number {
-    if (previous === 0) {
-        return current === 0 ? 0 : PERCENT;
-    }
-    return Math.round(((current - previous) * PERCENT) / previous);
 }

@@ -3,9 +3,12 @@ import { useQueries } from "@tanstack/react-query";
 import type { AdminNavigationCounts, AdminServiceCounts } from "@/lib/admin-navigation";
 
 import { adminApi } from "../api";
+import {
+    PENDING_COUNTS_REFRESH_MS,
+    pendingCourseReviewsQuery,
+    pendingProblemReviewsQuery,
+} from "./pending-count-queries";
 
-const NAVIGATION_COUNTS_KEY = ["admin", "navigation-counts"] as const;
-const NAVIGATION_COUNTS_REFRESH_MS = 60_000;
 const NO_SERVICE_COUNTS: AdminServiceCounts = {
     abuseReports: 0,
     supportMessages: 0,
@@ -17,25 +20,13 @@ export function useAdminNavigationCounts(): { data: AdminNavigationCounts | unde
     const [services, problemReviews, courseReviews] = useQueries({
         queries: [
             {
-                queryKey: [...NAVIGATION_COUNTS_KEY, "services"],
+                queryKey: ["admin", "navigation-counts", "services"],
                 queryFn: ({ signal }: { signal: AbortSignal }) => adminApi.getServiceCounts(signal),
-                refetchInterval: NAVIGATION_COUNTS_REFRESH_MS,
+                refetchInterval: PENDING_COUNTS_REFRESH_MS,
                 retry: false,
             },
-            {
-                queryKey: [...NAVIGATION_COUNTS_KEY, "problem-reviews"],
-                queryFn: ({ signal }: { signal: AbortSignal }) =>
-                    adminApi.getPendingProblemCount(signal),
-                refetchInterval: NAVIGATION_COUNTS_REFRESH_MS,
-                retry: false,
-            },
-            {
-                queryKey: [...NAVIGATION_COUNTS_KEY, "course-reviews"],
-                queryFn: ({ signal }: { signal: AbortSignal }) =>
-                    adminApi.getPendingCourseCount(signal),
-                refetchInterval: NAVIGATION_COUNTS_REFRESH_MS,
-                retry: false,
-            },
+            pendingProblemReviewsQuery,
+            pendingCourseReviewsQuery,
         ],
     });
     const isSettled = [services, problemReviews, courseReviews].every((query) => !query.isPending);
