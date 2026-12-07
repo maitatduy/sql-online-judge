@@ -24,22 +24,21 @@ describe("useJudgeWorkers", () => {
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
         expect(result.current.data).toHaveLength(6);
-        expect(result.current.data?.[0]).toEqual({
+        expect(result.current.data?.[0]).toMatchObject({
             name: "judge-pg-01",
-            dialect: "POSTGRESQL",
             status: "BUSY",
-            judgedPerHour: 212,
+            activeJobs: 2,
+            judgedLastHour: 212,
             cpuPercent: 92,
-            disconnectedAt: null,
         });
         expect(result.current.data?.[4]).toMatchObject({
             name: "judge-my-02",
-            dialect: "MYSQL",
             status: "DISCONNECTED",
-            judgedPerHour: 0,
+            activeJobs: 0,
+            judgedLastHour: 0,
             cpuPercent: null,
         });
-        expect(result.current.data?.[4].disconnectedAt).toEqual(expect.any(String));
+        expect(result.current.data?.[4].lastSeenAt).toEqual(expect.any(String));
     });
 
     it("báo 403 ngay, không thử lại, khi không phải quản trị viên", async () => {

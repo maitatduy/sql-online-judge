@@ -1,4 +1,3 @@
-import type { Dialect } from "@/lib/dialect";
 import type { Verdict } from "@/lib/verdict";
 
 export interface MetricSummary {
@@ -62,27 +61,17 @@ export interface PendingTasksResponse {
     items: PendingTask[];
 }
 
-export type WorkerStatus = "ONLINE" | "BUSY" | "DISCONNECTED" | "RESTARTING";
+export type WorkerStatus = "ONLINE" | "BUSY" | "DISCONNECTED";
 
 export interface JudgeWorker {
     name: string;
-    dialect: Dialect;
     status: WorkerStatus;
-    judgedPerHour: number;
+    activeJobs: number;
+    judgedLastHour: number;
     cpuPercent: number | null;
-    disconnectedAt: string | null;
+    lastSeenAt: string;
 }
 
 export interface JudgeWorkersResponse {
     items: JudgeWorker[];
-}
-
-export interface RestartWorkerRequest {
-    name: string;
-    reason: string;
-}
-
-export interface RestartWorkerResponse {
-    name: string;
-    status: WorkerStatus;
 }

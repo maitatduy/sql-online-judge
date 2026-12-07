@@ -20,7 +20,7 @@ export function WorkerTable({ workers }: WorkerTableProps) {
             tabIndex={0}
             className="overflow-x-auto pt-2.5"
         >
-            <table className="w-full min-w-[460px] border-collapse text-[13px]">
+            <table className="w-full min-w-[540px] border-collapse text-[13px]">
                 <thead>
                     <tr>
                         <th scope="col" className={HEADER_CELL_CLASS}>
@@ -28,6 +28,9 @@ export function WorkerTable({ workers }: WorkerTableProps) {
                         </th>
                         <th scope="col" className={HEADER_CELL_CLASS}>
                             Trạng thái
+                        </th>
+                        <th scope="col" className={`${HEADER_CELL_CLASS} text-right`}>
+                            Đang chấm
                         </th>
                         <th scope="col" className={`${HEADER_CELL_CLASS} text-right`}>
                             Đã chấm/giờ
@@ -50,7 +53,10 @@ export function WorkerTable({ workers }: WorkerTableProps) {
                                 <WorkerStatusLabel status={worker.status} />
                             </td>
                             <td className={`${BODY_CELL_CLASS} text-right`}>
-                                {formatNumber(worker.judgedPerHour)}
+                                {formatNumber(worker.activeJobs)}
+                            </td>
+                            <td className={`${BODY_CELL_CLASS} text-right`}>
+                                {formatNumber(worker.judgedLastHour)}
                             </td>
                             <td className={BODY_CELL_CLASS}>
                                 <CpuMeter cpuPercent={worker.cpuPercent} />

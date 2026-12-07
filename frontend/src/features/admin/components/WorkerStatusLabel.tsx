@@ -16,11 +16,6 @@ const STATUS_APPEARANCES: Record<WorkerStatus, StatusAppearance> = {
         textClassName: "text-status-down",
         dotClassName: "bg-status-down",
     },
-    RESTARTING: {
-        label: "Khởi động lại",
-        textClassName: "text-status-busy",
-        dotClassName: "bg-status-busy",
-    },
 };
 
 interface WorkerStatusLabelProps {

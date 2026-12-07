@@ -26,84 +26,61 @@ export const ADMIN_PENDING_TASKS: PendingTask[] = [
 ];
 
 const DISCONNECTED_FOR_MS = 8 * MINUTE_MS;
-const RESTART_DURATION_MS = 2500;
 
-function restartedWorker(worker: JudgeWorker, restartedForMs: number): JudgeWorker {
-    return restartedForMs < RESTART_DURATION_MS
-        ? {
-              ...worker,
-              status: "RESTARTING",
-              judgedPerHour: 0,
-              cpuPercent: null,
-              disconnectedAt: null,
-          }
-        : { ...worker, status: "ONLINE", judgedPerHour: 12, cpuPercent: 35, disconnectedAt: null };
-}
+export function buildJudgeWorkers(now: Date): JudgeWorker[] {
+    const lostAt = new Date(now.getTime() - DISCONNECTED_FOR_MS).toISOString();
+    const connected = { lastSeenAt: now.toISOString() };
 
-export function buildJudgeWorkers(
-    now: Date,
-    restartStartedAtByName: Record<string, number> = {},
-): JudgeWorker[] {
-    const disconnectedAt = new Date(now.getTime() - DISCONNECTED_FOR_MS).toISOString();
-    const connected = { disconnectedAt: null };
-
-    const workers: JudgeWorker[] = [
+    return [
         {
             name: "judge-pg-01",
-            dialect: "POSTGRESQL",
             status: "BUSY",
-            judgedPerHour: 212,
+            activeJobs: 2,
+            judgedLastHour: 212,
             cpuPercent: 92,
             ...connected,
         },
         {
             name: "judge-pg-02",
-            dialect: "POSTGRESQL",
             status: "BUSY",
-            judgedPerHour: 205,
+            activeJobs: 2,
+            judgedLastHour: 205,
             cpuPercent: 88,
             ...connected,
         },
         {
             name: "judge-pg-03",
-            dialect: "POSTGRESQL",
             status: "ONLINE",
-            judgedPerHour: 198,
+            activeJobs: 0,
+            judgedLastHour: 198,
             cpuPercent: 61,
             ...connected,
         },
         {
             name: "judge-my-01",
-            dialect: "MYSQL",
             status: "BUSY",
-            judgedPerHour: 233,
+            activeJobs: 2,
+            judgedLastHour: 233,
             cpuPercent: 94,
             ...connected,
         },
         {
             name: "judge-my-02",
-            dialect: "MYSQL",
             status: "DISCONNECTED",
-            judgedPerHour: 0,
+            activeJobs: 0,
+            judgedLastHour: 0,
             cpuPercent: null,
-            disconnectedAt,
+            lastSeenAt: lostAt,
         },
         {
             name: "judge-lite-01",
-            dialect: "SQLITE",
             status: "ONLINE",
-            judgedPerHour: 121,
+            activeJobs: 0,
+            judgedLastHour: 121,
             cpuPercent: 22,
             ...connected,
         },
     ];
-
-    return workers.map((worker) => {
-        const restartStartedAt = restartStartedAtByName[worker.name];
-        return restartStartedAt === undefined
-            ? worker
-            : restartedWorker(worker, now.getTime() - restartStartedAt);
-    });
 }
 
 function hasWorkerWithStatus(workers: JudgeWorker[], statuses: WorkerStatus[]): boolean {

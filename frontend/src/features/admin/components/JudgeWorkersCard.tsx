@@ -1,9 +1,6 @@
 "use client";
 
-import { useState } from "react";
-
 import { Server } from "lucide-react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -15,17 +12,11 @@ import { formatTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { useJudgeWorkers } from "../hooks/useJudgeWorkers";
-import { useWorkerRecoveryToast } from "../hooks/useWorkerRecoveryToast";
 import type { JudgeWorker } from "../types";
 import { countActiveWorkers } from "../worker-status";
 import { JudgeWorkerAlerts } from "./JudgeWorkerAlerts";
 import { StaleDataNotice } from "./StaleDataNotice";
 import { WorkerTable } from "./WorkerTable";
-
-const RestartWorkerDialog = dynamic(
-    () => import("./RestartWorkerDialog").then((dialogModule) => dialogModule.RestartWorkerDialog),
-    { ssr: false },
-);
 
 const SKELETON_ROW_COUNT = 6;
 const FLUSH_STATE_CLASS = "rounded-none border-x-0 border-b-0";
@@ -73,8 +64,6 @@ export function JudgeWorkersCard() {
         isRefetchError,
         refetch,
     } = useJudgeWorkers();
-    const [workerToRestart, setWorkerToRestart] = useState<string | null>(null);
-    useWorkerRecoveryToast(workers);
 
     return (
         <section className="min-w-0 flex-[3_1_520px] overflow-hidden rounded-lg border bg-card">
@@ -118,15 +107,9 @@ export function JudgeWorkersCard() {
             ) : null}
             {workers && workers.length > 0 ? (
                 <>
-                    <JudgeWorkerAlerts workers={workers} onRestart={setWorkerToRestart} />
+                    <JudgeWorkerAlerts workers={workers} />
                     <WorkerTable workers={workers} />
                 </>
-            ) : null}
-            {workerToRestart ? (
-                <RestartWorkerDialog
-                    workerName={workerToRestart}
-                    onClose={() => setWorkerToRestart(null)}
-                />
             ) : null}
         </section>
     );

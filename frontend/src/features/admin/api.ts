@@ -11,13 +11,7 @@ import type {
     RoleInvitationsResponse,
     RoleInvitationSummary,
 } from "./invitations/types";
-import type {
-    AdminSubmissionStats,
-    JudgeWorkersResponse,
-    PendingTasksResponse,
-    RestartWorkerRequest,
-    RestartWorkerResponse,
-} from "./types";
+import type { AdminSubmissionStats, JudgeWorkersResponse, PendingTasksResponse } from "./types";
 import { USERS_PAGE_SIZE } from "./users/pagination";
 import type { UsersFilters } from "./users/search-params";
 import type {
@@ -168,11 +162,6 @@ export const adminApi = {
         apiClient.get<AdminSubmissionStats>("/api/admin/submissions/stats", { signal }),
     getJudgeWorkers: (signal?: AbortSignal) =>
         apiClient.get<JudgeWorkersResponse>("/api/admin/judge/workers", { signal }),
-    restartWorker: ({ name, reason }: RestartWorkerRequest) =>
-        apiClient.post<RestartWorkerResponse>(
-            `/api/admin/judge/workers/${encodeURIComponent(name)}/restart`,
-            { reason },
-        ),
     getPendingTasks: (signal?: AbortSignal) =>
         apiClient.get<PendingTasksResponse>("/api/admin/pending-tasks", { signal }),
     getAuditLog: (filters: AuditFilters, signal?: AbortSignal) =>
