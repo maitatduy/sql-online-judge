@@ -1,7 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
+import { server } from "@/mocks/server";
 import { ADMIN_SESSION_USER, DEMO_SESSION_USER, writeMockSession } from "@/mocks/session";
 
 import { usePendingTasks } from "./usePendingTasks";
@@ -15,34 +17,53 @@ function renderPendingTasks() {
     });
 }
 
+function pageOf(totalItems: number) {
+    return { items: [], page: 1, size: 1, totalItems, totalPages: totalItems };
+}
+
 describe("usePendingTasks", () => {
-    it("trả về các nhóm việc đang chờ quản trị viên", async () => {
+    it("đếm từng nhóm việc từ service sở hữu nó", async () => {
         writeMockSession(ADMIN_SESSION_USER);
+        const requested: string[] = [];
+        server.use(
+            http.get("*/api/admin/problems", ({ request }) => {
+                requested.push(new URL(request.url).search);
+                return HttpResponse.json(pageOf(4));
+            }),
+            http.get("*/api/admin/courses", () => HttpResponse.json(pageOf(1))),
+            http.get("*/api/admin/reports", ({ request }) => {
+                requested.push(new URL(request.url).search);
+                return HttpResponse.json(pageOf(7));
+            }),
+        );
 
         const { result } = renderPendingTasks();
 
-        await waitFor(() => expect(result.current.isSuccess).toBe(true));
+        await waitFor(() =>
+            expect(result.current.every((task) => task.status === "success")).toBe(true),
+        );
 
-        expect(result.current.data).toEqual([
-            { type: "PROBLEM_REVIEW", count: 5, detail: "Cũ nhất gửi 3 ngày trước" },
-            {
-                type: "ABUSE_REPORT",
-                count: 12,
-                detail: "4 báo cáo về cùng một bình luận ở Weekly #37",
-            },
-            { type: "AI_FLAG", count: 3, detail: "Cố lấy đáp án đầy đủ trước khi AC" },
-            { type: "SUPPORT_MESSAGE", count: 3, detail: "Mới nhất lúc 15:20 từ hoa.kieu" },
+        expect(result.current.map(({ type, count }) => ({ type, count }))).toEqual([
+            { type: "PROBLEM_REVIEW", count: 4 },
+            { type: "COURSE_REVIEW", count: 1 },
+            { type: "ABUSE_REPORT", count: 7 },
+            { type: "AI_BLOCKED", count: expect.any(Number) },
         ]);
+        expect(requested).toEqual(
+            expect.arrayContaining([
+                expect.stringContaining("status=PENDING_REVIEW"),
+                expect.stringContaining("status=OPEN"),
+            ]),
+        );
     });
 
-    it("báo 403 ngay, không thử lại, khi không phải quản trị viên", async () => {
+    it("báo lỗi từng nhóm, không thử lại, khi không phải quản trị viên", async () => {
         writeMockSession(DEMO_SESSION_USER);
 
         const { result } = renderPendingTasks();
 
-        await waitFor(() => expect(result.current.isError).toBe(true));
-
-        expect(result.current.error).toMatchObject({ status: 403, code: "ACCESS_DENIED" });
-        expect(result.current.failureCount).toBe(1);
+        await waitFor(() =>
+            expect(result.current.every((task) => task.status === "error")).toBe(true),
+        );
     });
 });

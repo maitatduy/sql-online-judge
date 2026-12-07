@@ -19,20 +19,20 @@ const TASK_APPEARANCES: Record<PendingTaskType, PendingTaskAppearance> = {
         href: ADMIN_ROUTES.problemReviews,
         countClassName: "bg-count-review",
     },
+    COURSE_REVIEW: {
+        label: "Khoá học chờ duyệt",
+        href: ADMIN_ROUTES.courseReviews,
+        countClassName: "bg-count-review",
+    },
     ABUSE_REPORT: {
-        label: "Báo cáo vi phạm",
+        label: "Báo cáo vi phạm chờ xử lý",
         href: ADMIN_ROUTES.reports,
         countClassName: "bg-count-report",
     },
-    AI_FLAG: {
-        label: "Hội thoại AI bị gắn cờ",
+    AI_BLOCKED: {
+        label: "Câu hỏi AI bị chặn hôm nay",
         href: ADMIN_ROUTES.ai,
         countClassName: "bg-count-ai-flag",
-    },
-    SUPPORT_MESSAGE: {
-        label: "Tin nhắn hỗ trợ chưa trả lời",
-        href: ADMIN_ROUTES.messages,
-        countClassName: "bg-count-support",
     },
 };
 
@@ -42,6 +42,7 @@ interface PendingTaskRowProps {
 
 export function PendingTaskRow({ task }: PendingTaskRowProps) {
     const { label, href, countClassName } = TASK_APPEARANCES[task.type];
+    const isFailed = task.status === "error";
 
     return (
         <Link
@@ -50,17 +51,23 @@ export function PendingTaskRow({ task }: PendingTaskRowProps) {
         >
             <span className="min-w-0 flex-1">
                 {label}
-                <span className="mt-0.5 block text-xs text-muted-foreground">{task.detail}</span>
-            </span>
-            <span
-                className={cn(
-                    "inline-flex h-6 min-w-7 items-center justify-center rounded-full px-2 text-xs font-bold text-white",
-                    countClassName,
+                {isFailed && (
+                    <span className="mt-0.5 block text-xs text-muted-foreground">
+                        Chưa tải được số liệu
+                    </span>
                 )}
-            >
-                <span>{formatNumber(task.count)}</span>
-                <span className="sr-only"> việc</span>
             </span>
+            {!isFailed && (
+                <span
+                    className={cn(
+                        "inline-flex h-6 min-w-7 items-center justify-center rounded-full px-2 text-xs font-bold text-white",
+                        countClassName,
+                    )}
+                >
+                    <span>{formatNumber(task.count)}</span>
+                    <span className="sr-only"> việc</span>
+                </span>
+            )}
             <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
         </Link>
     );

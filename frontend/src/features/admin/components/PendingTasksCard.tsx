@@ -3,9 +3,7 @@
 import { CircleCheck } from "lucide-react";
 
 import { EmptyState } from "@/components/shared/EmptyState";
-import { ErrorState } from "@/components/shared/ErrorState";
 import { Skeleton } from "@/components/shared/Skeleton";
-import { ApiRequestError } from "@/lib/api-client";
 
 import { usePendingTasks } from "../hooks/usePendingTasks";
 import { PendingTaskRow } from "./PendingTaskRow";
@@ -26,27 +24,15 @@ function PendingTasksSkeleton() {
 }
 
 function PendingTasksBody() {
-    const { data: tasks, error, isPending, refetch } = usePendingTasks();
+    const tasks = usePendingTasks();
 
-    if (isPending) {
+    if (tasks.some((task) => task.status === "pending")) {
         return <PendingTasksSkeleton />;
     }
 
-    if (!tasks) {
-        return (
-            <ErrorState
-                title="Chưa tải được việc cần xử lý"
-                message={error.message}
-                traceId={error instanceof ApiRequestError ? error.traceId : undefined}
-                onRetry={() => void refetch()}
-                className="rounded-none border-x-0 border-b-0"
-            />
-        );
-    }
+    const visibleTasks = tasks.filter((task) => task.status === "error" || task.count > 0);
 
-    const openTasks = tasks.filter((task) => task.count > 0);
-
-    if (openTasks.length === 0) {
+    if (visibleTasks.length === 0) {
         return (
             <EmptyState
                 icon={<CircleCheck />}
@@ -58,7 +44,7 @@ function PendingTasksBody() {
 
     return (
         <ul>
-            {openTasks.map((task) => (
+            {visibleTasks.map((task) => (
                 <li key={task.type}>
                     <PendingTaskRow task={task} />
                 </li>

@@ -2,6 +2,7 @@ import type { AdminServiceCounts } from "@/lib/admin-navigation";
 import { apiClient } from "@/lib/api-client";
 import type { Page } from "@/lib/pagination";
 
+import type { AiSummary } from "./ai/types";
 import { AUDIT_PAGE_SIZE, auditQueryOf, type AuditFilters } from "./audit/search-params";
 import type { AuditActorsResponse, AuditLogResponse } from "./audit/types";
 import type {
@@ -11,7 +12,7 @@ import type {
     RoleInvitationsResponse,
     RoleInvitationSummary,
 } from "./invitations/types";
-import type { AdminSubmissionStats, JudgeWorkersResponse, PendingTasksResponse } from "./types";
+import type { AdminSubmissionStats, JudgeWorkersResponse } from "./types";
 import { USERS_PAGE_SIZE } from "./users/pagination";
 import type { UsersFilters } from "./users/search-params";
 import type {
@@ -158,12 +159,19 @@ export const adminApi = {
                 signal,
             })
         ).totalItems,
+    getOpenReportCount: async (signal?: AbortSignal) =>
+        (
+            await apiClient.get<Page<unknown>>("/api/admin/reports", {
+                params: { status: "OPEN", page: 1, size: 1 },
+                signal,
+            })
+        ).totalItems,
+    getBlockedAiQuestionsToday: async (signal?: AbortSignal) =>
+        (await apiClient.get<AiSummary>("/api/admin/ai/summary", { signal })).blockedToday,
     getSubmissionStats: (signal?: AbortSignal) =>
         apiClient.get<AdminSubmissionStats>("/api/admin/submissions/stats", { signal }),
     getJudgeWorkers: (signal?: AbortSignal) =>
         apiClient.get<JudgeWorkersResponse>("/api/admin/judge/workers", { signal }),
-    getPendingTasks: (signal?: AbortSignal) =>
-        apiClient.get<PendingTasksResponse>("/api/admin/pending-tasks", { signal }),
     getAuditLog: (filters: AuditFilters, signal?: AbortSignal) =>
         apiClient.get<AuditLogResponse>("/api/admin/audit-log", {
             params: {
