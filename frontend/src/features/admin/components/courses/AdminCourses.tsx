@@ -4,6 +4,7 @@ import { Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { DeleteConfirmDialog } from "@/components/shared/DeleteConfirmDialog";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
@@ -58,6 +59,9 @@ export function AdminCourses() {
 
     return (
         <main id={MAIN_CONTENT_ID} className="flex flex-col gap-4 px-4 pt-6 pb-10 md:px-7">
+            <Breadcrumb
+                items={[{ label: "Tổng quan", href: ROUTES.admin }, { label: "Khoá học" }]}
+            />
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <h1 className="text-[26px] font-extrabold">Khoá học</h1>
                 <Button asChild size="sm">

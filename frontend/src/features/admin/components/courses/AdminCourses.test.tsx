@@ -41,6 +41,12 @@ describe("quản lý khoá học", () => {
     it("liệt kê mọi khoá kèm trạng thái, số bài giảng và hành động", async () => {
         renderCourses();
 
+        const breadcrumb = within(await screen.findByRole("navigation", { name: "Đường dẫn" }));
+        expect(breadcrumb.getByRole("link", { name: "Tổng quan" })).toHaveAttribute(
+            "href",
+            "/admin",
+        );
+        expect(breadcrumb.getByText("Khoá học")).toHaveAttribute("aria-current", "page");
         const table = await findTable();
         const published = rowOf(table, PUBLISHED_TITLE);
         expect(published.getByText("Đã xuất bản")).toBeInTheDocument();
