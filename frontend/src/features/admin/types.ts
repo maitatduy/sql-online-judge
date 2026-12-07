@@ -36,7 +36,6 @@ export interface VerdictCount {
 export interface AdminSubmissionStats {
     today: number;
     last7Days: number;
-    previous7Days: number;
     allTime: number;
     year: number;
     months: MonthlyCount[];

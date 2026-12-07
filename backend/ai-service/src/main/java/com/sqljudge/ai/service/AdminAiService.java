@@ -46,11 +46,8 @@ public class AdminAiService {
     public AiSummaryResponse summary() {
         LocalDate today = LocalDate.ofInstant(clock.instant(), DAY_ZONE);
         Instant since = today.atStartOfDay(DAY_ZONE).toInstant();
-        Instant yesterday = today.minusDays(1).atStartOfDay(DAY_ZONE).toInstant();
         return new AiSummaryResponse(
                 messageRepository.countByRoleAndCreatedAtGreaterThanEqual(MessageRole.USER, since),
-                messageRepository.countByRoleAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(
-                        MessageRole.USER, yesterday, since),
                 messageRepository.countByBlockedTrueAndCreatedAtGreaterThanEqual(since),
                 messageRepository.countUsersSince(MessageRole.USER, since),
                 properties.dailyMessageLimit(),

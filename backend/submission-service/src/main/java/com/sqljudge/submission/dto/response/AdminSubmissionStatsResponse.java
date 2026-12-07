@@ -6,7 +6,6 @@ import java.util.List;
 public record AdminSubmissionStatsResponse(
         long today,
         long last7Days,
-        long previous7Days,
         long allTime,
         int year,
         List<MonthCount> months,

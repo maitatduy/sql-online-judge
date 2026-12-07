@@ -52,9 +52,4 @@ public interface UserRepository extends JpaRepository<User, UUID>, JpaSpecificat
             WHERE u.deletedAt IS NULL
             """)
     UserCounts countLiveUsers(@Param("now") Instant now);
-
-    @Query(
-            "SELECT COUNT(u) FROM User u WHERE u.deletedAt IS NULL"
-                    + " AND u.createdAt >= :from AND u.createdAt < :to")
-    long countLiveCreatedBetween(@Param("from") Instant from, @Param("to") Instant to);
 }

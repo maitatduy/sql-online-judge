@@ -27,7 +27,6 @@ function respondWith({ problems, courses, reports, blockedAiQuestions }: Pending
         http.get("*/api/admin/ai/summary", () =>
             HttpResponse.json({
                 questionsToday: 0,
-                questionsYesterday: 0,
                 blockedToday: blockedAiQuestions,
                 activeUsersToday: 0,
                 dailyMessageLimit: 30,

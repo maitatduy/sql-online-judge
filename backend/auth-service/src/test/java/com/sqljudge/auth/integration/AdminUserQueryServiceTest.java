@@ -163,13 +163,9 @@ class AdminUserQueryServiceTest extends ContainerSupport {
     @Test
     @DisplayName("Tóm tắt chỉ đếm tài khoản chưa xoá; chưa xác minh không tính người đang bị khoá")
     void countUsers_countsLiveAccounts() {
-        jdbcTemplate.update(
-                "UPDATE users SET created_at = UTC_TIMESTAMP(6) - INTERVAL 10 DAY"
-                        + " WHERE username = 'lan.pham'");
-
         UserCountsResponse counts = service.countUsers();
 
-        assertThat(counts).isEqualTo(new UserCountsResponse(5, 1, 1, 1, 1, 4, 1));
+        assertThat(counts).isEqualTo(new UserCountsResponse(5, 1, 1, 1, 1));
     }
 
     @Test

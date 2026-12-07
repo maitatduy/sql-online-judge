@@ -24,9 +24,6 @@ public interface AiMessageRepository extends JpaRepository<AiMessage, UUID> {
 
     long countByRoleAndCreatedAtGreaterThanEqual(MessageRole role, Instant since);
 
-    long countByRoleAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(
-            MessageRole role, Instant from, Instant to);
-
     long countByBlockedTrueAndCreatedAtGreaterThanEqual(Instant since);
 
     @Query(

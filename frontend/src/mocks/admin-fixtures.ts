@@ -100,7 +100,6 @@ export function buildSubmissionStats(now: Date = new Date()): AdminSubmissionSta
     return {
         today: 9807,
         last7Days: 44307,
-        previous7Days: 42603,
         allTime: 1284530,
         year: vietnamNow.getUTCFullYear(),
         months: monthsUpTo(vietnamNow.getUTCMonth() + 1),
