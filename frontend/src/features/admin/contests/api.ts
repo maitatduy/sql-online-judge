@@ -1,14 +1,20 @@
 import { apiClient } from "@/lib/api-client";
 
 import type { ReviewProblemPage } from "../problem-reviews/types";
+import type { AdminContestFilters } from "./search-params";
 import type { AdminContest, AdminContestPage, CreateContestRequest } from "./types";
 
-export const ADMIN_CONTESTS_PAGE_SIZE = 100;
+export const ADMIN_CONTESTS_PAGE_SIZE = 20;
 
 export const adminContestApi = {
-    list: (signal?: AbortSignal) =>
+    list: ({ q, phase, page }: AdminContestFilters, signal?: AbortSignal) =>
         apiClient.get<AdminContestPage>("/api/admin/contests", {
-            params: { page: 1, size: ADMIN_CONTESTS_PAGE_SIZE },
+            params: {
+                q: q || undefined,
+                phase: phase ?? undefined,
+                page,
+                size: ADMIN_CONTESTS_PAGE_SIZE,
+            },
             signal,
         }),
     get: (contestId: string, signal?: AbortSignal) =>

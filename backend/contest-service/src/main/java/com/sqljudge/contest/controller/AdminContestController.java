@@ -6,6 +6,7 @@ import com.sqljudge.contest.dto.request.ReplaceContestProblemsRequest;
 import com.sqljudge.contest.dto.response.AdminContestResponse;
 import com.sqljudge.contest.dto.response.ContestResponse;
 import com.sqljudge.contest.dto.response.ContestSummaryResponse;
+import com.sqljudge.contest.entity.ContestPhase;
 import com.sqljudge.contest.service.AdminContestService;
 import com.sqljudge.contest.service.ContestProblemService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -13,6 +14,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Size;
 import java.net.URI;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -52,14 +54,16 @@ public class AdminContestController {
     }
 
     @GetMapping
-    @Operation(summary = "Mọi contest, giờ bắt đầu muộn nhất lên đầu")
+    @Operation(summary = "Mọi contest, lọc theo giai đoạn và tên, giờ bắt đầu muộn nhất lên đầu")
     @ApiResponse(responseCode = "200", description = "Trang contest")
     @ApiResponse(responseCode = "403", description = "Không phải ADMIN")
     public PageResponse<ContestSummaryResponse> list(
+            @RequestParam(required = false) @Size(max = 100, message = "Tối đa 100 ký tự") String q,
+            @RequestParam(required = false) ContestPhase phase,
             @RequestParam(defaultValue = "1") @Min(value = 1, message = "Phải từ 1 trở lên") int page,
             @RequestParam(defaultValue = "20")
                     @Min(value = 1, message = "Phải từ 1 đến 100") @Max(value = MAX_PAGE_SIZE, message = "Phải từ 1 đến 100") int size) {
-        return adminContestService.list(page, size);
+        return adminContestService.list(q, phase, page, size);
     }
 
     @GetMapping("/{contestId}")

@@ -39,7 +39,22 @@ public interface ContestRepository extends JpaRepository<Contest, UUID> {
 
     Page<Contest> findByEndAtLessThanEqualOrderByEndAtDesc(Instant now, Pageable pageable);
 
-    Page<Contest> findAllByOrderByStartAtDesc(Pageable pageable);
+    @Query(
+            """
+            SELECT c FROM Contest c
+            WHERE (:pattern IS NULL OR LOWER(c.title) LIKE :pattern ESCAPE '!'
+                   OR LOWER(c.slug) LIKE :pattern ESCAPE '!')
+              AND (:phase IS NULL
+                   OR (:phase = 'UPCOMING' AND c.startAt > :now)
+                   OR (:phase = 'RUNNING' AND c.startAt <= :now AND c.endAt > :now)
+                   OR (:phase = 'FINISHED' AND c.endAt <= :now))
+            ORDER BY c.startAt DESC
+            """)
+    Page<Contest> findForAdmin(
+            @Param("pattern") String pattern,
+            @Param("phase") String phase,
+            @Param("now") Instant now,
+            Pageable pageable);
 
     @Query(
             "SELECT c FROM Contest c WHERE (c.startedAnnouncedAt IS NULL AND c.startAt <= :now)"

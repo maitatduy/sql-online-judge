@@ -9,6 +9,7 @@ import com.sqljudge.contest.dto.response.AdminContestResponse;
 import com.sqljudge.contest.dto.response.ContestResponse;
 import com.sqljudge.contest.dto.response.ContestSummaryResponse;
 import com.sqljudge.contest.entity.Contest;
+import com.sqljudge.contest.entity.ContestPhase;
 import com.sqljudge.contest.repository.ContestRepository;
 import java.time.Clock;
 import java.time.Instant;
@@ -45,10 +46,15 @@ public class AdminContestService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<ContestSummaryResponse> list(int page, int size) {
+    public PageResponse<ContestSummaryResponse> list(
+            String keyword, ContestPhase phase, int page, int size) {
         Instant now = clock.instant();
         Page<Contest> contests =
-                contestRepository.findAllByOrderByStartAtDesc(PageRequest.of(page - 1, size));
+                contestRepository.findForAdmin(
+                        LikePatterns.containingIgnoreCase(keyword),
+                        phase == null ? null : phase.name(),
+                        now,
+                        PageRequest.of(page - 1, size));
         ContestStatsReader.ContestStats stats = statsReader.statsOf(contests.getContent());
         return PageResponse.from(contests, contest -> stats.summaryOf(contest, now));
     }
