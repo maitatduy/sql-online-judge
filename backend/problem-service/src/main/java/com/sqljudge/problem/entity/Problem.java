@@ -240,6 +240,7 @@ public class Problem extends BaseEntity {
             number = nextNumber;
         }
         visibility = ProblemVisibility.PUBLIC;
+        hiddenFromVisibility = null;
     }
 
     private void approveDraft(UUID reviewerId, String checksum, Instant now) {

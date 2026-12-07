@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { ToastProvider } from "@/components/shared/ToastProvider";
 import { resetAdminContests } from "@/mocks/admin-contests";
 import { ADMIN_SESSION_USER, writeMockSession } from "@/mocks/session";
+import { readStudioProblems, writeStudioProblems } from "@/mocks/studio-problems";
 import { renderWithProviders } from "@/test/render";
 
 import { AdminContestDetail } from "./AdminContestDetail";
@@ -83,6 +84,29 @@ describe("chi tiết contest cho admin", () => {
         fireEvent.click(screen.getByRole("button", { name: `Bỏ ${BOOKING_GAPS}` }));
 
         expect(screen.getByText("Chưa gắn bài nào.")).toBeInTheDocument();
+    });
+
+    it("thư viện có cả bài đang ẩn, không có bài công khai", async () => {
+        writeStudioProblems(
+            readStudioProblems().map((problem) =>
+                problem.slug === "classmate-pairs" ? { ...problem, visibility: "HIDDEN" } : problem,
+            ),
+        );
+        renderDetail(UPCOMING_ID);
+
+        const library = within(await screen.findByRole("region", { name: "Thêm từ kho bài" }));
+        const hidden = (await library.findByText("Cặp sinh viên cùng lớp")).closest("li");
+        expect(hidden).toHaveTextContent("Đang ẩn");
+        expect(library.getByText(BOOKING_GAPS).closest("li")).toHaveTextContent(
+            "Chỉ trong contest",
+        );
+        expect(library.queryByText("Đơn hàng giao trễ theo vùng")).toBeNull();
+
+        fireEvent.click(library.getByRole("button", { name: "Thêm Cặp sinh viên cùng lớp" }));
+        fireEvent.click(screen.getByRole("button", { name: "Lưu danh sách bài" }));
+
+        expect(await screen.findByText("Đã lưu danh sách bài.")).toBeInTheDocument();
+        expect(selectedTitles()).toEqual([expect.stringContaining("Cặp sinh viên cùng lớp")]);
     });
 
     it("hiện lỗi khi không có contest", async () => {

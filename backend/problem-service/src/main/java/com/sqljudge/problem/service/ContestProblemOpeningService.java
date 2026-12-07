@@ -36,18 +36,23 @@ public class ContestProblemOpeningService {
                 new ProcessedEvent(event.eventId(), ProblemTopics.CONTEST_FINISHED));
         List<Problem> problems =
                 problemRepository
-                        .findByIdInAndStatusAndVisibilityAndDeletedAtIsNull(
+                        .findByIdInAndStatusAndVisibilityInAndDeletedAtIsNull(
                                 event.problemIds(),
                                 ProblemStatus.PUBLISHED,
-                                ProblemVisibility.CONTEST_ONLY)
+                                ProblemVisibility.CONTEST_CANDIDATES)
                         .stream()
                         .sorted(Comparator.comparing(Problem::getPublishedAt))
                         .toList();
         Instant now = clock.instant();
         int nextNumber = problemRepository.findMaxNumber() + 1;
         for (Problem problem : problems) {
-            problem.openToPublic(nextNumber++);
-            problemAnnouncer.announcePublic(problemRepository.saveAndFlush(problem), now);
+            boolean isFirstOpening = problem.getNumber() == null;
+            problem.openToPublic(nextNumber);
+            Problem opened = problemRepository.saveAndFlush(problem);
+            if (isFirstOpening) {
+                nextNumber++;
+                problemAnnouncer.announcePublic(opened, now);
+            }
         }
         log.info(
                 "contest_problems_opened contestId={} count={}",

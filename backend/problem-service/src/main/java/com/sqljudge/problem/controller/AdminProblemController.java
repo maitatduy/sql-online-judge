@@ -18,6 +18,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -49,7 +50,7 @@ public class AdminProblemController {
     @ApiResponse(responseCode = "403", description = "Không phải ADMIN")
     public PageResponse<AdminProblemSummaryResponse> listProblems(
             @RequestParam(defaultValue = "PENDING_REVIEW") ProblemStatus status,
-            @RequestParam(required = false) ProblemVisibility visibility,
+            @RequestParam(required = false) List<ProblemVisibility> visibility,
             @RequestParam(required = false) Difficulty difficulty,
             @RequestParam(required = false) String tag,
             @RequestParam(required = false)

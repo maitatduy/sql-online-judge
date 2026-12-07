@@ -28,8 +28,8 @@ public class InternalContestProblemService {
     @Transactional(readOnly = true)
     public List<InternalContestProblemResponse> contestReady(List<UUID> problemIds) {
         return problemRepository
-                .findByIdInAndStatusAndVisibilityAndDeletedAtIsNull(
-                        problemIds, ProblemStatus.PUBLISHED, ProblemVisibility.CONTEST_ONLY)
+                .findByIdInAndStatusAndVisibilityInAndDeletedAtIsNull(
+                        problemIds, ProblemStatus.PUBLISHED, ProblemVisibility.CONTEST_CANDIDATES)
                 .stream()
                 .map(InternalContestProblemResponse::from)
                 .toList();

@@ -46,7 +46,9 @@ public class AdminProblemQueryService {
         Page<AdminProblemRow> rows =
                 problemRepository.findForAdmin(
                         search.status(),
-                        search.visibility(),
+                        search.visibilities() == null || search.visibilities().isEmpty()
+                                ? List.of(ProblemVisibility.values())
+                                : search.visibilities(),
                         search.difficulty(),
                         search.tag(),
                         LikePatterns.containingIgnoreCase(keyword),
