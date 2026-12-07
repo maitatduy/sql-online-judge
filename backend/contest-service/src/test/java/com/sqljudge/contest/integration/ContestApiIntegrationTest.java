@@ -254,6 +254,29 @@ class ContestApiIntegrationTest extends ContainerSupport {
         assertThat(slugs(page)).containsExactly("muon", "som");
     }
 
+    @Test
+    @DisplayName("ADMIN lọc danh sách theo giai đoạn và tìm theo tên hoặc slug")
+    void adminList_filtersByPhaseAndKeyword() throws Exception {
+        Instant now = Instant.now();
+        create(ADMIN, contest("sap-dien-ra", now.plus(Duration.ofDays(3))));
+        create(ADMIN, contest("dang-dien-ra", now.plus(Duration.ofDays(1))));
+        create(ADMIN, contest("da-ket-thuc", now.plus(Duration.ofDays(1))));
+        moveStart("dang-dien-ra", now.minus(Duration.ofMinutes(10)));
+        moveStart("da-ket-thuc", now.minus(Duration.ofDays(1)));
+
+        assertThat(slugs(adminList("phase=UPCOMING"))).containsExactly("sap-dien-ra");
+        assertThat(slugs(adminList("phase=RUNNING"))).containsExactly("dang-dien-ra");
+        assertThat(slugs(adminList("phase=FINISHED"))).containsExactly("da-ket-thuc");
+        assertThat(slugs(adminList("q=CUP DANG"))).containsExactly("dang-dien-ra");
+        assertThat(slugs(adminList("q=ket-thuc&phase=RUNNING"))).isEmpty();
+        assertThat(adminList("q=%25").get("totalItems").asInt()).isZero();
+    }
+
+    private JsonNode adminList(String query) throws Exception {
+        return objectMapper.readTree(
+                send(HttpMethod.GET, ADMIN_CONTESTS + "?" + query, ADMIN, null).getBody());
+    }
+
     private JsonNode publicList(String phase) throws Exception {
         return objectMapper.readTree(
                 restTemplate.getForObject("/api/contests?phase=" + phase, String.class));

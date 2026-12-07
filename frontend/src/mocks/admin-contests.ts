@@ -130,22 +130,31 @@ function adminOnly(): Response | null {
 }
 
 export const adminContestHandlers: RequestHandler[] = [
-    http.get("*/api/admin/contests", async () => {
+    http.get("*/api/admin/contests", async ({ request }) => {
         await delay();
         const denied = adminOnly();
         if (denied) {
             return denied;
         }
-        const items = contests
+        const url = new URL(request.url);
+        const keyword = url.searchParams.get("q")?.toLowerCase() ?? "";
+        const phase = url.searchParams.get("phase");
+        const page = Number(url.searchParams.get("page") ?? 1);
+        const size = Number(url.searchParams.get("size") ?? 20);
+        const matches = contests
             .map(withPhase)
+            .filter((item) => !phase || item.phase === phase)
+            .filter(
+                (item) => item.title.toLowerCase().includes(keyword) || item.slug.includes(keyword),
+            )
             .sort((left, right) => right.startAt.localeCompare(left.startAt))
             .map(toSummary);
         return HttpResponse.json({
-            items,
-            page: 1,
-            size: 100,
-            totalItems: items.length,
-            totalPages: 1,
+            items: matches.slice((page - 1) * size, page * size),
+            page,
+            size,
+            totalItems: matches.length,
+            totalPages: Math.ceil(matches.length / size),
         });
     }),
     http.get("*/api/admin/contests/:contestId", async ({ params }) => {

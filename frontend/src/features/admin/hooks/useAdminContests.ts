@@ -1,16 +1,18 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { adminContestApi } from "../contests/api";
+import type { AdminContestFilters } from "../contests/search-params";
 import type { CreateContestRequest } from "../contests/types";
 
 const ADMIN_CONTESTS_KEY = "admin-contests";
 const ADMIN_CONTEST_KEY = "admin-contest";
 const CONTEST_READY_PROBLEMS_KEY = "contest-ready-problems";
 
-export function useAdminContests() {
+export function useAdminContests(filters: AdminContestFilters) {
     return useQuery({
-        queryKey: [ADMIN_CONTESTS_KEY],
-        queryFn: ({ signal }) => adminContestApi.list(signal),
+        queryKey: [ADMIN_CONTESTS_KEY, filters],
+        queryFn: ({ signal }) => adminContestApi.list(filters, signal),
+        placeholderData: keepPreviousData,
     });
 }
 
