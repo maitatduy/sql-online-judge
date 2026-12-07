@@ -4,6 +4,7 @@ import type {
     AdminContest,
     AdminContestSummary,
     CreateContestRequest,
+    UpdateContestRequest,
 } from "@/features/admin/contests/types";
 import type { ContestPhase } from "@/lib/contest";
 
@@ -119,6 +120,16 @@ export function mockContests(): AdminContest[] {
     return contests.map(withPhase);
 }
 
+function upcomingContest(contestId: unknown): AdminContest | Response {
+    const found = contests.find((item) => item.id === contestId);
+    if (!found) {
+        return apiError(404, "CONTEST_NOT_FOUND", "Không tìm thấy contest");
+    }
+    return withPhase(found).phase === "UPCOMING"
+        ? found
+        : apiError(409, "CONTEST_ALREADY_STARTED", "Contest đã bắt đầu, không sửa được nữa");
+}
+
 function adminOnly(): Response | null {
     const user = readMockSession();
     if (!user) {
@@ -189,6 +200,40 @@ export const adminContestHandlers: RequestHandler[] = [
         };
         contests = [...contests, created];
         return HttpResponse.json(withPhase(created), { status: 201 });
+    }),
+    http.put("*/api/admin/contests/:contestId", async ({ params, request }) => {
+        await delay();
+        const denied = adminOnly();
+        if (denied) {
+            return denied;
+        }
+        const found = upcomingContest(params.contestId);
+        if (found instanceof Response) {
+            return found;
+        }
+        const body = (await request.json()) as UpdateContestRequest;
+        const updated: AdminContest = {
+            ...found,
+            ...body,
+            endAt: new Date(
+                new Date(body.startAt).getTime() + body.durationMinutes * MS_PER_MINUTE,
+            ).toISOString(),
+        };
+        contests = contests.map((item) => (item.id === updated.id ? updated : item));
+        return HttpResponse.json(withPhase(updated));
+    }),
+    http.delete("*/api/admin/contests/:contestId", async ({ params }) => {
+        await delay();
+        const denied = adminOnly();
+        if (denied) {
+            return denied;
+        }
+        const found = upcomingContest(params.contestId);
+        if (found instanceof Response) {
+            return found;
+        }
+        contests = contests.filter((item) => item.id !== found.id);
+        return new HttpResponse(null, { status: 204 });
     }),
     http.put("*/api/admin/contests/:contestId/problems", async ({ params, request }) => {
         await delay();

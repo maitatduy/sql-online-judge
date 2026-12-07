@@ -3,6 +3,7 @@ package com.sqljudge.contest.controller;
 import com.sqljudge.common.web.PageResponse;
 import com.sqljudge.contest.dto.request.CreateContestRequest;
 import com.sqljudge.contest.dto.request.ReplaceContestProblemsRequest;
+import com.sqljudge.contest.dto.request.UpdateContestRequest;
 import com.sqljudge.contest.dto.response.AdminContestResponse;
 import com.sqljudge.contest.dto.response.ContestResponse;
 import com.sqljudge.contest.dto.response.ContestSummaryResponse;
@@ -18,8 +19,10 @@ import jakarta.validation.constraints.Size;
 import java.net.URI;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,6 +30,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -86,5 +90,26 @@ public class AdminContestController {
             @PathVariable UUID contestId,
             @Valid @RequestBody ReplaceContestProblemsRequest request) {
         return contestProblemService.replace(contestId, request);
+    }
+
+    @PutMapping("/{contestId}")
+    @Operation(summary = "Sửa thông tin contest chưa bắt đầu, slug giữ nguyên")
+    @ApiResponse(responseCode = "200", description = "Contest sau khi sửa")
+    @ApiResponse(responseCode = "400", description = "Dữ liệu không hợp lệ")
+    @ApiResponse(responseCode = "404", description = "Không có contest")
+    @ApiResponse(responseCode = "409", description = "Contest đã bắt đầu")
+    public AdminContestResponse update(
+            @PathVariable UUID contestId, @Valid @RequestBody UpdateContestRequest request) {
+        return adminContestService.update(contestId, request);
+    }
+
+    @DeleteMapping("/{contestId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Xoá contest chưa bắt đầu cùng người đăng ký")
+    @ApiResponse(responseCode = "204", description = "Đã xoá")
+    @ApiResponse(responseCode = "404", description = "Không có contest")
+    @ApiResponse(responseCode = "409", description = "Contest đã bắt đầu")
+    public void delete(@PathVariable UUID contestId) {
+        adminContestService.delete(contestId);
     }
 }

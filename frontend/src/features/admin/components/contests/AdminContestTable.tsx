@@ -7,16 +7,17 @@ import { cn } from "@/lib/utils";
 import type { AdminContestSummary } from "../../contests/types";
 import { BODY_CELL_CLASS, HEADER_CELL_CLASS } from "../users/table-cells";
 import { AdminContestPhase } from "./AdminContestPhase";
-import { ContestRowActions } from "./ContestRowActions";
+import { ContestRowActions, type ContestRowAction } from "./ContestRowActions";
 
 const TABLE_HEADER_CLASS = cn(HEADER_CELL_CLASS, "text-sm");
 const TEXT_COLUMNS = ["Contest", "Bắt đầu", "Thời lượng", "Rating", "Giai đoạn"];
 
 interface AdminContestTableProps {
     contests: AdminContestSummary[];
+    onAction: (action: ContestRowAction, contest: AdminContestSummary) => void;
 }
 
-export function AdminContestTable({ contests }: AdminContestTableProps) {
+export function AdminContestTable({ contests, onAction }: AdminContestTableProps) {
     return (
         <div role="region" aria-label="Bảng contest" tabIndex={0} className="overflow-x-auto">
             <table
@@ -60,7 +61,7 @@ export function AdminContestTable({ contests }: AdminContestTableProps) {
                                 <AdminContestPhase phase={contest.phase} />
                             </td>
                             <td className={BODY_CELL_CLASS}>
-                                <ContestRowActions contest={contest} />
+                                <ContestRowActions contest={contest} onAction={onAction} />
                             </td>
                         </tr>
                     ))}

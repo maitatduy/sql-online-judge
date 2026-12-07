@@ -2,7 +2,12 @@ import { apiClient } from "@/lib/api-client";
 
 import type { ReviewProblemPage } from "../problem-reviews/types";
 import type { AdminContestFilters } from "./search-params";
-import type { AdminContest, AdminContestPage, CreateContestRequest } from "./types";
+import type {
+    AdminContest,
+    AdminContestPage,
+    CreateContestRequest,
+    UpdateContestRequest,
+} from "./types";
 
 export const ADMIN_CONTESTS_PAGE_SIZE = 20;
 
@@ -23,6 +28,13 @@ export const adminContestApi = {
         }),
     create: (request: CreateContestRequest) =>
         apiClient.post<AdminContest>("/api/admin/contests", request),
+    update: (contestId: string, request: UpdateContestRequest) =>
+        apiClient.put<AdminContest>(
+            `/api/admin/contests/${encodeURIComponent(contestId)}`,
+            request,
+        ),
+    remove: (contestId: string) =>
+        apiClient.delete<void>(`/api/admin/contests/${encodeURIComponent(contestId)}`),
     replaceProblems: (contestId: string, problemIds: string[]) =>
         apiClient.put<AdminContest>(
             `/api/admin/contests/${encodeURIComponent(contestId)}/problems`,

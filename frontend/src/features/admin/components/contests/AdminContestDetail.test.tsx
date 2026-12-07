@@ -1,5 +1,5 @@
 import { fireEvent, screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ToastProvider } from "@/components/shared/ToastProvider";
 import { resetAdminContests } from "@/mocks/admin-contests";
@@ -8,6 +8,12 @@ import { readStudioProblems, writeStudioProblems } from "@/mocks/studio-problems
 import { renderWithProviders } from "@/test/render";
 
 import { AdminContestDetail } from "./AdminContestDetail";
+
+const pushRoute = vi.fn();
+
+vi.mock("next/navigation", () => ({
+    useRouter: () => ({ push: pushRoute }),
+}));
 
 const UPCOMING_ID = "0193a000-0000-7000-8000-000000000002";
 const FINISHED_ID = "0193a000-0000-7000-8000-000000000001";
@@ -36,6 +42,7 @@ describe("chi tiết contest cho admin", () => {
     beforeEach(() => {
         resetAdminContests();
         sessionStorage.clear();
+        pushRoute.mockClear();
         writeMockSession(ADMIN_SESSION_USER);
     });
 
@@ -43,7 +50,16 @@ describe("chi tiết contest cho admin", () => {
         renderDetail(FINISHED_ID);
 
         expect(await screen.findByRole("heading", { name: "SQL Cup 1" })).toBeInTheDocument();
+        const breadcrumb = within(screen.getByRole("navigation", { name: "Đường dẫn" }));
+        expect(breadcrumb.getByRole("link", { name: "Contest" })).toHaveAttribute(
+            "href",
+            "/admin/contests",
+        );
+        expect(breadcrumb.getByText("SQL Cup 1")).toBeInTheDocument();
         expect(screen.getByText("Đã kết thúc")).toBeInTheDocument();
+        expect(screen.getByText("Thi SQL 90 phút, chấm theo luật ICPC.")).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Sửa" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Xoá" })).toBeNull();
         expect(screen.getByText("20 phút")).toBeInTheDocument();
         expect(selectedTitles()).toEqual([
             expect.stringContaining("Ghép phòng ban"),
@@ -107,6 +123,30 @@ describe("chi tiết contest cho admin", () => {
 
         expect(await screen.findByText("Đã lưu danh sách bài.")).toBeInTheDocument();
         expect(selectedTitles()).toEqual([expect.stringContaining("Cặp sinh viên cùng lớp")]);
+    });
+
+    it("sửa thông tin contest sắp diễn ra", async () => {
+        renderDetail(UPCOMING_ID);
+
+        fireEvent.click(await screen.findByRole("button", { name: "Sửa" }));
+        const dialog = within(await screen.findByRole("dialog", { name: "Sửa contest" }));
+        fireEvent.change(dialog.getByLabelText("Thời lượng (phút)"), { target: { value: "120" } });
+        fireEvent.click(dialog.getByRole("button", { name: "Lưu thay đổi" }));
+
+        expect(await screen.findByText("Đã lưu contest SQL Cup 2.")).toBeInTheDocument();
+        expect(await screen.findByText("120 phút")).toBeInTheDocument();
+        expect(screen.queryByRole("dialog", { name: "Sửa contest" })).toBeNull();
+    });
+
+    it("xoá contest sắp diễn ra rồi quay về danh sách", async () => {
+        renderDetail(UPCOMING_ID);
+
+        fireEvent.click(await screen.findByRole("button", { name: "Xoá" }));
+        const dialog = within(await screen.findByRole("alertdialog"));
+        fireEvent.click(dialog.getByRole("button", { name: "Xoá contest" }));
+
+        expect(await screen.findByText("Đã xoá contest SQL Cup 2.")).toBeInTheDocument();
+        expect(pushRoute).toHaveBeenCalledWith("/admin/contests");
     });
 
     it("hiện lỗi khi không có contest", async () => {
