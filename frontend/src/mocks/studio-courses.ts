@@ -397,4 +397,20 @@ export const adminCourseCatalogHandlers: RequestHandler[] = [
         await delay();
         return adminOnly() ?? changeStatus(String(params.courseId), "ARCHIVED", "PUBLISHED");
     }),
+    http.delete("*/api/admin/courses/:courseId", async ({ params }) => {
+        await delay();
+        const denied = adminOnly();
+        if (denied) {
+            return denied;
+        }
+        const course = readCourses().find((stored) => stored.id === params.courseId);
+        if (!course) {
+            return apiError(404, "COURSE_NOT_FOUND", "Không tìm thấy khoá học");
+        }
+        if (course.status === "PUBLISHED") {
+            return apiError(422, "COURSE_STILL_PUBLISHED", "Ẩn khoá trước khi xoá");
+        }
+        writeCourses(readCourses().filter((stored) => stored.id !== course.id));
+        return new HttpResponse(null, { status: 204 });
+    }),
 ];

@@ -78,4 +78,8 @@ public class Course extends BaseEntity {
     public void restore() {
         this.status = CourseStatus.PUBLISHED;
     }
+
+    public void markDeleted(Instant at) {
+        this.deletedAt = at;
+    }
 }

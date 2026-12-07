@@ -9,6 +9,7 @@ import com.sqljudge.learning.dto.response.StudioCourseResponse;
 import com.sqljudge.learning.entity.Course;
 import com.sqljudge.learning.entity.CourseStatus;
 import com.sqljudge.learning.repository.CourseRepository;
+import java.time.Clock;
 import java.util.UUID;
 import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,7 @@ public class AdminCourseCatalogService {
 
     private final CourseRepository courseRepository;
     private final StudioCourseAccess courseAccess;
+    private final Clock clock;
 
     @Transactional(readOnly = true)
     public PageResponse<AdminCourseItem> catalog(
@@ -58,6 +60,17 @@ public class AdminCourseCatalogService {
         course.restore();
         log.info("course_restored courseId={}", course.getId());
         return StudioCourseResponse.of(course, courseAccess.workingRevisionOf(course));
+    }
+
+    @Transactional
+    public void delete(UUID courseId) {
+        Course course = liveCourse(courseId);
+        if (course.isPublished()) {
+            throw new BusinessRuleException(
+                    ErrorCode.COURSE_STILL_PUBLISHED, "Ẩn khoá trước khi xoá");
+        }
+        course.markDeleted(clock.instant());
+        log.info("course_deleted courseId={}", course.getId());
     }
 
     private Course liveCourse(UUID courseId) {

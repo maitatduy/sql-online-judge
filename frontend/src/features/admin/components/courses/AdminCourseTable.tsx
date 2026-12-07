@@ -5,13 +5,9 @@ import { formatNumber, formatRelativeTime } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
-import {
-    ADMIN_COURSE_STATUS_LABELS,
-    type AdminCourseAction,
-    type AdminCourseItem,
-} from "../../courses/types";
+import { ADMIN_COURSE_STATUS_LABELS, type AdminCourseItem } from "../../courses/types";
 import { BODY_CELL_CLASS, HEADER_CELL_CLASS } from "../users/table-cells";
-import { CourseRowActions } from "./CourseRowActions";
+import { type CourseRowAction, CourseRowActions } from "./CourseRowActions";
 
 const TABLE_HEADER_CLASS = cn(HEADER_CELL_CLASS, "text-sm");
 const TEXT_COLUMNS = ["Khoá học", "Trạng thái", "Độ khó"];
@@ -27,7 +23,7 @@ interface AdminCourseTableProps {
     courses: AdminCourseItem[];
     now: Date;
     isChanging: boolean;
-    onAction: (action: AdminCourseAction, course: AdminCourseItem) => void;
+    onAction: (action: CourseRowAction, course: AdminCourseItem) => void;
 }
 
 export function AdminCourseTable({ courses, now, isChanging, onAction }: AdminCourseTableProps) {

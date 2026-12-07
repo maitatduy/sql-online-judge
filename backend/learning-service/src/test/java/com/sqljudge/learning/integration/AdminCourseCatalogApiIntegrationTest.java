@@ -133,6 +133,47 @@ class AdminCourseCatalogApiIntegrationTest extends ContainerSupport {
                 .isEqualTo(HttpStatus.FORBIDDEN);
     }
 
+    @Test
+    @DisplayName("Xoá khoá nháp hoặc đã ẩn thì khoá biến khỏi danh mục, kể cả khi lọc")
+    void delete_draftOrArchived_removesFromCatalog() throws Exception {
+        JsonNode all = body(send(HttpMethod.GET, CATALOG, ADMIN));
+        String draftId = findBySlug(all, "ban-nhap").get("courseId").asText();
+        String publishedId = findBySlug(all, "sql-co-ban").get("courseId").asText();
+        body(send(HttpMethod.POST, "/api/admin/courses/" + publishedId + "/archive", ADMIN));
+
+        ResponseEntity<String> deleteDraft =
+                send(HttpMethod.DELETE, "/api/admin/courses/" + draftId, ADMIN);
+        ResponseEntity<String> deleteArchived =
+                send(HttpMethod.DELETE, "/api/admin/courses/" + publishedId, ADMIN);
+
+        assertThat(deleteDraft.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        assertThat(deleteArchived.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        assertThat(body(send(HttpMethod.GET, CATALOG, ADMIN)).get("totalItems").asInt()).isZero();
+        assertThat(send(HttpMethod.DELETE, "/api/admin/courses/" + draftId, ADMIN).getStatusCode())
+                .isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    @DisplayName("Khoá đang xuất bản phải ẩn trước khi xoá, SETTER không xoá được")
+    void delete_publishedOrNotAdmin_isRejected() throws Exception {
+        String publishedId =
+                findBySlug(body(send(HttpMethod.GET, CATALOG, ADMIN)), "sql-co-ban")
+                        .get("courseId")
+                        .asText();
+
+        ResponseEntity<String> deletePublished =
+                send(HttpMethod.DELETE, "/api/admin/courses/" + publishedId, ADMIN);
+
+        assertThat(deletePublished.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(deletePublished.getBody()).contains("\"code\":\"COURSE_STILL_PUBLISHED\"");
+        assertThat(
+                        send(HttpMethod.DELETE, "/api/admin/courses/" + publishedId, SETTER)
+                                .getStatusCode())
+                .isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(body(send(HttpMethod.GET, CATALOG, ADMIN)).get("totalItems").asInt())
+                .isEqualTo(2);
+    }
+
     private static JsonNode findBySlug(JsonNode page, String slug) {
         for (JsonNode item : page.get("items")) {
             if (item.get("slug").asText().equals(slug)) {
