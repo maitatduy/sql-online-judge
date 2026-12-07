@@ -123,4 +123,26 @@ describe("quản lý khoá học", () => {
         expect(await screen.findByText(`Đã hiện lại khoá ${PUBLISHED_TITLE}.`)).toBeInTheDocument();
         expect(await rowOf(table, PUBLISHED_TITLE).findByText("Đã xuất bản")).toBeInTheDocument();
     });
+
+    it("xoá khoá nháp sau khi xác nhận, khoá đang xuất bản không có nút xoá", async () => {
+        renderCourses();
+        const table = await findTable();
+        expect(
+            rowOf(table, PUBLISHED_TITLE).queryByRole("button", { name: /^Xoá khoá/ }),
+        ).toBeNull();
+
+        fireEvent.click(
+            rowOf(table, "Window function từ đầu").getByRole("button", {
+                name: "Xoá khoá Window function từ đầu",
+            }),
+        );
+        fireEvent.click(
+            within(await screen.findByRole("alertdialog")).getByRole("button", {
+                name: "Xoá khoá",
+            }),
+        );
+
+        expect(await screen.findByText("Đã xoá khoá Window function từ đầu.")).toBeInTheDocument();
+        await waitFor(() => expect(table.queryByText("Window function từ đầu")).toBeNull());
+    });
 });

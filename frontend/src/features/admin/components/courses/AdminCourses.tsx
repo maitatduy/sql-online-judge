@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { Breadcrumb } from "@/components/shared/Breadcrumb";
-import { DeleteConfirmDialog } from "@/components/shared/DeleteConfirmDialog";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { Pagination } from "@/components/shared/Pagination";
@@ -16,45 +15,55 @@ import { ApiRequestError } from "@/lib/api-client";
 import { ROUTES } from "@/lib/routes";
 
 import { courseCatalogHref, hasActiveCourseFilter } from "../../courses/search-params";
-import type { AdminCourseAction, AdminCourseItem } from "../../courses/types";
+import type { AdminCourseItem } from "../../courses/types";
 import { useAdminCourseFilters } from "../../hooks/useAdminCourseFilters";
-import { useAdminCourses, useCourseVisibility } from "../../hooks/useAdminCourses";
+import { useAdminCourses, useCourseVisibility, useDeleteCourse } from "../../hooks/useAdminCourses";
 import { StaleDataNotice } from "../StaleDataNotice";
 import { BlockLoading } from "../users/BlockStates";
 import { AdminCourseTable } from "./AdminCourseTable";
+import { type ConfirmedCourseAction, CourseConfirmDialog } from "./CourseConfirmDialog";
 import { CourseFiltersBar } from "./CourseFiltersBar";
+import type { CourseRowAction } from "./CourseRowActions";
+
+const DONE_LABELS: Record<CourseRowAction, string> = {
+    archive: "Đã ẩn",
+    restore: "Đã hiện lại",
+    delete: "Đã xoá",
+};
 
 export function AdminCourses() {
     const { filters, changeFilters, clearFilters } = useAdminCourseFilters();
     const { data, dataUpdatedAt, error, isPending, isRefetchError, refetch } =
         useAdminCourses(filters);
     const visibility = useCourseVisibility();
+    const deletion = useDeleteCourse();
     const showToast = useToast();
     const [now] = useState(() => new Date());
-    const [archiving, setArchiving] = useState<AdminCourseItem | null>(null);
+    const [confirming, setConfirming] = useState<{
+        action: ConfirmedCourseAction;
+        course: AdminCourseItem;
+    } | null>(null);
+    const isChanging = visibility.isPending || deletion.isPending;
     const hasCourses = data ? data.items.length > 0 : false;
     const isFiltered = hasActiveCourseFilter(filters);
 
-    function change(action: AdminCourseAction, course: AdminCourseItem) {
-        void visibility
-            .mutateAsync({ courseId: course.courseId, action })
-            .then(() =>
-                showToast(
-                    action === "archive"
-                        ? `Đã ẩn khoá ${course.title}.`
-                        : `Đã hiện lại khoá ${course.title}.`,
-                ),
-            )
+    function run(action: CourseRowAction, course: AdminCourseItem) {
+        const request =
+            action === "delete"
+                ? deletion.mutateAsync(course.courseId)
+                : visibility.mutateAsync({ courseId: course.courseId, action });
+        void request
+            .then(() => showToast(`${DONE_LABELS[action]} khoá ${course.title}.`))
             .catch((mutationError: Error) => showToast(mutationError.message, "error"))
-            .finally(() => setArchiving(null));
+            .finally(() => setConfirming(null));
     }
 
-    function handleAction(action: AdminCourseAction, course: AdminCourseItem) {
-        if (action === "archive") {
-            setArchiving(course);
+    function handleAction(action: CourseRowAction, course: AdminCourseItem) {
+        if (action === "restore") {
+            run(action, course);
             return;
         }
-        change(action, course);
+        setConfirming({ action, course });
     }
 
     return (
@@ -100,7 +109,7 @@ export function AdminCourses() {
                         <AdminCourseTable
                             courses={data.items}
                             now={now}
-                            isChanging={visibility.isPending}
+                            isChanging={isChanging}
                             onAction={handleAction}
                         />
                         <Pagination
@@ -139,22 +148,11 @@ export function AdminCourses() {
                     />
                 ) : null}
             </section>
-            <DeleteConfirmDialog
-                open={archiving !== null}
-                onOpenChange={(isOpen) => {
-                    if (!isOpen) {
-                        setArchiving(null);
-                    }
-                }}
-                title={`Ẩn khoá ${archiving?.title ?? ""}?`}
-                description="Khoá biến khỏi trang học. Tiến độ của học viên vẫn được giữ, có thể hiện lại sau."
-                confirmLabel="Ẩn khoá"
-                isPending={visibility.isPending}
-                onConfirm={() => {
-                    if (archiving) {
-                        change("archive", archiving);
-                    }
-                }}
+            <CourseConfirmDialog
+                confirming={confirming}
+                isPending={isChanging}
+                onCancel={() => setConfirming(null)}
+                onConfirm={run}
             />
         </main>
     );

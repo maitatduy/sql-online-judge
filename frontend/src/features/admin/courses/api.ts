@@ -16,6 +16,8 @@ export const adminCourseApi = {
             },
             signal,
         }),
+    deleteCourse: (courseId: string) =>
+        apiClient.delete<void>(`/api/admin/courses/${encodeURIComponent(courseId)}`),
     changeVisibility: (courseId: string, action: AdminCourseAction) =>
         apiClient.post<unknown>(`/api/admin/courses/${encodeURIComponent(courseId)}/${action}`),
 };

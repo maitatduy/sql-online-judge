@@ -22,3 +22,11 @@ export function useCourseVisibility() {
         onSuccess: () => queryClient.invalidateQueries({ queryKey: [ADMIN_COURSES_KEY] }),
     });
 }
+
+export function useDeleteCourse() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (courseId: string) => adminCourseApi.deleteCourse(courseId),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: [ADMIN_COURSES_KEY] }),
+    });
+}

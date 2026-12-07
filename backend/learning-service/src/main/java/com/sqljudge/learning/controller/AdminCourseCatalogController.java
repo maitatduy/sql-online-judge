@@ -12,12 +12,15 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -57,5 +60,15 @@ public class AdminCourseCatalogController {
     @ApiResponse(responseCode = "422", description = "Khoá chưa bị ẩn")
     public StudioCourseResponse restore(@PathVariable UUID courseId) {
         return adminCourseCatalogService.restore(courseId);
+    }
+
+    @DeleteMapping("/{courseId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Xoá mềm khoá nháp hoặc đã ẩn")
+    @ApiResponse(responseCode = "204", description = "Đã xoá")
+    @ApiResponse(responseCode = "404", description = "Không có khoá")
+    @ApiResponse(responseCode = "422", description = "Khoá đang xuất bản, cần ẩn trước")
+    public void delete(@PathVariable UUID courseId) {
+        adminCourseCatalogService.delete(courseId);
     }
 }
