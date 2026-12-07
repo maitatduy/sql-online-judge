@@ -43,12 +43,12 @@ public class AdminProblemQueryService {
             AdminProblemSearch search, int page, int size) {
         String keyword = search.keyword() == null ? "" : search.keyword().trim();
         Sort sort = SORT_BY_NUMBER.equals(search.sort()) ? BY_NUMBER : OLDEST_UPDATE_FIRST;
+        boolean anyVisibility = search.visibilities() == null || search.visibilities().isEmpty();
         Page<AdminProblemRow> rows =
                 problemRepository.findForAdmin(
                         search.status(),
-                        search.visibilities() == null || search.visibilities().isEmpty()
-                                ? List.of(ProblemVisibility.values())
-                                : search.visibilities(),
+                        anyVisibility,
+                        anyVisibility ? List.of(ProblemVisibility.values()) : search.visibilities(),
                         search.difficulty(),
                         search.tag(),
                         LikePatterns.containingIgnoreCase(keyword),

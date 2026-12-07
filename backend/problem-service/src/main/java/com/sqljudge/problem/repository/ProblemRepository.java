@@ -82,7 +82,7 @@ public interface ProblemRepository extends JpaRepository<Problem, UUID> {
             FROM Problem p
             LEFT JOIN ProblemStats s ON s.problemId = p.id
             WHERE p.status = :status AND p.deletedAt IS NULL
-              AND p.visibility IN :visibilities
+              AND (:anyVisibility = true OR p.visibility IN :visibilities)
               AND (:difficulty IS NULL OR p.difficulty = :difficulty)
               AND (:tag IS NULL OR EXISTS (
                     SELECT 1 FROM Problem tagged JOIN tagged.tags t
@@ -187,6 +187,7 @@ public interface ProblemRepository extends JpaRepository<Problem, UUID> {
             countQuery = "SELECT COUNT(p) " + ADMIN_PROBLEMS)
     Page<AdminProblemRow> findForAdmin(
             @Param("status") ProblemStatus status,
+            @Param("anyVisibility") boolean anyVisibility,
             @Param("visibilities") Collection<ProblemVisibility> visibilities,
             @Param("difficulty") Difficulty difficulty,
             @Param("tag") String tag,
