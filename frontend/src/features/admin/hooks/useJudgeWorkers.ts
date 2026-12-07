@@ -4,12 +4,16 @@ import { adminApi } from "../api";
 
 const REFRESH_INTERVAL_MS = 15_000;
 
+export const judgeWorkersQuery = {
+    queryKey: ["admin", "judge-workers"],
+    queryFn: ({ signal }: { signal: AbortSignal }) => adminApi.getJudgeWorkers(signal),
+    refetchInterval: REFRESH_INTERVAL_MS,
+    retry: false,
+};
+
 export function useJudgeWorkers() {
     return useQuery({
-        queryKey: ["admin", "judge-workers"],
-        queryFn: ({ signal }) => adminApi.getJudgeWorkers(signal),
+        ...judgeWorkersQuery,
         select: (response) => response.items,
-        refetchInterval: REFRESH_INTERVAL_MS,
-        retry: false,
     });
 }

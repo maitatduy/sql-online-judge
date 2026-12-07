@@ -1,4 +1,3 @@
-import type { AdminServiceCounts } from "@/lib/admin-navigation";
 import { apiClient } from "@/lib/api-client";
 import type { Page } from "@/lib/pagination";
 
@@ -143,8 +142,6 @@ export const adminApi = {
         apiClient.post<UserNote>(`/api/admin/users/${encodeURIComponent(username)}/notes`, {
             body,
         }),
-    getServiceCounts: (signal?: AbortSignal) =>
-        apiClient.get<AdminServiceCounts>("/api/admin/navigation-counts", { signal }),
     getPendingProblemCount: async (signal?: AbortSignal) =>
         (
             await apiClient.get<Page<unknown>>("/api/admin/problems", {
@@ -163,6 +160,13 @@ export const adminApi = {
         (
             await apiClient.get<Page<unknown>>("/api/admin/reports", {
                 params: { status: "OPEN", page: 1, size: 1 },
+                signal,
+            })
+        ).totalItems,
+    getLiveContestCount: async (signal?: AbortSignal) =>
+        (
+            await apiClient.get<Page<unknown>>("/api/contests", {
+                params: { phase: "RUNNING", page: 1, size: 1 },
                 signal,
             })
         ).totalItems,

@@ -8,7 +8,6 @@ import { AdminSidebar } from "./AdminSidebar";
 const ADMIN_USER = { username: "admin.huy", displayName: "Admin Huy" };
 const BUSY_COUNTS: AdminNavigationCounts = {
     abuseReports: 12,
-    supportMessages: 3,
     problemReviews: 5,
     courseReviews: 2,
     hasLiveContest: true,
@@ -16,7 +15,6 @@ const BUSY_COUNTS: AdminNavigationCounts = {
 };
 const QUIET_COUNTS: AdminNavigationCounts = {
     abuseReports: 0,
-    supportMessages: 0,
     problemReviews: 0,
     courseReviews: 0,
     hasLiveContest: false,
@@ -89,7 +87,6 @@ describe("AdminSidebar", () => {
         const navigation = renderSidebar("/admin", BUSY_COUNTS);
 
         expect(menuLink(navigation, "Báo cáo vi phạm")).toHaveTextContent("12 đang chờ");
-        expect(menuLink(navigation, "Thông báo & tin nhắn")).toHaveTextContent("3 đang chờ");
         expect(menuLink(navigation, "Duyệt bài tập")).toHaveTextContent("5 đang chờ");
     });
 

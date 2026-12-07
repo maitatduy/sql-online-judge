@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import type { JudgeWorkersResponse } from "@/features/admin/types";
-import type { AdminServiceCounts } from "@/lib/admin-navigation";
 import { apiClient } from "@/lib/api-client";
 import type { CurrentUser } from "@/lib/current-user";
 
@@ -37,14 +36,12 @@ describe("API quản trị giả", () => {
     });
 });
 
-describe("worker và sidebar", () => {
-    it("sidebar báo sự cố khi còn worker mất kết nối", async () => {
+describe("worker", () => {
+    it("có worker mất kết nối để thử trạng thái sự cố", async () => {
         writeMockSession(ADMIN_SESSION_USER);
 
-        const counts = await apiClient.get<AdminServiceCounts>("/api/admin/navigation-counts");
         const { items } = await apiClient.get<JudgeWorkersResponse>("/api/admin/judge/workers");
 
-        expect(counts.hasJudgeIncident).toBe(true);
         expect(items.find((worker) => worker.name === "judge-my-02")?.status).toBe("DISCONNECTED");
     });
 });

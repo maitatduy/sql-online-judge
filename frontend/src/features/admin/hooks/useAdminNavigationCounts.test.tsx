@@ -17,16 +17,19 @@ function renderNavigationCounts() {
     });
 }
 
+function notFound() {
+    return HttpResponse.json({ status: 404, code: "NOT_FOUND" }, { status: 404 });
+}
+
 describe("useAdminNavigationCounts", () => {
-    it("lấy số bài và khoá chờ duyệt từ hàng chờ của từng service", async () => {
+    it("lấy số đếm từ API của từng service", async () => {
         writeMockSession(ADMIN_SESSION_USER);
 
         const { result } = renderNavigationCounts();
 
         await waitFor(() => expect(result.current.data).toBeDefined());
         expect(result.current.data).toEqual({
-            abuseReports: 12,
-            supportMessages: 3,
+            abuseReports: 2,
             problemReviews: 1,
             courseReviews: 1,
             hasLiveContest: true,
@@ -34,12 +37,34 @@ describe("useAdminNavigationCounts", () => {
         });
     });
 
-    it("vẫn có số chờ duyệt khi chưa có service tổng hợp các số đếm khác", async () => {
+    it("hỏi số contest đang diễn ra", async () => {
+        writeMockSession(ADMIN_SESSION_USER);
+        let phase: string | null = null;
+        server.use(
+            http.get("*/api/contests", ({ request }) => {
+                phase = new URL(request.url).searchParams.get("phase");
+                return HttpResponse.json({
+                    items: [],
+                    page: 1,
+                    size: 1,
+                    totalItems: 0,
+                    totalPages: 0,
+                });
+            }),
+        );
+
+        const { result } = renderNavigationCounts();
+
+        await waitFor(() => expect(result.current.data).toBeDefined());
+        expect(phase).toBe("RUNNING");
+        expect(result.current.data?.hasLiveContest).toBe(false);
+    });
+
+    it("một service lỗi thì chỉ số đếm của service đó về rỗng", async () => {
         writeMockSession(ADMIN_SESSION_USER);
         server.use(
-            http.get("*/api/admin/navigation-counts", () =>
-                HttpResponse.json({ status: 404, code: "NOT_FOUND" }, { status: 404 }),
-            ),
+            http.get("*/api/admin/reports", notFound),
+            http.get("*/api/admin/judge/workers", notFound),
         );
 
         const { result } = renderNavigationCounts();
@@ -47,10 +72,9 @@ describe("useAdminNavigationCounts", () => {
         await waitFor(() => expect(result.current.data).toBeDefined());
         expect(result.current.data).toEqual({
             abuseReports: 0,
-            supportMessages: 0,
             problemReviews: 1,
             courseReviews: 1,
-            hasLiveContest: false,
+            hasLiveContest: true,
             hasJudgeIncident: false,
         });
     });

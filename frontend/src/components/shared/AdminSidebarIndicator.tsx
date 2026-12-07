@@ -39,8 +39,6 @@ function appearanceOf(
     switch (indicator) {
         case "abuseReports":
             return pendingCount(counts.abuseReports, "bg-count-report");
-        case "supportMessages":
-            return pendingCount(counts.supportMessages, "bg-count-support");
         case "problemReviews":
             return pendingCount(counts.problemReviews, "bg-count-review");
         case "courseReviews":

@@ -19,13 +19,7 @@ const SIDEBAR_TOKENS = [
 ];
 const STATUS_TOKENS = ["status-ok", "status-busy", "status-down"];
 const METER_TOKENS = ["meter-normal", "meter-high", "meter-critical"];
-const COUNT_TOKENS = [
-    "count-review",
-    "count-report",
-    "count-ai-flag",
-    "count-support",
-    "count-live",
-];
+const COUNT_TOKENS = ["count-review", "count-report", "count-ai-flag", "count-live"];
 const ADMIN_TOKENS = [...SIDEBAR_TOKENS, ...STATUS_TOKENS, ...METER_TOKENS, ...COUNT_TOKENS];
 
 const stylesheet = readFileSync(resolve(process.cwd(), "src/styles/globals.css"), "utf8");
