@@ -66,14 +66,47 @@ describe("quản lý contest", () => {
             "href",
             "/contests/sql-cup-2",
         );
-        expect(row.getByRole("link", { name: "Sửa đề SQL Cup 2" })).toHaveAttribute(
+        expect(row.getByRole("link", { name: "Xem chi tiết SQL Cup 2" })).toHaveAttribute(
             "href",
             "/admin/contests/0193a000-0000-7000-8000-000000000002",
         );
+        expect(row.getByRole("button", { name: "Sửa contest SQL Cup 2" })).toBeInTheDocument();
+        expect(row.getByRole("button", { name: "Xoá contest SQL Cup 2" })).toBeInTheDocument();
         const finished = within(table.getByRole("row", { name: /SQL Cup 1/ }));
         expect(finished.getByText("Đã kết thúc")).toBeInTheDocument();
         expect(finished.getByRole("link", { name: "Xem chi tiết SQL Cup 1" })).toBeInTheDocument();
-        expect(finished.queryByRole("link", { name: /Sửa đề/ })).toBeNull();
+        expect(finished.queryByRole("button", { name: /Sửa contest/ })).toBeNull();
+        expect(finished.queryByRole("button", { name: /Xoá contest/ })).toBeNull();
+    });
+
+    it("sửa contest sắp diễn ra từ bảng, slug giữ nguyên", async () => {
+        renderContests();
+
+        const table = within(await screen.findByRole("table", { name: "Contest" }));
+        fireEvent.click(table.getByRole("button", { name: "Sửa contest SQL Cup 2" }));
+        const dialog = within(await screen.findByRole("dialog", { name: "Sửa contest" }));
+        expect(dialog.getByLabelText("Slug")).toHaveValue("sql-cup-2");
+        expect(dialog.getByLabelText("Slug")).toHaveAttribute("readonly");
+        expect(dialog.getByLabelText("Bắt đầu lúc")).toHaveValue("2099-01-10T19:00");
+        fireEvent.change(dialog.getByLabelText("Tên contest"), {
+            target: { value: "SQL Cup mùa xuân" },
+        });
+        fireEvent.click(dialog.getByRole("button", { name: "Lưu thay đổi" }));
+
+        expect(await screen.findByText("Đã lưu contest SQL Cup mùa xuân.")).toBeInTheDocument();
+        expect(await screen.findByRole("link", { name: "SQL Cup mùa xuân" })).toBeInTheDocument();
+    });
+
+    it("xoá contest sắp diễn ra sau khi xác nhận", async () => {
+        renderContests();
+
+        const table = within(await screen.findByRole("table", { name: "Contest" }));
+        fireEvent.click(table.getByRole("button", { name: "Xoá contest SQL Cup 2" }));
+        const dialog = within(await screen.findByRole("alertdialog"));
+        fireEvent.click(dialog.getByRole("button", { name: "Xoá contest" }));
+
+        expect(await screen.findByText("Đã xoá contest SQL Cup 2.")).toBeInTheDocument();
+        await waitFor(() => expect(screen.queryByRole("link", { name: "SQL Cup 2" })).toBeNull());
     });
 
     it("tìm contest theo tên", async () => {

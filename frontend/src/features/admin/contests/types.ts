@@ -40,3 +40,5 @@ export interface CreateContestRequest {
     penaltyMinutes: number;
     isRated: boolean;
 }
+
+export type UpdateContestRequest = Omit<CreateContestRequest, "slug">;

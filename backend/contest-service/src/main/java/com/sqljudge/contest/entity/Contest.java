@@ -94,6 +94,17 @@ public class Contest extends BaseEntity {
         return contest;
     }
 
+    public void reschedule(ContestSchedule schedule) {
+        title = schedule.title();
+        description = schedule.description();
+        startAt = schedule.startAt();
+        durationMinutes = schedule.durationMinutes();
+        endAt = schedule.startAt().plus(Duration.ofMinutes(schedule.durationMinutes()));
+        freezeMinutes = schedule.freezeMinutes();
+        penaltyMinutes = schedule.penaltyMinutes();
+        rated = schedule.rated();
+    }
+
     public ContestPhase phaseAt(Instant now) {
         if (now.isBefore(startAt)) {
             return ContestPhase.UPCOMING;
