@@ -37,13 +37,11 @@ public class AdminSubmissionStatsService {
         Instant now = clock.instant();
         ZonedDateTime vietnamNow = now.atZone(VIETNAM);
         LocalDate today = vietnamNow.toLocalDate();
-        Instant weekAgo = now.minus(WEEK);
         return new AdminSubmissionStatsResponse(
                 adminSubmissionRepository.countByCreatedAtGreaterThanEqualAndDeletedAtIsNull(
                         today.atStartOfDay(VIETNAM).toInstant()),
                 adminSubmissionRepository.countByCreatedAtGreaterThanEqualAndDeletedAtIsNull(
-                        weekAgo),
-                adminSubmissionRepository.countCreatedBetween(weekAgo.minus(WEEK), weekAgo),
+                        now.minus(WEEK)),
                 adminSubmissionRepository.countByDeletedAtIsNull(),
                 today.getYear(),
                 monthsOf(today, vietnamNow.getOffset().getId()),

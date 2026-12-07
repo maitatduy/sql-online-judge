@@ -166,8 +166,7 @@ class AdminUserControllerTest {
     @Test
     @DisplayName("Admin xem số liệu tóm tắt")
     void userSummary_admin_returnsCounts() throws Exception {
-        when(adminUserQueryService.countUsers())
-                .thenReturn(new UserCountsResponse(12, 3, 2, 1, 4, 6, 3));
+        when(adminUserQueryService.countUsers()).thenReturn(new UserCountsResponse(12, 3, 2, 1, 4));
 
         mockMvc.perform(as("ADMIN", get("/api/admin/user-summary")))
                 .andExpect(status().isOk())
@@ -175,9 +174,7 @@ class AdminUserControllerTest {
                 .andExpect(jsonPath("$.unverified").value(3))
                 .andExpect(jsonPath("$.setters").value(2))
                 .andExpect(jsonPath("$.moderators").value(1))
-                .andExpect(jsonPath("$.banned").value(4))
-                .andExpect(jsonPath("$.newLast7Days").value(6))
-                .andExpect(jsonPath("$.newPrevious7Days").value(3));
+                .andExpect(jsonPath("$.banned").value(4));
     }
 
     @Test

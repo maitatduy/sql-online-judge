@@ -93,8 +93,8 @@ class AdminAiApiIntegrationTest extends ContainerSupport {
     }
 
     @Test
-    @DisplayName("Số liệu có số câu hỏi hôm qua để so với hôm nay")
-    void summary_countsQuestionsOfYesterday() {
+    @DisplayName("Số câu hỏi hôm nay không tính câu hỏi hôm qua")
+    void summary_countsOnlyTodayQuestions() {
         String conversationId = startProblemConversation();
         ask(conversationId, "Câu hỏi hôm qua");
         ask(conversationId, "Câu hỏi hôm nay");
@@ -105,7 +105,6 @@ class AdminAiApiIntegrationTest extends ContainerSupport {
         DocumentContext summary = JsonPath.parse(get("/api/admin/ai/summary", ADMIN).getBody());
 
         assertThat(summary.read("$.questionsToday", Integer.class)).isEqualTo(1);
-        assertThat(summary.read("$.questionsYesterday", Integer.class)).isEqualTo(1);
     }
 
     @Test

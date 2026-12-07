@@ -10,7 +10,6 @@ import com.sqljudge.common.error.ErrorCode;
 import com.sqljudge.common.exception.NotFoundException;
 import com.sqljudge.common.web.PageResponse;
 import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -20,8 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 public class AdminUserQueryService {
-
-    private static final Duration WEEK = Duration.ofDays(7);
 
     private final UserRepository userRepository;
     private final Clock clock;
@@ -49,16 +46,13 @@ public class AdminUserQueryService {
     @Transactional(readOnly = true)
     public UserCountsResponse countUsers() {
         Instant now = clock.instant();
-        Instant weekAgo = now.minus(WEEK);
         UserCounts counts = userRepository.countLiveUsers(now);
         return new UserCountsResponse(
                 counts.total(),
                 counts.unverified(),
                 counts.setters(),
                 counts.moderators(),
-                counts.banned(),
-                userRepository.countLiveCreatedBetween(weekAgo, now),
-                userRepository.countLiveCreatedBetween(weekAgo.minus(WEEK), weekAgo));
+                counts.banned());
     }
 
     private static NotFoundException userNotFound() {

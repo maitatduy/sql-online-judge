@@ -30,8 +30,6 @@ export interface UserCountsResponse {
     setters: number;
     moderators: number;
     banned: number;
-    newLast7Days: number;
-    newPrevious7Days: number;
 }
 
 export type SignupProvider = "EMAIL" | "GOOGLE" | "GITHUB";

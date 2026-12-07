@@ -28,11 +28,6 @@ public interface AdminSubmissionRepository extends JpaRepository<Submission, UUI
     long countByCreatedAtGreaterThanEqualAndDeletedAtIsNull(Instant createdFrom);
 
     @Query(
-            "SELECT COUNT(s) FROM Submission s WHERE s.deletedAt IS NULL"
-                    + " AND s.createdAt >= :from AND s.createdAt < :to")
-    long countCreatedBetween(@Param("from") Instant from, @Param("to") Instant to);
-
-    @Query(
             value =
                     "SELECT MONTH(CONVERT_TZ(created_at, '+00:00', :offset)) AS month,"
                             + " COUNT(*) AS count FROM submissions WHERE deleted_at IS NULL"

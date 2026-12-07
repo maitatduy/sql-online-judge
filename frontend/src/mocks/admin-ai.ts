@@ -69,7 +69,6 @@ export const adminAiHandlers: RequestHandler[] = [
         return isAdmin()
             ? HttpResponse.json({
                   questionsToday: 128,
-                  questionsYesterday: 112,
                   blockedToday: FLAGS.length,
                   activeUsersToday: 41,
                   dailyMessageLimit: 30,

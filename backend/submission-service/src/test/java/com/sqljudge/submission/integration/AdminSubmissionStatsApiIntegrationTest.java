@@ -45,7 +45,7 @@ class AdminSubmissionStatsApiIntegrationTest extends ContainerSupport {
     }
 
     @Test
-    @DisplayName("Đếm bài nộp hôm nay, 7 ngày, 7 ngày trước đó và toàn bộ, bỏ bài đã xoá")
+    @DisplayName("Đếm bài nộp hôm nay, 7 ngày và toàn bộ, bỏ bài đã xoá")
     void stats_countsSubmissionsByWindow() {
         Instant now = Instant.now();
         store("COMPLETED", "AC", now.minus(Duration.ofMinutes(1)), null);
@@ -61,7 +61,6 @@ class AdminSubmissionStatsApiIntegrationTest extends ContainerSupport {
 
         assertThat(stats.read("$.today", Integer.class)).isEqualTo(1);
         assertThat(stats.read("$.last7Days", Integer.class)).isEqualTo(2);
-        assertThat(stats.read("$.previous7Days", Integer.class)).isEqualTo(1);
         assertThat(stats.read("$.allTime", Integer.class)).isEqualTo(4);
     }
 
