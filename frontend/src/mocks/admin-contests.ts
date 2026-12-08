@@ -254,7 +254,9 @@ export const adminContestHandlers: RequestHandler[] = [
         }
         const { problemIds } = (await request.json()) as { problemIds: string[] };
         const ready = readStudioProblems().filter(
-            (problem) => problem.status === "PUBLISHED" && problem.visibility === "CONTEST_ONLY",
+            (problem) =>
+                problem.status === "PUBLISHED" &&
+                (problem.visibility === "CONTEST_ONLY" || problem.visibility === "HIDDEN"),
         );
         const problems = problemIds.map((problemId) =>
             ready.find((problem) => problem.id === problemId),
@@ -263,7 +265,7 @@ export const adminContestHandlers: RequestHandler[] = [
             return apiError(
                 422,
                 "CONTEST_PROBLEM_NOT_READY",
-                "Có bài chưa được duyệt cho contest hoặc không còn tồn tại",
+                "Chỉ chọn được bài đang ẩn hoặc dành riêng cho contest",
             );
         }
         const updated: AdminContest = {

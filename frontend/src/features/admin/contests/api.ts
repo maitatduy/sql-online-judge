@@ -44,7 +44,7 @@ export const adminContestApi = {
         apiClient.get<ReviewProblemPage>("/api/admin/problems", {
             params: {
                 status: "PUBLISHED",
-                visibility: "CONTEST_ONLY",
+                visibility: "CONTEST_ONLY,HIDDEN",
                 page: 1,
                 size: ADMIN_CONTESTS_PAGE_SIZE,
             },

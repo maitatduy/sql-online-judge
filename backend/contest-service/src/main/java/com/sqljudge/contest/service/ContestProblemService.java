@@ -65,7 +65,7 @@ public class ContestProblemService {
         if (!ready.keySet().containsAll(problemIds)) {
             throw new BusinessRuleException(
                     ErrorCode.CONTEST_PROBLEM_NOT_READY,
-                    "Có bài chưa được duyệt cho contest hoặc không còn tồn tại");
+                    "Chỉ chọn được bài đang ẩn hoặc dành riêng cho contest");
         }
         return problemIds.stream().map(ready::get).toList();
     }

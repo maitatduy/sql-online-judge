@@ -112,7 +112,7 @@ export const adminProblemBankHandlers: RequestHandler[] = [
         await delay();
         const params = new URL(request.url).searchParams;
         const status = params.get("status") ?? "PENDING_REVIEW";
-        const visibility = params.get("visibility");
+        const visibilities = params.get("visibility")?.split(",") ?? [];
         const difficulty = params.get("difficulty");
         const tag = params.get("tag");
         const keyword = params.get("q")?.trim() ?? "";
@@ -122,7 +122,11 @@ export const adminProblemBankHandlers: RequestHandler[] = [
         const matching = readStudioProblems()
             .filter((problem) => !problem.deletedAt && problem.status === status)
             .map(toBankProblem)
-            .filter((problem) => !visibility || problem.visibility === visibility)
+            .filter(
+                (problem) =>
+                    visibilities.length === 0 ||
+                    (problem.visibility !== null && visibilities.includes(problem.visibility)),
+            )
             .filter((problem) => !difficulty || problem.difficulty === difficulty)
             .filter((problem) => !tag || problem.tags.some((candidate) => candidate.slug === tag))
             .filter((problem) => matchesKeyword(problem, keyword))

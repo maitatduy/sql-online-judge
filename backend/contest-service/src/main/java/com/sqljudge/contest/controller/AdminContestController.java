@@ -84,7 +84,7 @@ public class AdminContestController {
     @ApiResponse(responseCode = "400", description = "Quá 26 bài hoặc trùng bài")
     @ApiResponse(responseCode = "404", description = "Không có contest")
     @ApiResponse(responseCode = "409", description = "Contest đã bắt đầu")
-    @ApiResponse(responseCode = "422", description = "Có bài chưa được duyệt cho contest")
+    @ApiResponse(responseCode = "422", description = "Có bài đang công khai hoặc không còn tồn tại")
     @ApiResponse(responseCode = "503", description = "Không gọi được problem-service")
     public AdminContestResponse replaceProblems(
             @PathVariable UUID contestId,

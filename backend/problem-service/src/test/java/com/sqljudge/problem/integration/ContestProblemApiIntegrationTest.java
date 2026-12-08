@@ -203,6 +203,85 @@ class ContestProblemApiIntegrationTest extends ContainerSupport {
         assertThat(publishedEventCount()).isEqualTo(1);
     }
 
+    @Test
+    @DisplayName("Bài đang ẩn cũng chọn được cho contest, bài công khai thì không")
+    void contestReady_includesHiddenProblems() {
+        approvePublic();
+        hide();
+
+        ResponseEntity<String> response =
+                restTemplate.exchange(
+                        "/internal/problems/contest-ready?ids=" + problemId,
+                        HttpMethod.GET,
+                        new HttpEntity<>(internalHeaders()),
+                        String.class);
+        DocumentContext candidates =
+                JsonPath.parse(
+                        studio.send(
+                                        HttpMethod.GET,
+                                        "/api/admin/problems?status=PUBLISHED"
+                                                + "&visibility=CONTEST_ONLY,HIDDEN",
+                                        null,
+                                        ADMIN)
+                                .getBody());
+
+        assertThat(JsonPath.parse(response.getBody()).read("$[*].problemId", List.class))
+                .containsExactly(problemId);
+        assertThat(candidates.read("$.items[*].id", List.class)).containsExactly(problemId);
+    }
+
+    @Test
+    @DisplayName("Bài công khai không được chọn cho contest")
+    void contestReady_skipsPublicProblems() {
+        approvePublic();
+
+        ResponseEntity<String> response =
+                restTemplate.exchange(
+                        "/internal/problems/contest-ready?ids=" + problemId,
+                        HttpMethod.GET,
+                        new HttpEntity<>(internalHeaders()),
+                        String.class);
+
+        assertThat(JsonPath.parse(response.getBody()).read("$", List.class)).isEmpty();
+    }
+
+    @Test
+    @DisplayName(
+            "Contest kết thúc thì bài đang ẩn được công khai lại, giữ số cũ, không báo bài mới")
+    void contestFinished_opensHiddenProblems() {
+        DocumentContext approved = JsonPath.parse(approvePublic().getBody());
+        String slug = approved.read("$.slug");
+        Integer number = approved.read("$.number", Integer.class);
+        hide();
+
+        openingService.open(
+                new ContestFinishedEvent(
+                        UUID.randomUUID(),
+                        Instant.now(),
+                        1,
+                        UUID.randomUUID(),
+                        List.of(UUID.fromString(problemId))));
+
+        ResponseEntity<String> detail =
+                restTemplate.getForEntity("/api/problems/" + slug, String.class);
+        assertThat(detail.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(JsonPath.parse(detail.getBody()).read("$.number", Integer.class))
+                .isEqualTo(number);
+        assertThat(publishedEventCount()).isEqualTo(1);
+    }
+
+    private ResponseEntity<String> approvePublic() {
+        return studio.send(
+                HttpMethod.POST, "/api/admin/problems/" + problemId + "/approve", null, ADMIN);
+    }
+
+    private void hide() {
+        jdbcTemplate.update(
+                "UPDATE problems SET hidden_from_visibility = visibility, visibility = 'HIDDEN'"
+                        + " WHERE id = UUID_TO_BIN(?)",
+                problemId);
+    }
+
     private ResponseEntity<String> approveForContest(String bearer) {
         return studio.send(
                 HttpMethod.POST,
