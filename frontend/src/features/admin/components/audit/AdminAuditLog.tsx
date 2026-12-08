@@ -44,15 +44,12 @@ export function AdminAuditLog() {
             />
             <AuditLogHeader filters={filters} />
             {isRefetchError ? <StaleDataNotice updatedAtMs={dataUpdatedAt} /> : null}
-            <AuditFilterBar filters={filters} onChange={changeFilters} />
             <section
                 aria-label="Bảng nhật ký"
                 aria-busy={isPlaceholderData}
-                className={cn(
-                    "overflow-hidden rounded-lg border bg-card transition-opacity",
-                    isPlaceholderData && "opacity-60",
-                )}
+                className="overflow-hidden rounded-lg border bg-card"
             >
+                <AuditFilterBar filters={filters} onChange={changeFilters} />
                 {isPending ? (
                     <div
                         role="status"
@@ -76,7 +73,12 @@ export function AdminAuditLog() {
                 ) : null}
                 {data && data.items.length > 0 ? (
                     <>
-                        <div className="overflow-x-auto">
+                        <div
+                            className={cn(
+                                "overflow-x-auto transition-opacity",
+                                isPlaceholderData && "opacity-60",
+                            )}
+                        >
                             <AuditTable
                                 entries={data.items}
                                 onView={setOpenEntryId}
