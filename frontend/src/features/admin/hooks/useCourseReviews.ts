@@ -1,14 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { courseReviewApi } from "../course-reviews/api";
 import type { CourseReviewAction, ReviewCourse } from "../course-reviews/types";
 
 const COURSE_REVIEWS_KEY = "admin-course-reviews";
 
-export function useCourseReviewQueue() {
+export function useCourseReviewQueue(page: number) {
     return useQuery({
-        queryKey: [COURSE_REVIEWS_KEY, "queue"],
-        queryFn: ({ signal }) => courseReviewApi.getQueue(signal),
+        queryKey: [COURSE_REVIEWS_KEY, "queue", page],
+        queryFn: ({ signal }) => courseReviewApi.getQueue(page, signal),
+        placeholderData: keepPreviousData,
     });
 }
 

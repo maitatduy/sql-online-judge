@@ -44,8 +44,8 @@ test.describe("soạn khoá và duyệt với backend thật", () => {
 
         const adminPage = await (await browser.newContext()).newPage();
         await logIn(adminPage, admin, "/admin/course-reviews");
-        const queue = adminPage.getByRole("region", { name: "Khoá chờ duyệt" });
-        await queue.getByRole("button", { name: new RegExp(title) }).click();
+        const queue = adminPage.getByRole("table", { name: "Khoá chờ duyệt" });
+        await queue.getByRole("link", { name: `Xem và duyệt khoá ${title}` }).click();
         const detail = adminPage.getByRole("region", { name: "Chi tiết khoá" });
         await expect(detail.getByRole("link", { name: "Câu SELECT đầu tiên" })).toBeVisible();
         await detail.getByRole("button", { name: "Duyệt và xuất bản" }).click();

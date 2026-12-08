@@ -7,16 +7,16 @@ import type {
     ReviewCourse,
 } from "./types";
 
-export const COURSE_REVIEW_QUEUE_PAGE_SIZE = 50;
+export const COURSE_REVIEW_QUEUE_PAGE_SIZE = 20;
 
 function coursePath(courseId: string): string {
     return encodeURIComponent(courseId);
 }
 
 export const courseReviewApi = {
-    getQueue: (signal?: AbortSignal) =>
+    getQueue: (page: number, signal?: AbortSignal) =>
         apiClient.get<CourseReviewQueuePage>("/api/admin/courses", {
-            params: { page: 1, size: COURSE_REVIEW_QUEUE_PAGE_SIZE },
+            params: { page, size: COURSE_REVIEW_QUEUE_PAGE_SIZE },
             signal,
         }),
     getCourse: (courseId: string, signal?: AbortSignal) =>
