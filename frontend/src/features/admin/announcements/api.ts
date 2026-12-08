@@ -1,6 +1,8 @@
 import { apiClient } from "@/lib/api-client";
 import type { Page } from "@/lib/pagination";
 
+export const ANNOUNCEMENT_PAGE_SIZE = 20;
+
 export interface Announcement {
     id: string;
     title: string;
@@ -16,9 +18,9 @@ export interface NewAnnouncement {
 }
 
 export const announcementApi = {
-    list: (signal?: AbortSignal) =>
+    list: (page: number, signal?: AbortSignal) =>
         apiClient.get<Page<Announcement>>("/api/admin/announcements", {
-            params: { page: 1, size: 20 },
+            params: { page, size: ANNOUNCEMENT_PAGE_SIZE },
             signal,
         }),
     send: (announcement: NewAnnouncement) =>
