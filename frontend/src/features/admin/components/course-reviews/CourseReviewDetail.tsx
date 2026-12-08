@@ -46,7 +46,7 @@ export function CourseReviewDetail({ courseId, onReviewed }: CourseReviewDetailP
                 <>
                     <div>
                         <div className="flex flex-wrap items-center gap-3">
-                            <h2 className="text-xl font-extrabold">{course.data.title}</h2>
+                            <h1 className="text-[26px] font-extrabold">{course.data.title}</h1>
                             <DifficultyLabel difficulty={course.data.difficulty} />
                         </div>
                         <p className="mt-1 text-muted-foreground">{course.data.summary}</p>
