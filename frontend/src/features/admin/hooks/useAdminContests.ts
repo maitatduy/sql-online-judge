@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { adminContestApi } from "../contests/api";
+import type { ContestLibraryFilters } from "../contests/library-filters";
 import type { AdminContestFilters } from "../contests/search-params";
 import type { CreateContestRequest, UpdateContestRequest } from "../contests/types";
 
@@ -53,10 +54,11 @@ export function useDeleteContest() {
     });
 }
 
-export function useContestReadyProblems() {
+export function useContestReadyProblems(filters: ContestLibraryFilters) {
     return useQuery({
-        queryKey: [CONTEST_READY_PROBLEMS_KEY],
-        queryFn: ({ signal }) => adminContestApi.contestReadyProblems(signal),
+        queryKey: [CONTEST_READY_PROBLEMS_KEY, filters],
+        queryFn: ({ signal }) => adminContestApi.contestReadyProblems(filters, signal),
+        placeholderData: keepPreviousData,
     });
 }
 

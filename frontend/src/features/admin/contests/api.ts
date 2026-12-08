@@ -1,6 +1,11 @@
 import { apiClient } from "@/lib/api-client";
 
 import type { ReviewProblemPage } from "../problem-reviews/types";
+import {
+    CONTEST_CANDIDATE_VISIBILITIES,
+    CONTEST_LIBRARY_PAGE_SIZE,
+    type ContestLibraryFilters,
+} from "./library-filters";
 import type { AdminContestFilters } from "./search-params";
 import type {
     AdminContest,
@@ -40,13 +45,18 @@ export const adminContestApi = {
             `/api/admin/contests/${encodeURIComponent(contestId)}/problems`,
             { problemIds },
         ),
-    contestReadyProblems: (signal?: AbortSignal) =>
+    contestReadyProblems: (
+        { q, difficulty, visibility, page }: ContestLibraryFilters,
+        signal?: AbortSignal,
+    ) =>
         apiClient.get<ReviewProblemPage>("/api/admin/problems", {
             params: {
                 status: "PUBLISHED",
-                visibility: "CONTEST_ONLY,HIDDEN",
-                page: 1,
-                size: ADMIN_CONTESTS_PAGE_SIZE,
+                visibility: visibility ?? CONTEST_CANDIDATE_VISIBILITIES.join(","),
+                difficulty: difficulty ?? undefined,
+                q: q || undefined,
+                page,
+                size: CONTEST_LIBRARY_PAGE_SIZE,
             },
             signal,
         }),
