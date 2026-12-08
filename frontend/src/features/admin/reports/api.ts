@@ -1,23 +1,18 @@
 import { apiClient } from "@/lib/api-client";
 
-import type {
-    ReportCaseDetail,
-    ReportCaseKey,
-    ReportCasePage,
-    ReportStatus,
-    ResolveReport,
-} from "./types";
+import type { ReportFilters } from "./search-params";
+import type { ReportCaseDetail, ReportCaseKey, ReportCasePage, ResolveReport } from "./types";
 
-export const REPORT_PAGE_SIZE = 50;
+export const REPORT_PAGE_SIZE = 20;
 
 function casePath({ targetType, targetId }: ReportCaseKey): string {
     return `/api/admin/reports/${targetType}/${encodeURIComponent(targetId)}`;
 }
 
 export const reportApi = {
-    cases: (status: ReportStatus, signal?: AbortSignal) =>
+    cases: ({ status, targetType, page }: ReportFilters, signal?: AbortSignal) =>
         apiClient.get<ReportCasePage>("/api/admin/reports", {
-            params: { status, page: 1, size: REPORT_PAGE_SIZE },
+            params: { status, targetType: targetType ?? undefined, page, size: REPORT_PAGE_SIZE },
             signal,
         }),
     detail: (key: ReportCaseKey, signal?: AbortSignal) =>

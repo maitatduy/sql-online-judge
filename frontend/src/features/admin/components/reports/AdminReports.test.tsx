@@ -1,7 +1,6 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ToastProvider } from "@/components/shared/ToastProvider";
 import { resetAdminReports } from "@/mocks/admin-reports";
 import { ADMIN_SESSION_USER, writeMockSession } from "@/mocks/session";
 import { renderWithProviders } from "@/test/render";
@@ -13,45 +12,53 @@ vi.mock("next/navigation", async () => ({
     useSearchParams: (await import("@/test/url-search-params")).useUrlSearchParams,
 }));
 
-function renderReports() {
-    writeMockSession(ADMIN_SESSION_USER);
-    renderWithProviders(
-        <ToastProvider>
-            <AdminReports />
-        </ToastProvider>,
-    );
-}
+const COMMENT_ID = "0192f3a0-0000-7000-a000-000000000001";
 
 describe("trang báo cáo vi phạm", () => {
     beforeEach(() => {
         resetAdminReports();
         visit("/admin/reports");
+        writeMockSession(ADMIN_SESSION_USER);
     });
 
-    it("chọn một báo cáo thì thấy nội dung, người báo cáo và số vi phạm trước", async () => {
-        renderReports();
+    it("hiện báo cáo chờ xử lý trong bảng, mỗi dòng dẫn tới trang chi tiết", async () => {
+        renderWithProviders(<AdminReports />);
 
-        const list = await screen.findByRole("region", { name: "Danh sách báo cáo" });
-        fireEvent.click(await within(list).findByRole("button", { name: /Đáp án bài B/ }));
-
-        expect(await screen.findByText("Báo cáo: 3")).toBeVisible();
-        const detail = screen.getByRole("region", { name: "Chi tiết báo cáo" });
-        expect(within(detail).getByText(/Vi phạm trước/)).toBeVisible();
-        expect(within(detail).getByText("Đăng lời giải bài B khi contest đang chạy")).toBeVisible();
-        expect(await within(detail).findByRole("button", { name: "Khoá tác giả" })).toBeVisible();
+        const table = await screen.findByRole("table", { name: "Báo cáo vi phạm" });
+        const rows = await within(table).findAllByRole("row");
+        expect(rows).toHaveLength(3);
+        expect(rows[1]).toHaveTextContent("Bình luận");
+        expect(rows[1]).toHaveTextContent("Spam");
+        expect(within(table).getByRole("columnheader", { name: "Hành động" })).toBeVisible();
+        expect(
+            within(rows[1]).getByRole("link", { name: /^Xem chi tiết báo cáo: Đáp án bài B/ }),
+        ).toHaveAttribute("href", `/admin/reports/COMMENT/${COMMENT_ID}`);
     });
 
-    it("gỡ nội dung thì báo cáo rời khỏi danh sách chờ xử lý", async () => {
-        renderReports();
+    it("lọc theo loại nội dung rồi xoá lọc", async () => {
+        renderWithProviders(<AdminReports />);
+        const table = await screen.findByRole("table", { name: "Báo cáo vi phạm" });
+        await within(table).findByText(/Đáp án bài B/);
 
-        const list = await screen.findByRole("region", { name: "Danh sách báo cáo" });
-        fireEvent.click(await within(list).findByRole("button", { name: /Mua khoá học/ }));
-        fireEvent.click(await screen.findByRole("button", { name: "Gỡ nội dung" }));
+        fireEvent.change(screen.getByRole("combobox", { name: "Lọc theo loại nội dung" }), {
+            target: { value: "POST" },
+        });
 
-        expect(await screen.findByText("Đã xử lý vi phạm.")).toBeVisible();
-        expect(await screen.findByText("Chọn một báo cáo để xem.")).toBeVisible();
-        expect(within(list).queryByRole("button", { name: /Mua khoá học/ })).toBeNull();
-        fireEvent.click(screen.getByRole("button", { name: "Đã gỡ" }));
-        expect(await within(list).findByRole("button", { name: /Mua khoá học/ })).toBeVisible();
+        expect(await within(table).findByText("Mua khoá học SQL giá rẻ")).toBeVisible();
+        await waitFor(() => expect(within(table).getAllByRole("row")).toHaveLength(2));
+
+        fireEvent.click(screen.getByRole("button", { name: "Xoá lọc" }));
+        expect(await within(table).findByText(/Đáp án bài B/)).toBeVisible();
+    });
+
+    it("trạng thái không có báo cáo thì hiện trống kèm Xoá lọc", async () => {
+        renderWithProviders(<AdminReports />);
+        await screen.findByRole("table", { name: "Báo cáo vi phạm" });
+
+        fireEvent.change(screen.getByRole("combobox", { name: "Lọc theo trạng thái" }), {
+            target: { value: "DISMISSED" },
+        });
+
+        expect(await screen.findByText("Không có báo cáo khớp bộ lọc")).toBeVisible();
     });
 });

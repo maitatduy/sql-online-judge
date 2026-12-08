@@ -1,12 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { reportApi } from "../reports/api";
-import type { ReportCaseKey, ReportStatus } from "../reports/types";
+import type { ReportFilters } from "../reports/search-params";
+import type { ReportCaseKey } from "../reports/types";
 
-export function useReportCases(status: ReportStatus) {
+export function useReportCases(filters: ReportFilters) {
     return useQuery({
-        queryKey: ["admin", "reports", status],
-        queryFn: ({ signal }) => reportApi.cases(status, signal),
+        queryKey: ["admin", "reports", filters],
+        queryFn: ({ signal }) => reportApi.cases(filters, signal),
+        placeholderData: keepPreviousData,
         retry: false,
     });
 }

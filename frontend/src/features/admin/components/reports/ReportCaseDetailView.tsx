@@ -23,11 +23,10 @@ const MAX_NOTE_LENGTH = 1000;
 
 interface ReportCaseDetailViewProps {
     caseKey: ReportCaseKey;
-    isOpen: boolean;
     onResolved: () => void;
 }
 
-export function ReportCaseDetailView({ caseKey, isOpen, onResolved }: ReportCaseDetailViewProps) {
+export function ReportCaseDetailView({ caseKey, onResolved }: ReportCaseDetailViewProps) {
     const { data, error, isPending, refetch } = useReportCase(caseKey);
 
     return (
@@ -47,14 +46,13 @@ export function ReportCaseDetailView({ caseKey, isOpen, onResolved }: ReportCase
                     className="border-0"
                 />
             ) : null}
-            {data ? <CaseBody detail={data} isOpen={isOpen} onResolved={onResolved} /> : null}
+            {data ? <CaseBody detail={data} onResolved={onResolved} /> : null}
         </section>
     );
 }
 
 interface CaseBodyProps {
     detail: ReportCaseDetail;
-    isOpen: boolean;
     onResolved: () => void;
 }
 
@@ -65,7 +63,8 @@ function contentHref(detail: ReportCaseDetail): string | null {
     return detail.content.postId ? ROUTES.communityPost(detail.content.postId) : null;
 }
 
-function CaseBody({ detail, isOpen, onResolved }: CaseBodyProps) {
+function CaseBody({ detail, onResolved }: CaseBodyProps) {
+    const isOpen = detail.reports.some((report) => report.status === "OPEN");
     const now = useNow();
     const showToast = useToast();
     const { data: currentUser } = useCurrentUser();
