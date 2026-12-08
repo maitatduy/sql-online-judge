@@ -1,5 +1,39 @@
 name: sqljudge-dev
 
+x-backend-build: &backend-build
+  context: ../backend
+
+x-backend-env: &backend-env
+  SPRING_PROFILES_ACTIVE: dev
+  JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+  MAIL_HOST: mailpit
+  MAIL_PORT: "1025"
+  AUTH_SERVICE_URL: http://auth-service:8081
+  PROBLEM_SERVICE_URL: http://problem-service:8082
+  SUBMISSION_SERVICE_URL: http://submission-service:8083
+  LEARNING_SERVICE_URL: http://learning-service:8084
+  CONTEST_SERVICE_URL: http://contest-service:8085
+  COMMUNITY_SERVICE_URL: http://community-service:8086
+  AI_SERVICE_URL: http://ai-service:8087
+  NOTIFICATION_SERVICE_URL: http://notification-service:8088
+
+x-backend: &backend
+  profiles: ["app"]
+  restart: unless-stopped
+  mem_limit: 448m
+  env_file: .env
+  environment: *backend-env
+  depends_on:
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    kafka:
+      condition: service_healthy
+
 services:
   mysql:
     image: mysql:8.4
@@ -83,10 +117,10 @@ services:
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:${KAFKA_PORT}
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,DOCKER://:19092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:${KAFKA_PORT},DOCKER://kafka:19092
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,DOCKER:PLAINTEXT
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
@@ -156,6 +190,148 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
+
+  auth-service:
+    <<: *backend
+    image: sqljudge/auth-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: auth-service
+    environment:
+      <<: *backend-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_auth
+
+  problem-service:
+    <<: *backend
+    image: sqljudge/problem-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: problem-service
+    environment:
+      <<: *backend-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_problem
+
+  submission-service:
+    <<: *backend
+    image: sqljudge/submission-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: submission-service
+    environment:
+      <<: *backend-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_submission
+
+  learning-service:
+    <<: *backend
+    image: sqljudge/learning-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: learning-service
+    environment:
+      <<: *backend-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_learning
+
+  contest-service:
+    <<: *backend
+    image: sqljudge/contest-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: contest-service
+    environment:
+      <<: *backend-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_contest
+
+  community-service:
+    <<: *backend
+    image: sqljudge/community-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: community-service
+    environment:
+      <<: *backend-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_community
+
+  ai-service:
+    <<: *backend
+    image: sqljudge/ai-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: ai-service
+    environment:
+      <<: *backend-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_ai
+
+  notification-service:
+    <<: *backend
+    image: sqljudge/notification-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: notification-service
+    environment:
+      <<: *backend-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_notification
+
+  judge-worker:
+    <<: *backend
+    image: sqljudge/judge-worker:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: judge-worker
+    environment:
+      <<: *backend-env
+      SANDBOX_PG_HOST: sandbox-postgres
+      SANDBOX_PG_PORT: "5432"
+      SANDBOX_MYSQL_HOST: sandbox-mysql
+      SANDBOX_MYSQL_PORT: "3306"
+      SANDBOX_SQLITE_DIR: /tmp/sqljudge
+    networks:
+      - default
+      - sandbox
+    depends_on:
+      kafka:
+        condition: service_healthy
+      sandbox-postgres:
+        condition: service_healthy
+      sandbox-mysql:
+        condition: service_healthy
+
+  api-gateway:
+    <<: *backend
+    image: sqljudge/api-gateway:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: api-gateway
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      redis:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+
+  frontend:
+    image: sqljudge/frontend:local
+    profiles: ["app"]
+    restart: unless-stopped
+    mem_limit: 256m
+    build:
+      context: ../frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8080
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - api-gateway
 
 networks:
   sandbox:
