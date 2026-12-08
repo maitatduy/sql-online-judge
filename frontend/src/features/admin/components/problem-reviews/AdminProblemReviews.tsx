@@ -1,63 +1,98 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { ClipboardCheck, Search } from "lucide-react";
+import { useState } from "react";
 
 import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { ErrorState } from "@/components/shared/ErrorState";
+import { Pagination } from "@/components/shared/Pagination";
 import { MAIN_CONTENT_ID } from "@/components/shared/SkipLink";
+import { Button } from "@/components/ui/button";
+import { ApiRequestError } from "@/lib/api-client";
 import { ROUTES } from "@/lib/routes";
 
-import {
-    readReviewSelection,
-    reviewHref,
-    type ReviewSelection,
-} from "../../problem-reviews/search-params";
-import { ReviewProblemDetail } from "./ReviewProblemDetail";
-import { ReviewQueue } from "./ReviewQueue";
-import { ReviewStatusFilter } from "./ReviewStatusFilter";
-
-function select(selection: ReviewSelection): void {
-    window.history.replaceState(null, "", reviewHref(selection));
-}
+import { useReviewQueue } from "../../hooks/useProblemReviews";
+import { useReviewFilters } from "../../hooks/useReviewFilters";
+import { hasActiveReviewFilter, reviewsHref } from "../../problem-reviews/search-params";
+import { StaleDataNotice } from "../StaleDataNotice";
+import { BlockLoading } from "../users/BlockStates";
+import { ReviewFiltersBar } from "./ReviewFiltersBar";
+import { ReviewProblemTable } from "./ReviewProblemTable";
 
 export function AdminProblemReviews() {
-    const selection = readReviewSelection(useSearchParams());
+    const [now] = useState(() => new Date());
+    const { filters, changeFilters, clearFilters } = useReviewFilters();
+    const { data, dataUpdatedAt, error, isPending, isRefetchError, refetch } =
+        useReviewQueue(filters);
+    const hasProblems = data ? data.items.length > 0 : false;
+    const isFiltered = hasActiveReviewFilter(filters);
 
     return (
         <main id={MAIN_CONTENT_ID} className="flex flex-col gap-4 px-4 pt-6 pb-10 md:px-7">
             <Breadcrumb
                 items={[{ label: "Tổng quan", href: ROUTES.admin }, { label: "Duyệt bài tập" }]}
             />
-            <div>
-                <h1 className="text-[26px] font-extrabold">Duyệt bài tập</h1>
-                <p className="mt-1 text-[13px] text-muted-foreground">
-                    Bài do người ra đề gửi lên cần được duyệt trước khi xuất bản.
-                </p>
-            </div>
-            <ReviewStatusFilter
-                status={selection.status}
-                onChange={(status) => select({ status, problemId: null })}
-            />
-            <div className="grid items-start gap-4 lg:grid-cols-[340px_minmax(0,1fr)]">
-                <ReviewQueue
-                    status={selection.status}
-                    selectedId={selection.problemId}
-                    onSelect={(problemId) => select({ ...selection, problemId })}
+            <h1 className="text-[26px] font-extrabold">Duyệt bài tập</h1>
+            {isRefetchError ? <StaleDataNotice updatedAtMs={dataUpdatedAt} /> : null}
+            <section
+                aria-label="Hàng đợi duyệt"
+                className="overflow-hidden rounded-lg border bg-card"
+            >
+                <ReviewFiltersBar
+                    filters={filters}
+                    onChange={changeFilters}
+                    onClear={clearFilters}
                 />
-                {selection.problemId ? (
-                    <ReviewProblemDetail
-                        key={selection.problemId}
-                        problemId={selection.problemId}
+                {isPending ? (
+                    <div className="p-4">
+                        <BlockLoading label="Đang tải hàng đợi" rows={6} />
+                    </div>
+                ) : null}
+                {!data && error ? (
+                    <ErrorState
+                        title="Chưa tải được hàng đợi"
+                        message={error.message}
+                        traceId={error instanceof ApiRequestError ? error.traceId : undefined}
+                        onRetry={() => void refetch()}
+                        className="border-0"
                     />
-                ) : (
-                    <section aria-label="Chi tiết bài" className="rounded-lg border bg-card">
-                        <EmptyState
-                            title="Chọn một bài trong hàng đợi để xem."
-                            className="border-0"
+                ) : null}
+                {data && hasProblems ? (
+                    <>
+                        <ReviewProblemTable problems={data.items} now={now} />
+                        <Pagination
+                            result={data}
+                            hrefOf={(page) => reviewsHref({ ...filters, page })}
+                            unit="bài"
                         />
-                    </section>
-                )}
-            </div>
+                    </>
+                ) : null}
+                {data && !hasProblems && isFiltered ? (
+                    <EmptyState
+                        title="Không có bài khớp bộ lọc"
+                        icon={<Search />}
+                        action={
+                            <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={clearFilters}
+                            >
+                                Xoá lọc
+                            </Button>
+                        }
+                        className="border-0"
+                    />
+                ) : null}
+                {data && !hasProblems && !isFiltered ? (
+                    <EmptyState
+                        title="Không có bài nào chờ duyệt"
+                        icon={<ClipboardCheck />}
+                        className="border-0"
+                    />
+                ) : null}
+            </section>
         </main>
     );
 }

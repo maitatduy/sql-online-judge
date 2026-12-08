@@ -1,3 +1,6 @@
+import { DIFFICULTIES, type Difficulty } from "@/lib/difficulty";
+import { ADMIN_ROUTES } from "@/lib/admin-navigation";
+
 import type { ReviewProblemStatus } from "./types";
 
 export const REVIEW_STATUSES: readonly ReviewProblemStatus[] = [
@@ -7,24 +10,57 @@ export const REVIEW_STATUSES: readonly ReviewProblemStatus[] = [
     "PUBLISHED",
 ];
 
-export interface ReviewSelection {
+export interface ReviewFilters {
     status: ReviewProblemStatus;
-    problemId: string | null;
+    q: string;
+    difficulty: Difficulty | null;
+    page: number;
 }
 
-export function readReviewSelection(params: URLSearchParams): ReviewSelection {
+export const NO_REVIEW_FILTERS: ReviewFilters = {
+    status: "PENDING_REVIEW",
+    q: "",
+    difficulty: null,
+    page: 1,
+};
+
+export function readReviewFilters(params: URLSearchParams): ReviewFilters {
     const status = REVIEW_STATUSES.find((candidate) => candidate === params.get("status"));
-    return { status: status ?? "PENDING_REVIEW", problemId: params.get("problem") };
+    const difficulty = DIFFICULTIES.find((candidate) => candidate === params.get("difficulty"));
+    return {
+        status: status ?? NO_REVIEW_FILTERS.status,
+        q: params.get("q") ?? "",
+        difficulty: difficulty ?? null,
+        page: Math.max(1, Number(params.get("page")) || 1),
+    };
 }
 
-export function reviewHref({ status, problemId }: ReviewSelection): string {
+export function hasActiveReviewFilter(filters: ReviewFilters): boolean {
+    return (
+        filters.status !== NO_REVIEW_FILTERS.status ||
+        filters.q.trim() !== "" ||
+        filters.difficulty !== null
+    );
+}
+
+export function reviewsHref({ status, q, difficulty, page }: ReviewFilters): string {
     const params = new URLSearchParams();
-    if (status !== "PENDING_REVIEW") {
+    if (status !== NO_REVIEW_FILTERS.status) {
         params.set("status", status);
     }
-    if (problemId) {
-        params.set("problem", problemId);
+    if (q.trim()) {
+        params.set("q", q.trim());
+    }
+    if (difficulty) {
+        params.set("difficulty", difficulty);
+    }
+    if (page > 1) {
+        params.set("page", String(page));
     }
     const query = params.toString();
-    return `/admin/problem-reviews${query ? `?${query}` : ""}`;
+    return `${ADMIN_ROUTES.problemReviews}${query ? `?${query}` : ""}`;
+}
+
+export function reviewProblemHref(problemId: string): string {
+    return `${ADMIN_ROUTES.problemReviews}/${encodeURIComponent(problemId)}`;
 }

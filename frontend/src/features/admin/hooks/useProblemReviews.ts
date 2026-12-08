@@ -1,21 +1,22 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ApiRequestError } from "@/lib/api-client";
 
 import { problemReviewApi } from "../problem-reviews/api";
+import type { ReviewFilters } from "../problem-reviews/search-params";
 import type {
     ReviewAction,
     ReviewAnswerCheck,
     ReviewProblemDetail,
-    ReviewProblemStatus,
 } from "../problem-reviews/types";
 
 const REVIEW_QUEUE_KEY = "admin-problem-reviews";
 
-export function useReviewQueue(status: ReviewProblemStatus) {
+export function useReviewQueue(filters: ReviewFilters) {
     return useQuery({
-        queryKey: [REVIEW_QUEUE_KEY, status],
-        queryFn: ({ signal }) => problemReviewApi.getQueue(status, signal),
+        queryKey: [REVIEW_QUEUE_KEY, filters],
+        queryFn: ({ signal }) => problemReviewApi.getQueue(filters, signal),
+        placeholderData: keepPreviousData,
     });
 }
 

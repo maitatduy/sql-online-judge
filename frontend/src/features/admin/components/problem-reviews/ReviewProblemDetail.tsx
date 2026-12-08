@@ -51,7 +51,7 @@ export function ReviewProblemDetail({ problemId }: ReviewProblemDetailProps) {
                 <>
                     <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="flex min-w-0 flex-col gap-1.5">
-                            <h2 className="text-xl font-extrabold">{problem.title}</h2>
+                            <h1 className="text-[26px] font-extrabold">{problem.title}</h1>
                             <p className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
                                 <DifficultyLabel difficulty={problem.difficulty} />
                                 <span>{REVIEW_STATUS_LABELS[problem.status]}</span>
