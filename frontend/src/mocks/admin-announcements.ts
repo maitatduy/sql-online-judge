@@ -29,17 +29,20 @@ function forbidden() {
 }
 
 export const adminAnnouncementHandlers: RequestHandler[] = [
-    http.get("*/api/admin/announcements", async () => {
+    http.get("*/api/admin/announcements", async ({ request }) => {
         await delay(100);
         if (readMockSession()?.role !== "ADMIN") {
             return forbidden();
         }
+        const url = new URL(request.url);
+        const page = Number(url.searchParams.get("page") ?? 1);
+        const size = Number(url.searchParams.get("size") ?? 20);
         return HttpResponse.json({
-            items: announcements,
-            page: 1,
-            size: 20,
+            items: announcements.slice((page - 1) * size, page * size),
+            page,
+            size,
             totalItems: announcements.length,
-            totalPages: 1,
+            totalPages: Math.max(1, Math.ceil(announcements.length / size)),
         });
     }),
     http.post("*/api/admin/announcements", async ({ request }) => {
