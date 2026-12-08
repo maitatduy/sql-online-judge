@@ -1,23 +1,29 @@
 import { apiClient } from "@/lib/api-client";
 
+import type { ReviewFilters } from "./search-params";
 import type {
     ReviewAction,
     ReviewAnswerCheck,
     ReviewProblemDetail,
     ReviewProblemPage,
-    ReviewProblemStatus,
 } from "./types";
 
-export const REVIEW_QUEUE_PAGE_SIZE = 50;
+export const REVIEW_QUEUE_PAGE_SIZE = 20;
 
 function problemPath(problemId: string): string {
     return encodeURIComponent(problemId);
 }
 
 export const problemReviewApi = {
-    getQueue: (status: ReviewProblemStatus, signal?: AbortSignal) =>
+    getQueue: ({ status, q, difficulty, page }: ReviewFilters, signal?: AbortSignal) =>
         apiClient.get<ReviewProblemPage>("/api/admin/problems", {
-            params: { status, page: 1, size: REVIEW_QUEUE_PAGE_SIZE },
+            params: {
+                status,
+                q: q.trim() || undefined,
+                difficulty: difficulty ?? undefined,
+                page,
+                size: REVIEW_QUEUE_PAGE_SIZE,
+            },
             signal,
         }),
     getProblem: (problemId: string, signal?: AbortSignal) =>
