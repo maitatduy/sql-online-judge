@@ -11,6 +11,20 @@
     <artifactId>discovery-server</artifactId>
     <name>SQL Judge discovery server</name>
 
+    <properties>
+        <freemarker.version>2.3.35</freemarker.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>33.8.0-jre</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
