@@ -1,0 +1,24 @@
+server:
+  port: 8761
+  shutdown: graceful
+
+spring:
+  application:
+    name: discovery-server
+  security:
+    user:
+      name: ${DISCOVERY_USERNAME}
+      password: ${DISCOVERY_PASSWORD}
+
+eureka:
+  client:
+    register-with-eureka: false
+    fetch-registry: false
+
+management:
+  server:
+    port: 9761
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
