@@ -1,16 +1,19 @@
+import { Eye, RotateCcw } from "lucide-react";
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
+import { IconAction } from "@/components/shared/IconAction";
 import { DIALECT_LABELS } from "@/lib/dialect";
 import { formatRelativeTime } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
 import { useNow } from "@/lib/useNow";
+import { cn } from "@/lib/utils";
 
 import { problemLabel } from "../../submissions/labels";
 import type { AdminSubmission } from "../../submissions/types";
 import { SubmissionResult } from "../submissions/SubmissionResult";
 import { BODY_CELL_CLASS, HEADER_CELL_CLASS } from "../users/table-cells";
 
+const TABLE_HEADER_CLASS = cn(HEADER_CELL_CLASS, "text-sm");
 const COLUMNS = ["Lúc nộp", "Người nộp", "Bài", "Dialect", "Tình trạng"];
 
 interface AttentionTableProps {
@@ -32,17 +35,17 @@ export function AttentionTable({
         <div role="region" aria-label="Bảng bài cần xử lý" tabIndex={0} className="overflow-x-auto">
             <table
                 aria-label="Bài cần xử lý"
-                className="w-full min-w-[820px] border-collapse text-sm"
+                className="w-full min-w-[820px] border-collapse text-[13px]"
             >
                 <thead>
                     <tr>
                         {COLUMNS.map((column) => (
-                            <th key={column} scope="col" className={HEADER_CELL_CLASS}>
+                            <th key={column} scope="col" className={TABLE_HEADER_CLASS}>
                                 {column}
                             </th>
                         ))}
-                        <th scope="col" className={HEADER_CELL_CLASS}>
-                            <span className="sr-only">Thao tác</span>
+                        <th scope="col" className={`${TABLE_HEADER_CLASS} text-right`}>
+                            Hành động
                         </th>
                     </tr>
                 </thead>
@@ -83,25 +86,20 @@ export function AttentionTable({
                                     </span>
                                 </td>
                                 <td className={`${BODY_CELL_CLASS} whitespace-nowrap text-right`}>
-                                    <span className="inline-flex gap-2">
-                                        <Button
-                                            type="button"
-                                            size="sm"
-                                            variant="outline"
-                                            aria-label={`Xem bài nộp ${label}`}
+                                    <span className="inline-flex justify-end gap-1">
+                                        <IconAction
+                                            label={`Xem bài nộp ${label}`}
+                                            tooltip="Xem chi tiết"
+                                            icon={Eye}
                                             onClick={() => onOpen(submission.id)}
-                                        >
-                                            Xem
-                                        </Button>
-                                        <Button
-                                            type="button"
-                                            size="sm"
-                                            aria-label={`Chấm lại bài nộp ${label}`}
+                                        />
+                                        <IconAction
+                                            label={`Chấm lại bài nộp ${label}`}
+                                            tooltip="Chấm lại"
+                                            icon={RotateCcw}
                                             disabled={rejudgingId === submission.id}
                                             onClick={() => onRejudge(submission.id)}
-                                        >
-                                            Chấm lại
-                                        </Button>
+                                        />
                                     </span>
                                 </td>
                             </tr>

@@ -46,7 +46,7 @@ export function AuditFilterBar({ filters, onChange }: AuditFilterBarProps) {
         <div
             role="search"
             aria-label="Bộ lọc nhật ký"
-            className="flex flex-wrap items-center gap-2 rounded-lg border bg-card px-3.5 py-3"
+            className="flex flex-wrap items-center gap-2 border-b px-3.5 py-3"
         >
             {filters.user ? (
                 <span className="inline-flex h-8.5 items-center gap-1 rounded-full bg-surface-2 pr-1 pl-3 text-[13px] font-semibold">

@@ -1,16 +1,19 @@
+import { Eye } from "lucide-react";
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
+import { IconAction } from "@/components/shared/IconAction";
 import { DIALECT_LABELS } from "@/lib/dialect";
 import { formatNumber, formatRelativeTime } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
 import { useNow } from "@/lib/useNow";
+import { cn } from "@/lib/utils";
 
 import { problemLabel } from "../../submissions/labels";
 import type { AdminSubmission } from "../../submissions/types";
 import { BODY_CELL_CLASS, HEADER_CELL_CLASS } from "../users/table-cells";
 import { SubmissionResult } from "./SubmissionResult";
 
+const TABLE_HEADER_CLASS = cn(HEADER_CELL_CLASS, "text-sm");
 const COLUMNS = ["Lúc nộp", "Người nộp", "Bài", "Dialect", "Nguồn", "Kết quả", "Thời gian chạy"];
 
 interface SubmissionTableProps {
@@ -23,16 +26,19 @@ export function SubmissionTable({ submissions, onOpen }: SubmissionTableProps) {
 
     return (
         <div role="region" aria-label="Bảng bài nộp" tabIndex={0} className="overflow-x-auto">
-            <table aria-label="Bài nộp" className="w-full min-w-[920px] border-collapse text-sm">
+            <table
+                aria-label="Bài nộp"
+                className="w-full min-w-[920px] border-collapse text-[13px]"
+            >
                 <thead>
                     <tr>
                         {COLUMNS.map((column) => (
-                            <th key={column} scope="col" className={HEADER_CELL_CLASS}>
+                            <th key={column} scope="col" className={TABLE_HEADER_CLASS}>
                                 {column}
                             </th>
                         ))}
-                        <th scope="col" className={HEADER_CELL_CLASS}>
-                            <span className="sr-only">Thao tác</span>
+                        <th scope="col" className={`${TABLE_HEADER_CLASS} text-right`}>
+                            Hành động
                         </th>
                     </tr>
                 </thead>
@@ -77,15 +83,12 @@ export function SubmissionTable({ submissions, onOpen }: SubmissionTableProps) {
                                     : `${formatNumber(submission.runtimeMs)} ms`}
                             </td>
                             <td className={`${BODY_CELL_CLASS} text-right`}>
-                                <Button
-                                    type="button"
-                                    size="sm"
-                                    variant="outline"
-                                    aria-label={`Xem bài nộp của ${submission.username ?? "tài khoản đã xoá"} cho ${problemLabel(submission)}`}
+                                <IconAction
+                                    label={`Xem bài nộp của ${submission.username ?? "tài khoản đã xoá"} cho ${problemLabel(submission)}`}
+                                    tooltip="Xem chi tiết"
+                                    icon={Eye}
                                     onClick={() => onOpen(submission.id)}
-                                >
-                                    Xem
-                                </Button>
+                                />
                             </td>
                         </tr>
                     ))}
