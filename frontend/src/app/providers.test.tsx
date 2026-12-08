@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { Component } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -65,7 +65,7 @@ describe("AppProviders", () => {
             </AppProviders>,
         );
 
-        await vi.waitFor(() => expect(mockWorker.start).toHaveBeenCalledTimes(1));
+        await waitFor(() => expect(mockWorker.start).toHaveBeenCalledTimes(1));
         expect(screen.queryByText("Nội dung")).not.toBeInTheDocument();
 
         mockWorker.finishStarting();
@@ -114,7 +114,7 @@ describe("AppProviders", () => {
                 <p>Nội dung</p>
             </AppProviders>,
         );
-        await vi.waitFor(() => expect(mockWorker.start).toHaveBeenCalledTimes(2));
+        await waitFor(() => expect(mockWorker.start).toHaveBeenCalledTimes(2));
         mockWorker.finishStarting();
 
         expect(await screen.findByText("Nội dung")).toBeInTheDocument();

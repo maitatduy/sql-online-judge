@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -87,7 +87,7 @@ describe("MyProblems", () => {
         });
 
         const table = within(await screen.findByRole("table", { name: TABLE_NAME }));
-        await vi.waitFor(() => expect(titlesIn(table)).toEqual(["Lương trung vị mỗi phòng ban"]));
+        await waitFor(() => expect(titlesIn(table)).toEqual(["Lương trung vị mỗi phòng ban"]));
     });
 
     it("báo khi chưa có bài nào", async () => {

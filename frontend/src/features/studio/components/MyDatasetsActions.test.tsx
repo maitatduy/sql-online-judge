@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ToastProvider } from "@/components/shared/ToastProvider";
@@ -60,7 +60,7 @@ describe("MyDatasets - bộ lọc, phân trang và hành động", () => {
         });
 
         const table = within(await screen.findByRole("table", { name: TABLE_NAME }));
-        await vi.waitFor(() =>
+        await waitFor(() =>
             expect(namesIn(table)).toEqual(["Công ty", "Cửa hàng trực tuyến", "Trường học"]),
         );
     });
@@ -73,7 +73,7 @@ describe("MyDatasets - bộ lọc, phân trang và hành động", () => {
             target: { value: "50" },
         });
 
-        await vi.waitFor(() => expect(window.location.search).toBe("?size=50"));
+        await waitFor(() => expect(window.location.search).toBe("?size=50"));
     });
 
     it("xem chi tiết database gồm bảng, cột và bộ dữ liệu", async () => {
@@ -110,9 +110,7 @@ describe("MyDatasets - bộ lọc, phân trang và hành động", () => {
         fireEvent.click(dialog.getByRole("button", { name: "Xoá database" }));
 
         expect(await screen.findByText("Đã xoá database Công ty.")).toBeInTheDocument();
-        await vi.waitFor(() =>
-            expect(namesIn(table)).toEqual(["Trường học", "Cửa hàng trực tuyến"]),
-        );
+        await waitFor(() => expect(namesIn(table)).toEqual(["Trường học", "Cửa hàng trực tuyến"]));
     });
 
     it("báo rõ lý do khi database đang được bài dùng", async () => {

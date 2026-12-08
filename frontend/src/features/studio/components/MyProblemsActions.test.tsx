@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ToastProvider } from "@/components/shared/ToastProvider";
@@ -48,7 +48,7 @@ describe("MyProblems - bộ lọc, phân trang và hành động", () => {
         });
 
         const table = within(await screen.findByRole("table", { name: TABLE_NAME }));
-        await vi.waitFor(() =>
+        await waitFor(() =>
             expect(titlesIn(table)).toEqual([
                 "Chuỗi ngày hoạt động dài nhất",
                 "Tỉ lệ giữ chân theo cohort tháng",
@@ -66,7 +66,7 @@ describe("MyProblems - bộ lọc, phân trang và hành động", () => {
         });
 
         const table = within(await screen.findByRole("table", { name: TABLE_NAME }));
-        await vi.waitFor(() => expect(titlesIn(table)[0]).toBe("Cặp sinh viên cùng lớp"));
+        await waitFor(() => expect(titlesIn(table)[0]).toBe("Cặp sinh viên cùng lớp"));
         expect(window.location.search).toBe("?sort=title%2Casc");
     });
 
@@ -78,7 +78,7 @@ describe("MyProblems - bộ lọc, phân trang và hành động", () => {
             target: { value: "10" },
         });
 
-        await vi.waitFor(() => expect(window.location.search).toBe("?size=10"));
+        await waitFor(() => expect(window.location.search).toBe("?size=10"));
         expect(screen.getByRole("combobox", { name: "Số dòng mỗi trang" })).toHaveValue("10");
     });
 
@@ -136,7 +136,7 @@ describe("MyProblems - bộ lọc, phân trang và hành động", () => {
         fireEvent.click(dialog.getByRole("button", { name: "Xoá bài" }));
 
         expect(await screen.findByText("Đã xoá bài Phễu chuyển đổi 4 bước.")).toBeInTheDocument();
-        await vi.waitFor(() => expect(titlesIn(table)).not.toContain("Phễu chuyển đổi 4 bước"));
+        await waitFor(() => expect(titlesIn(table)).not.toContain("Phễu chuyển đổi 4 bước"));
         expect(screen.getByText("1-8 trong 8 bài")).toBeInTheDocument();
     });
 

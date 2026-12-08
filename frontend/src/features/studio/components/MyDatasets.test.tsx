@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -80,7 +80,7 @@ describe("MyDatasets", () => {
         });
 
         const table = await datasetTable();
-        await vi.waitFor(() => expect(namesIn(table)).toEqual(["Trường học"]));
+        await waitFor(() => expect(namesIn(table)).toEqual(["Trường học"]));
         expect(window.location.search).toBe("?q=truong");
     });
 
@@ -124,7 +124,7 @@ describe("MyDatasets", () => {
         expect(await screen.findByText("Đã tạo database Thư viện.")).toBeInTheDocument();
         expect(screen.queryByRole("dialog", { name: "Tạo database" })).not.toBeInTheDocument();
         const table = await datasetTable();
-        await vi.waitFor(() => expect(namesIn(table)[0]).toBe("Thư viện"));
+        await waitFor(() => expect(namesIn(table)[0]).toBe("Thư viện"));
         expect(screen.getByText("1-4 trong 4 database")).toBeInTheDocument();
     });
 

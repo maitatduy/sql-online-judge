@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { notFound } from "next/navigation";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -81,7 +81,7 @@ describe("ProfileView", () => {
     it("chuyển sang trang không tìm thấy khi không có người dùng", async () => {
         renderWithProviders(<ProfileView username="khong-co" />);
 
-        await vi.waitFor(() => expect(notFound).toHaveBeenCalled());
+        await waitFor(() => expect(notFound).toHaveBeenCalled());
     });
 
     it("báo lỗi kèm mã lỗi khi máy chủ lỗi, không coi là không tìm thấy", async () => {
