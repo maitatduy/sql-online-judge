@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { Pagination } from "@/components/shared/Pagination";
@@ -16,6 +17,7 @@ import { useUsersFilters } from "@/features/admin/hooks/useUsersFilters";
 import { usersHref } from "@/features/admin/users/search-params";
 import { ApiRequestError } from "@/lib/api-client";
 import { useCurrentUser } from "@/lib/useCurrentUser";
+import { ROUTES } from "@/lib/routes";
 
 import { BulkActionBar } from "./BulkActionBar";
 import { UserFilters } from "./UserFilters";
@@ -79,6 +81,9 @@ export function AdminUsers() {
 
     return (
         <main id={MAIN_CONTENT_ID} className="flex flex-col gap-4 px-4 pt-6 pb-10 md:px-7">
+            <Breadcrumb
+                items={[{ label: "Tổng quan", href: ROUTES.admin }, { label: "Người dùng" }]}
+            />
             <UsersHeader
                 filters={filters}
                 filteredCount={users?.totalItems ?? null}

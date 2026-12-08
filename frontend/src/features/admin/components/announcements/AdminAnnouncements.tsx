@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Megaphone } from "lucide-react";
 import { useState } from "react";
 
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { Skeleton } from "@/components/shared/Skeleton";
@@ -14,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { ApiRequestError } from "@/lib/api-client";
 import { formatNumber, formatRelativeTime } from "@/lib/format";
 import { useNow } from "@/lib/useNow";
+import { ROUTES } from "@/lib/routes";
 
 import { announcementApi } from "../../announcements/api";
 
@@ -48,7 +50,13 @@ export function AdminAnnouncements() {
 
     return (
         <main id={MAIN_CONTENT_ID} className="flex flex-col gap-5 px-4 pt-6 pb-10 md:px-7">
-            <h1 className="text-[24px] font-extrabold tracking-[-0.02em]">Thông báo hệ thống</h1>
+            <Breadcrumb
+                items={[
+                    { label: "Tổng quan", href: ROUTES.admin },
+                    { label: "Thông báo hệ thống" },
+                ]}
+            />
+            <h1 className="text-[26px] font-extrabold">Thông báo hệ thống</h1>
             <form
                 className="flex flex-col gap-3 rounded-lg border bg-card p-5"
                 onSubmit={(event) => {

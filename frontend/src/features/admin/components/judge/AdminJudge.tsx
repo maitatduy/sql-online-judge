@@ -3,12 +3,14 @@
 import { CircleCheck } from "lucide-react";
 import { useState } from "react";
 
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { Skeleton } from "@/components/shared/Skeleton";
 import { MAIN_CONTENT_ID } from "@/components/shared/SkipLink";
 import { useToast } from "@/components/shared/ToastProvider";
 import { ApiRequestError } from "@/lib/api-client";
+import { ROUTES } from "@/lib/routes";
 
 import { useJudgeAttention, useJudgeQueue, useRejudgeSubmission } from "../../hooks/useAdminJudge";
 import { StaleDataNotice } from "../StaleDataNotice";
@@ -34,6 +36,9 @@ export function AdminJudge() {
 
     return (
         <main id={MAIN_CONTENT_ID} className="flex flex-col gap-4 px-4 pt-6 pb-10 md:px-7">
+            <Breadcrumb
+                items={[{ label: "Tổng quan", href: ROUTES.admin }, { label: "Máy chấm" }]}
+            />
             <h1 className="text-[26px] font-extrabold">Máy chấm</h1>
             {queue.isRefetchError || attention.isRefetchError ? (
                 <StaleDataNotice

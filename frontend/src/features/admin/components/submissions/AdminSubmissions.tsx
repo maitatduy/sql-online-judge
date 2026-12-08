@@ -3,12 +3,14 @@
 import { ListChecks, Search } from "lucide-react";
 import { useState } from "react";
 
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { Pagination } from "@/components/shared/Pagination";
 import { MAIN_CONTENT_ID } from "@/components/shared/SkipLink";
 import { Button } from "@/components/ui/button";
 import { ApiRequestError } from "@/lib/api-client";
+import { ROUTES } from "@/lib/routes";
 
 import { useAdminSubmissions, useSubmissionFilters } from "../../hooks/useAdminSubmissions";
 import { hasActiveSubmissionFilter, submissionsHref } from "../../submissions/search-params";
@@ -28,6 +30,9 @@ export function AdminSubmissions() {
 
     return (
         <main id={MAIN_CONTENT_ID} className="flex flex-col gap-4 px-4 pt-6 pb-10 md:px-7">
+            <Breadcrumb
+                items={[{ label: "Tổng quan", href: ROUTES.admin }, { label: "Bài nộp" }]}
+            />
             <h1 className="text-[26px] font-extrabold">Bài nộp</h1>
             {isRefetchError ? <StaleDataNotice updatedAtMs={dataUpdatedAt} /> : null}
             <section

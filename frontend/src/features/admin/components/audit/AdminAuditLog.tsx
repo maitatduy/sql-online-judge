@@ -4,6 +4,7 @@ import { ScrollText } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { Pagination } from "@/components/shared/Pagination";
@@ -15,6 +16,7 @@ import { useAuditFilters } from "@/features/admin/hooks/useAuditFilters";
 import { useAuditLog } from "@/features/admin/hooks/useAuditLog";
 import { ApiRequestError } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
+import { ROUTES } from "@/lib/routes";
 
 import { AuditFilterBar } from "./AuditFilterBar";
 import { AuditLogHeader } from "./AuditLogHeader";
@@ -37,6 +39,9 @@ export function AdminAuditLog() {
 
     return (
         <main id={MAIN_CONTENT_ID} className="flex flex-col gap-4 px-4 pt-6 pb-10 md:px-7">
+            <Breadcrumb
+                items={[{ label: "Tổng quan", href: ROUTES.admin }, { label: "Nhật ký thao tác" }]}
+            />
             <AuditLogHeader filters={filters} />
             {isRefetchError ? <StaleDataNotice updatedAtMs={dataUpdatedAt} /> : null}
             <AuditFilterBar filters={filters} onChange={changeFilters} />
