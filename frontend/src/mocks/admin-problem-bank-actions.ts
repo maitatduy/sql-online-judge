@@ -1,6 +1,7 @@
 import { delay, http, HttpResponse, type RequestHandler } from "msw";
 
 import type { QuickEditValues } from "@/features/admin/problem-bank/schemas";
+import { MAX_EDITORIAL_LENGTH } from "@/features/admin/solutions/api";
 
 import { toBankProblem } from "./admin-problem-bank";
 import { validationFailed } from "./admin-user-errors";
@@ -132,5 +133,29 @@ export const adminProblemBankActionHandlers: RequestHandler[] = [
             String(params.problemId),
             (problem) => inContest(problem) ?? { ...problem, deletedAt: new Date().toISOString() },
         );
+    }),
+
+    http.get("*/api/admin/problems/:problemId/editorial", async ({ params }) => {
+        await delay();
+        const problem = publishedProblem(String(params.problemId));
+        if (!problem) {
+            return apiError(404, "PROBLEM_NOT_FOUND", "Không tìm thấy bài tập");
+        }
+        return HttpResponse.json({ editorialMarkdown: problem.editorialMarkdown ?? null });
+    }),
+
+    http.put("*/api/admin/problems/:problemId/editorial", async ({ params, request }) => {
+        await delay();
+        const { editorialMarkdown } = (await request.json()) as { editorialMarkdown: string };
+        if (editorialMarkdown.length > MAX_EDITORIAL_LENGTH) {
+            return validationFailed({
+                field: "editorialMarkdown",
+                message: "Lời giải tối đa 50 KB",
+            });
+        }
+        return applyChange(String(params.problemId), (problem) => ({
+            ...problem,
+            editorialMarkdown: editorialMarkdown.trim() ? editorialMarkdown : undefined,
+        }));
     }),
 ];

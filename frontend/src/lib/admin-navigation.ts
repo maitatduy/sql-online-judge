@@ -44,6 +44,7 @@ export const ADMIN_ROUTES = {
     reports: `${ROUTES.admin}/reports`,
     messages: `${ROUTES.admin}/messages`,
     problemReviews: `${ROUTES.admin}/problem-reviews`,
+    solutions: `${ROUTES.admin}/solutions`,
     courseReviews: `${ROUTES.admin}/course-reviews`,
     contests: `${ROUTES.admin}/contests`,
     contest: (contestId: string) => `${ROUTES.admin}/contests/${encodeURIComponent(contestId)}`,
@@ -86,7 +87,7 @@ export const ADMIN_NAVIGATION_GROUPS: AdminNavigationGroup[] = [
                 icon: ClipboardCheck,
                 indicator: "problemReviews",
             },
-            { label: "Lời giải chính thức", href: `${ROUTES.admin}/solutions`, icon: Lightbulb },
+            { label: "Lời giải chính thức", href: ADMIN_ROUTES.solutions, icon: Lightbulb },
             {
                 label: "Duyệt khoá học",
                 href: ADMIN_ROUTES.courseReviews,

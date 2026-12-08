@@ -67,6 +67,7 @@ export function toBankProblem(problem: StoredProblem): BankProblem {
         submissionCount,
         acceptedCount,
         acceptanceRate: acceptanceRate(submissionCount, acceptedCount),
+        hasEditorial: Boolean(problem.editorialMarkdown?.trim()),
     };
 }
 
@@ -115,6 +116,7 @@ export const adminProblemBankHandlers: RequestHandler[] = [
         const visibilities = params.get("visibility")?.split(",") ?? [];
         const difficulty = params.get("difficulty");
         const tag = params.get("tag");
+        const hasEditorial = params.get("hasEditorial");
         const keyword = params.get("q")?.trim() ?? "";
         const page = Number(params.get("page") ?? 1);
         const size = Number(params.get("size") ?? DEFAULT_PAGE_SIZE);
@@ -129,6 +131,7 @@ export const adminProblemBankHandlers: RequestHandler[] = [
             )
             .filter((problem) => !difficulty || problem.difficulty === difficulty)
             .filter((problem) => !tag || problem.tags.some((candidate) => candidate.slug === tag))
+            .filter((problem) => !hasEditorial || String(problem.hasEditorial) === hasEditorial)
             .filter((problem) => matchesKeyword(problem, keyword))
             .sort((first, second) =>
                 byNumber

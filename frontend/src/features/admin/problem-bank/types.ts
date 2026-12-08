@@ -13,6 +13,7 @@ export interface BankProblem extends ReviewProblemSummary {
     submissionCount: number;
     acceptedCount: number;
     acceptanceRate: number;
+    hasEditorial: boolean;
 }
 
 export type BankProblemPage = Page<BankProblem>;
