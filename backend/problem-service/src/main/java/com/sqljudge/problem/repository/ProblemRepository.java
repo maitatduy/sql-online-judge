@@ -89,6 +89,9 @@ public interface ProblemRepository extends JpaRepository<Problem, UUID> {
                     WHERE tagged = p AND t.slug = :tag))
               AND (:titlePattern IS NULL OR LOWER(p.title) LIKE :titlePattern ESCAPE '!'
                     OR p.number = :number)
+              AND (:hasEditorial IS NULL
+                    OR (:hasEditorial = TRUE AND TRIM(COALESCE(p.editorialMarkdown, '')) <> '')
+                    OR (:hasEditorial = FALSE AND TRIM(COALESCE(p.editorialMarkdown, '')) = ''))
             """;
 
     String LISTED_PROBLEMS =
@@ -182,7 +185,9 @@ public interface ProblemRepository extends JpaRepository<Problem, UUID> {
             value =
                     "SELECT new com.sqljudge.problem.repository.AdminProblemRow(p.id, p.number,"
                             + " p.slug, p.title, p.status, p.visibility, p.difficulty, p.authorId,"
-                            + " p.updatedAt, s.submissionCount, s.acceptedCount) "
+                            + " p.updatedAt, s.submissionCount, s.acceptedCount,"
+                            + " CASE WHEN TRIM(COALESCE(p.editorialMarkdown, '')) <> ''"
+                            + " THEN TRUE ELSE FALSE END) "
                             + ADMIN_PROBLEMS,
             countQuery = "SELECT COUNT(p) " + ADMIN_PROBLEMS)
     Page<AdminProblemRow> findForAdmin(
@@ -193,6 +198,7 @@ public interface ProblemRepository extends JpaRepository<Problem, UUID> {
             @Param("tag") String tag,
             @Param("titlePattern") String titlePattern,
             @Param("number") Integer number,
+            @Param("hasEditorial") Boolean hasEditorial,
             Pageable pageable);
 
     @Query(

@@ -183,6 +183,35 @@ class AdminProblemManageApiIntegrationTest extends ContainerSupport {
     }
 
     @Test
+    @DisplayName("Admin xem và sửa lời giải chính thức, để trống là gỡ lời giải")
+    void editorial_readUpdateAndClear() {
+        assertThat(editorialOf(send(HttpMethod.GET, "/editorial", null, ADMIN))).isNull();
+
+        assertThat(putEditorial("## Ý tưởng", ADMIN).getStatusCode())
+                .isEqualTo(HttpStatus.NO_CONTENT);
+        assertThat(column("editorial_markdown")).isEqualTo("## Ý tưởng");
+        assertThat(editorialOf(send(HttpMethod.GET, "/editorial", null, ADMIN)))
+                .isEqualTo("## Ý tưởng");
+
+        assertThat(putEditorial("  ", ADMIN).getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        assertThat(column("editorial_markdown")).isNull();
+    }
+
+    @Test
+    @DisplayName("Lời giải quá 50 KB trả 400, không phải ADMIN nhận 403, bài không tồn tại trả 404")
+    void editorial_validatesAndRequiresAdmin() {
+        assertThat(putEditorial("a".repeat(51_201), ADMIN).getStatusCode())
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(send(HttpMethod.GET, "/editorial", null, SETTER).getStatusCode())
+                .isEqualTo(HttpStatus.FORBIDDEN);
+        assertThat(putEditorial("x", SETTER).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        problemId = UUID.randomUUID();
+        assertThat(send(HttpMethod.GET, "/editorial", null, ADMIN).getStatusCode())
+                .isEqualTo(HttpStatus.NOT_FOUND);
+        assertThat(putEditorial("x", ADMIN).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
     @DisplayName("Không phải ADMIN nhận 403, bài không tồn tại trả 404")
     void actions_requireAdminAndExistingProblem() {
         assertThat(send(HttpMethod.POST, "/hide", null, SETTER).getStatusCode())
@@ -192,6 +221,18 @@ class AdminProblemManageApiIntegrationTest extends ContainerSupport {
         problemId = UUID.randomUUID();
         assertThat(send(HttpMethod.POST, "/hide", null, ADMIN).getStatusCode())
                 .isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    private ResponseEntity<String> putEditorial(String markdown, String token) {
+        return send(
+                HttpMethod.PUT,
+                "/editorial",
+                "{\"editorialMarkdown\": \"" + markdown + "\"}",
+                token);
+    }
+
+    private static String editorialOf(ResponseEntity<String> response) {
+        return JsonPath.parse(response.getBody()).read("$.editorialMarkdown", String.class);
     }
 
     private ResponseEntity<String> transfer(String username) {

@@ -53,6 +53,7 @@ public class AdminProblemQueryService {
                         search.tag(),
                         LikePatterns.containingIgnoreCase(keyword),
                         PROBLEM_NUMBER.matcher(keyword).matches() ? Integer.valueOf(keyword) : null,
+                        search.hasEditorial(),
                         PageRequest.of(page - 1, size, sort));
         Map<UUID, List<TagResponse>> tags = tagsOf(rows.getContent());
         Map<UUID, String> authors = authorNamesOf(rows.getContent());

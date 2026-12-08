@@ -11,4 +11,5 @@ public record AdminProblemSearch(
         Difficulty difficulty,
         String tag,
         String keyword,
-        String sort) {}
+        String sort,
+        Boolean hasEditorial) {}

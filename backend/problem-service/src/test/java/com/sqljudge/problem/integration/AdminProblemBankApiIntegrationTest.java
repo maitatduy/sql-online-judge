@@ -84,6 +84,8 @@ class AdminProblemBankApiIntegrationTest extends ContainerSupport {
                 published(
                         3, "top-three-products", "Top 3 sản phẩm mỗi tháng", Difficulty.HARD, cte);
         topProducts.setVisibility(ProblemVisibility.CONTEST_ONLY);
+        topProducts.setEditorialMarkdown("  ");
+        highestSalary.setEditorialMarkdown("Dùng window function");
         Problem hidden = published(4, "hidden-problem", "Bài đang ẩn", Difficulty.EASY, join);
         hidden.setVisibility(ProblemVisibility.HIDDEN);
         Problem draft = published(5, "draft-problem", "Bài nháp", Difficulty.EASY, join);
@@ -155,6 +157,17 @@ class AdminProblemBankApiIntegrationTest extends ContainerSupport {
         assertThat(numbers("&tag=cte")).containsExactly(3);
         assertThat(numbers("&q=lương")).containsExactly(2);
         assertThat(numbers("&q=3")).containsExactly(3);
+    }
+
+    @Test
+    @DisplayName("Mỗi bài cho biết đã có lời giải chưa; lọc được bài có và chưa có lời giải")
+    void bank_flagsAndFiltersEditorial() {
+        DocumentContext page = JsonPath.parse(get(BANK, ADMIN).getBody());
+
+        assertThat(page.read("$.items[*].hasEditorial", List.class))
+                .containsExactly(false, true, false, false);
+        assertThat(numbers("&hasEditorial=true")).containsExactly(2);
+        assertThat(numbers("&hasEditorial=false")).containsExactly(1, 3, 4);
     }
 
     @Test

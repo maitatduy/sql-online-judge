@@ -4,6 +4,7 @@ import com.sqljudge.common.error.ErrorCode;
 import com.sqljudge.common.exception.BusinessRuleException;
 import com.sqljudge.common.exception.NotFoundException;
 import com.sqljudge.problem.dto.request.QuickEditProblemRequest;
+import com.sqljudge.problem.dto.response.AdminEditorialResponse;
 import com.sqljudge.problem.entity.Difficulty;
 import com.sqljudge.problem.entity.Problem;
 import com.sqljudge.problem.entity.ProblemStatus;
@@ -37,6 +38,19 @@ public class AdminProblemCommandService {
         problem.setTags(new HashSet<>(existingTags(request.tagSlugs())));
         evictAfterCommit(problem);
         log.info("admin_problem_edited problemId={}", problemId);
+    }
+
+    @Transactional(readOnly = true)
+    public AdminEditorialResponse editorial(UUID problemId) {
+        return new AdminEditorialResponse(published(problemId).getEditorialMarkdown());
+    }
+
+    @Transactional
+    public void updateEditorial(UUID problemId, String editorialMarkdown) {
+        Problem problem = published(problemId);
+        boolean isBlank = editorialMarkdown == null || editorialMarkdown.isBlank();
+        problem.setEditorialMarkdown(isBlank ? null : editorialMarkdown);
+        log.info("admin_problem_editorial_updated problemId={}", problemId);
     }
 
     @Transactional
