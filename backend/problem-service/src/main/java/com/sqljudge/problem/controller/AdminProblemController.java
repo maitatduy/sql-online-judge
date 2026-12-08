@@ -53,6 +53,7 @@ public class AdminProblemController {
             @RequestParam(required = false) List<ProblemVisibility> visibility,
             @RequestParam(required = false) Difficulty difficulty,
             @RequestParam(required = false) String tag,
+            @RequestParam(required = false) Boolean hasEditorial,
             @RequestParam(required = false)
                     @Size(max = MAX_KEYWORD_LENGTH, message = "Tối đa 200 ký tự") String q,
             @RequestParam(defaultValue = "updatedAt")
@@ -64,7 +65,9 @@ public class AdminProblemController {
             @RequestParam(defaultValue = "20")
                     @Min(value = 1, message = "Phải từ 1 đến 100") @Max(value = MAX_PAGE_SIZE, message = "Phải từ 1 đến 100") int size) {
         return adminProblemQueryService.list(
-                new AdminProblemSearch(status, visibility, difficulty, tag, q, sort), page, size);
+                new AdminProblemSearch(status, visibility, difficulty, tag, q, sort, hasEditorial),
+                page,
+                size);
     }
 
     @GetMapping("/summary")

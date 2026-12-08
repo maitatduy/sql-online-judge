@@ -23,7 +23,8 @@ public record AdminProblemSummaryResponse(
         List<TagResponse> tags,
         long submissionCount,
         long acceptedCount,
-        double acceptanceRate) {
+        double acceptanceRate,
+        boolean hasEditorial) {
 
     public static AdminProblemSummaryResponse from(
             AdminProblemRow row, List<TagResponse> tags, String authorUsername) {
@@ -43,6 +44,7 @@ public record AdminProblemSummaryResponse(
                 tags,
                 submissions,
                 accepted,
-                ProblemStats.acceptanceRate(submissions, accepted));
+                ProblemStats.acceptanceRate(submissions, accepted),
+                row.hasEditorial());
     }
 }

@@ -17,4 +17,5 @@ public record AdminProblemRow(
         UUID authorId,
         Instant updatedAt,
         Long submissionCount,
-        Long acceptedCount) {}
+        Long acceptedCount,
+        boolean hasEditorial) {}
