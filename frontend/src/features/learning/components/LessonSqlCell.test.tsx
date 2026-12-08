@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -69,7 +69,7 @@ describe("LessonSqlCell", () => {
         fireEvent.click(dialects.getByRole("radio", { name: "MySQL" }));
         fireEvent.click(screen.getByRole("button", { name: "Chạy" }));
 
-        await vi.waitFor(() => expect(requestedDialect).toBe("MYSQL"));
+        await waitFor(() => expect(requestedDialect).toBe("MYSQL"));
         expect(dialects.getByRole("radio", { name: "SQLite" })).toBeInTheDocument();
     });
 

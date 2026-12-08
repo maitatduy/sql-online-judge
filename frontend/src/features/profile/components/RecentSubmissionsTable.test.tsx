@@ -1,6 +1,6 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { BROKEN_PROFILE_USER_ID, MINH_ANH_PROFILE, NEWBIE_PROFILE } from "@/mocks/profile-fixtures";
 import { server } from "@/mocks/server";
@@ -88,10 +88,10 @@ describe("RecentSubmissionsTable", () => {
         expect(within(table).getAllByRole("row")).toHaveLength(6);
 
         fireEvent.click(screen.getByRole("button", { name: "Xem thêm" }));
-        await vi.waitFor(() => expect(within(table).getAllByRole("row")).toHaveLength(11));
+        await waitFor(() => expect(within(table).getAllByRole("row")).toHaveLength(11));
 
         fireEvent.click(screen.getByRole("button", { name: "Xem thêm" }));
-        await vi.waitFor(() => expect(within(table).getAllByRole("row")).toHaveLength(13));
+        await waitFor(() => expect(within(table).getAllByRole("row")).toHaveLength(13));
 
         expect(screen.queryByRole("button", { name: "Xem thêm" })).not.toBeInTheDocument();
     });

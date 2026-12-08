@@ -12,6 +12,20 @@ const compat = new FlatCompat({
 const eslintConfig = [
     ...compat.extends("next/core-web-vitals", "next/typescript"),
     {
+        files: ["**/*.test.ts", "**/*.test.tsx"],
+        rules: {
+            "no-restricted-syntax": [
+                "error",
+                {
+                    selector:
+                        "CallExpression[callee.object.name='vi'][callee.property.name='waitFor']",
+                    message:
+                        "Dùng waitFor của @testing-library/react để theo asyncUtilTimeout trong vitest.setup.ts.",
+                },
+            ],
+        },
+    },
+    {
         ignores: [
             "node_modules/**",
             ".next/**",

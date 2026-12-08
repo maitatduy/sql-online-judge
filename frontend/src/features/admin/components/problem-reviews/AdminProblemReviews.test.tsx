@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -100,7 +100,7 @@ describe("trang duyệt bài tập", () => {
         const detail = await openPendingProblem();
 
         const approve = await detail.findByRole("button", { name: "Duyệt và xuất bản" });
-        await vi.waitFor(() => expect(approve).toBeEnabled());
+        await waitFor(() => expect(approve).toBeEnabled());
         fireEvent.click(approve);
 
         expect(await screen.findByText(`Đã xuất bản bài ${PENDING_TITLE}.`)).toBeInTheDocument();
@@ -113,7 +113,7 @@ describe("trang duyệt bài tập", () => {
         const detail = await openPendingProblem();
 
         const approve = await detail.findByRole("button", { name: "Duyệt cho contest" });
-        await vi.waitFor(() => expect(approve).toBeEnabled());
+        await waitFor(() => expect(approve).toBeEnabled());
         fireEvent.click(approve);
 
         expect(

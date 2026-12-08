@@ -1,6 +1,6 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { MINH_ANH_PROFILE } from "@/mocks/profile-fixtures";
 import { server } from "@/mocks/server";
@@ -67,7 +67,7 @@ describe("RecentSubmissionsTable - xem thêm bị lỗi", () => {
 
         fireEvent.click(screen.getByRole("button", { name: "Xem thêm" }));
 
-        await vi.waitFor(() => expect(within(table).getAllByRole("row")).toHaveLength(11));
+        await waitFor(() => expect(within(table).getAllByRole("row")).toHaveLength(11));
         expect(screen.queryByRole("alert")).not.toBeInTheDocument();
         expect(requestedCursors).toEqual([null, "5", "5"]);
         server.events.removeAllListeners();
