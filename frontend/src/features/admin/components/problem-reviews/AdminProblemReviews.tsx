@@ -2,8 +2,10 @@
 
 import { useSearchParams } from "next/navigation";
 
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { MAIN_CONTENT_ID } from "@/components/shared/SkipLink";
+import { ROUTES } from "@/lib/routes";
 
 import {
     readReviewSelection,
@@ -23,8 +25,11 @@ export function AdminProblemReviews() {
 
     return (
         <main id={MAIN_CONTENT_ID} className="flex flex-col gap-4 px-4 pt-6 pb-10 md:px-7">
+            <Breadcrumb
+                items={[{ label: "Tổng quan", href: ROUTES.admin }, { label: "Duyệt bài tập" }]}
+            />
             <div>
-                <h1 className="text-[22px] font-extrabold tracking-[-0.02em]">Duyệt bài tập</h1>
+                <h1 className="text-[26px] font-extrabold">Duyệt bài tập</h1>
                 <p className="mt-1 text-[13px] text-muted-foreground">
                     Bài do người ra đề gửi lên cần được duyệt trước khi xuất bản.
                 </p>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { Pagination } from "@/components/shared/Pagination";
@@ -46,7 +47,10 @@ export function AdminAi() {
 
     return (
         <main id={MAIN_CONTENT_ID} className="flex flex-col gap-5 px-4 pt-6 pb-10 md:px-7">
-            <h1 className="text-[24px] font-extrabold tracking-[-0.02em]">Trợ lý AI</h1>
+            <Breadcrumb
+                items={[{ label: "Tổng quan", href: ROUTES.admin }, { label: "Trợ lý AI" }]}
+            />
+            <h1 className="text-[26px] font-extrabold">Trợ lý AI</h1>
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {summary.data ? (
                     <>

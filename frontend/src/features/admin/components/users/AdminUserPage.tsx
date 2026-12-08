@@ -3,6 +3,7 @@
 import { UserX } from "lucide-react";
 import Link from "next/link";
 
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { Skeleton } from "@/components/shared/Skeleton";
@@ -26,12 +27,13 @@ export function AdminUserPage({ username }: AdminUserPageProps) {
 
     return (
         <main id={MAIN_CONTENT_ID} className="flex flex-col gap-4 px-4 pt-6 pb-10 md:px-7">
-            <nav aria-label="Đường dẫn" className="text-[13px] text-muted-foreground">
-                <Link href={ROUTES.adminUsers} className="hover:text-foreground">
-                    Người dùng
-                </Link>
-                {` / ${username}`}
-            </nav>
+            <Breadcrumb
+                items={[
+                    { label: "Tổng quan", href: ROUTES.admin },
+                    { label: "Người dùng", href: ROUTES.adminUsers },
+                    { label: username },
+                ]}
+            />
             {isPending ? (
                 <div
                     role="status"

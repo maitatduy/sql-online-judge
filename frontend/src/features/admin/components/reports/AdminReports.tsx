@@ -2,9 +2,11 @@
 
 import { useSearchParams } from "next/navigation";
 
+import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { MAIN_CONTENT_ID } from "@/components/shared/SkipLink";
 import { cn } from "@/lib/utils";
+import { ROUTES } from "@/lib/routes";
 
 import { REPORT_STATUS_LABELS, REPORT_STATUSES } from "../../reports/labels";
 import {
@@ -24,7 +26,10 @@ export function AdminReports() {
 
     return (
         <main id={MAIN_CONTENT_ID} className="flex flex-col gap-4 px-4 pt-6 pb-10 md:px-7">
-            <h1 className="text-[24px] font-extrabold tracking-[-0.02em]">Báo cáo vi phạm</h1>
+            <Breadcrumb
+                items={[{ label: "Tổng quan", href: ROUTES.admin }, { label: "Báo cáo vi phạm" }]}
+            />
+            <h1 className="text-[26px] font-extrabold">Báo cáo vi phạm</h1>
             <div
                 role="group"
                 aria-label="Lọc theo trạng thái"
