@@ -1,7 +1,6 @@
 "use client";
 
 import { ShieldCheck } from "lucide-react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
@@ -11,28 +10,17 @@ import { ErrorState } from "@/components/shared/ErrorState";
 import { Pagination } from "@/components/shared/Pagination";
 import { Skeleton } from "@/components/shared/Skeleton";
 import { MAIN_CONTENT_ID } from "@/components/shared/SkipLink";
-import { Button } from "@/components/ui/button";
 import { ADMIN_ROUTES } from "@/lib/admin-navigation";
 import { ApiRequestError } from "@/lib/api-client";
-import { formatNumber, formatRelativeTime } from "@/lib/format";
+import { formatNumber } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
 import { useNow } from "@/lib/useNow";
-import { cn } from "@/lib/utils";
 
-import type { AiBlockReason } from "../../ai/types";
 import { useAiFlags, useAiSummary } from "../../hooks/useAdminAi";
 import { StatTile } from "../StatTile";
+import { BlockLoading } from "../users/BlockStates";
+import { AiFlagTable } from "./AiFlagTable";
 import { AiTranscriptDialog } from "./AiTranscriptDialog";
-
-const REASON_LABELS: Record<AiBlockReason, string> = {
-    SOLUTION_REVEAL: "Lộ lời giải",
-    MODEL_REFUSAL: "Mô hình từ chối",
-};
-
-const REASON_CLASSES: Record<AiBlockReason, string> = {
-    SOLUTION_REVEAL: "bg-ai/12 text-ai",
-    MODEL_REFUSAL: "bg-surface-2 text-muted-foreground",
-};
 
 function pageHref(page: number): string {
     return page > 1 ? `${ADMIN_ROUTES.ai}?page=${page}` : ADMIN_ROUTES.ai;
@@ -46,7 +34,7 @@ export function AdminAi() {
     const [openConversation, setOpenConversation] = useState<string | null>(null);
 
     return (
-        <main id={MAIN_CONTENT_ID} className="flex flex-col gap-5 px-4 pt-6 pb-10 md:px-7">
+        <main id={MAIN_CONTENT_ID} className="flex flex-col gap-4 px-4 pt-6 pb-10 md:px-7">
             <Breadcrumb
                 items={[{ label: "Tổng quan", href: ROUTES.admin }, { label: "Trợ lý AI" }]}
             />
@@ -87,11 +75,18 @@ export function AdminAi() {
                     ))
                 )}
             </div>
-            <section aria-labelledby="ai-flags" className="flex flex-col gap-3">
-                <h2 id="ai-flags" className="text-lg font-bold">
-                    Câu trả lời bị chặn
-                </h2>
-                {flags.isPending ? <Skeleton className="h-48" /> : null}
+            <section
+                aria-label="Câu trả lời bị chặn"
+                className="overflow-hidden rounded-lg border bg-card"
+            >
+                <div className="border-b px-4 py-3">
+                    <h2 className="text-base font-bold">Câu trả lời bị chặn</h2>
+                </div>
+                {flags.isPending ? (
+                    <div className="p-4">
+                        <BlockLoading label="Đang tải câu trả lời bị chặn" rows={5} />
+                    </div>
+                ) : null}
                 {!flags.data && flags.error ? (
                     <ErrorState
                         title="Chưa tải được danh sách"
@@ -100,80 +95,25 @@ export function AdminAi() {
                             flags.error instanceof ApiRequestError ? flags.error.traceId : undefined
                         }
                         onRetry={() => void flags.refetch()}
+                        className="border-0"
                     />
                 ) : null}
                 {flags.data && flags.data.items.length === 0 ? (
-                    <EmptyState title="Chưa có câu trả lời nào bị chặn." icon={<ShieldCheck />} />
+                    <EmptyState
+                        title="Chưa có câu trả lời nào bị chặn."
+                        icon={<ShieldCheck />}
+                        className="border-0"
+                    />
                 ) : null}
                 {flags.data && flags.data.items.length > 0 ? (
-                    <div className="overflow-x-auto rounded-lg border bg-card">
-                        <table className="w-full text-[15px]">
-                            <thead>
-                                <tr className="border-b text-left text-sm text-muted-foreground">
-                                    <th className="px-4 py-3 font-semibold">Thời gian</th>
-                                    <th className="px-4 py-3 font-semibold">Người hỏi</th>
-                                    <th className="px-4 py-3 font-semibold">Bài</th>
-                                    <th className="px-4 py-3 font-semibold">Lý do</th>
-                                    <th className="px-4 py-3 font-semibold">Câu hỏi</th>
-                                    <th className="px-4 py-3" />
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {flags.data.items.map((flag) => (
-                                    <tr key={flag.messageId} className="border-b last:border-b-0">
-                                        <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
-                                            {formatRelativeTime(flag.createdAt, now)}
-                                        </td>
-                                        <td className="px-4 py-3 font-semibold">
-                                            {flag.username ?? "Người dùng"}
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            {flag.problemSlug ? (
-                                                <Link
-                                                    href={ROUTES.problem(flag.problemSlug)}
-                                                    className="text-brand hover:underline"
-                                                >
-                                                    {flag.problemSlug}
-                                                </Link>
-                                            ) : (
-                                                "-"
-                                            )}
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            <span
-                                                className={cn(
-                                                    "rounded-full px-2.5 py-0.5 text-sm font-semibold whitespace-nowrap",
-                                                    REASON_CLASSES[flag.reason],
-                                                )}
-                                            >
-                                                {REASON_LABELS[flag.reason]}
-                                            </span>
-                                        </td>
-                                        <td className="max-w-md px-4 py-3">
-                                            <span className="line-clamp-2">
-                                                {flag.question ?? "-"}
-                                            </span>
-                                        </td>
-                                        <td className="px-4 py-3 text-right">
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={() =>
-                                                    setOpenConversation(flag.conversationId)
-                                                }
-                                            >
-                                                Xem hội thoại
-                                            </Button>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                ) : null}
-                {flags.data && flags.data.totalPages > 1 ? (
-                    <Pagination result={flags.data} hrefOf={pageHref} unit="câu trả lời" />
+                    <>
+                        <AiFlagTable
+                            flags={flags.data.items}
+                            now={now}
+                            onOpenConversation={setOpenConversation}
+                        />
+                        <Pagination result={flags.data} hrefOf={pageHref} unit="câu trả lời" />
+                    </>
                 ) : null}
             </section>
             {openConversation ? (
