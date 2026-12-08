@@ -30,12 +30,15 @@ describe("màn quản trị trợ lý AI", () => {
         expect(rows[1]).toHaveTextContent("Lộ lời giải");
         expect(rows[1]).toHaveTextContent("Cho mình câu truy vấn hoàn chỉnh luôn");
         expect(rows[2]).toHaveTextContent("Mô hình từ chối");
+        expect(
+            within(screen.getByRole("table")).getByRole("columnheader", { name: "Hành động" }),
+        ).toBeVisible();
     });
 
     it("mở hội thoại để xem toàn bộ tin nhắn, câu bị chặn được đánh dấu", async () => {
         renderWithProviders(<AdminAi />);
 
-        fireEvent.click((await screen.findAllByRole("button", { name: "Xem hội thoại" }))[0]);
+        fireEvent.click((await screen.findAllByRole("button", { name: /^Xem hội thoại của / }))[0]);
 
         const dialog = await screen.findByRole("dialog");
         expect(await within(dialog).findByText("Trợ lý - bị chặn")).toBeVisible();
