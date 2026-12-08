@@ -3,32 +3,49 @@ import { ADMIN_ROUTES } from "@/lib/admin-navigation";
 import { REPORT_STATUSES } from "./labels";
 import type { ReportCaseKey, ReportStatus, ReportTarget } from "./types";
 
-const TARGETS: readonly ReportTarget[] = ["POST", "COMMENT", "USER"];
+export const REPORT_TARGETS: readonly ReportTarget[] = ["POST", "COMMENT", "USER"];
 
-export interface ReportSelection {
+export interface ReportFilters {
     status: ReportStatus;
-    selected: ReportCaseKey | null;
+    targetType: ReportTarget | null;
+    page: number;
 }
 
-export function readReportSelection(params: URLSearchParams): ReportSelection {
+export const NO_REPORT_FILTERS: ReportFilters = { status: "OPEN", targetType: null, page: 1 };
+
+export function readReportFilters(params: URLSearchParams): ReportFilters {
     const status = REPORT_STATUSES.find((candidate) => candidate === params.get("status"));
-    const targetType = TARGETS.find((candidate) => candidate === params.get("type"));
-    const targetId = params.get("target");
+    const targetType = REPORT_TARGETS.find((candidate) => candidate === params.get("type"));
     return {
-        status: status ?? "OPEN",
-        selected: targetType && targetId ? { targetType, targetId } : null,
+        status: status ?? NO_REPORT_FILTERS.status,
+        targetType: targetType ?? null,
+        page: Math.max(1, Number(params.get("page")) || 1),
     };
 }
 
-export function reportsHref({ status, selected }: ReportSelection): string {
+export function hasActiveReportFilter(filters: ReportFilters): boolean {
+    return filters.status !== NO_REPORT_FILTERS.status || filters.targetType !== null;
+}
+
+export function reportsHref({ status, targetType, page }: ReportFilters): string {
     const params = new URLSearchParams();
-    if (status !== "OPEN") {
+    if (status !== NO_REPORT_FILTERS.status) {
         params.set("status", status);
     }
-    if (selected) {
-        params.set("type", selected.targetType);
-        params.set("target", selected.targetId);
+    if (targetType) {
+        params.set("type", targetType);
+    }
+    if (page > 1) {
+        params.set("page", String(page));
     }
     const query = params.toString();
     return `${ADMIN_ROUTES.reports}${query ? `?${query}` : ""}`;
+}
+
+export function reportCaseHref({ targetType, targetId }: ReportCaseKey): string {
+    return `${ADMIN_ROUTES.reports}/${targetType}/${encodeURIComponent(targetId)}`;
+}
+
+export function readReportTarget(value: string): ReportTarget | null {
+    return REPORT_TARGETS.find((candidate) => candidate === value) ?? null;
 }

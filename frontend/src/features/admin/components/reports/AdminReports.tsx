@@ -1,28 +1,31 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
+import { Flag, Search } from "lucide-react";
 
 import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { ErrorState } from "@/components/shared/ErrorState";
+import { Pagination } from "@/components/shared/Pagination";
 import { MAIN_CONTENT_ID } from "@/components/shared/SkipLink";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { ApiRequestError } from "@/lib/api-client";
 import { ROUTES } from "@/lib/routes";
+import { useNow } from "@/lib/useNow";
 
-import { REPORT_STATUS_LABELS, REPORT_STATUSES } from "../../reports/labels";
-import {
-    readReportSelection,
-    type ReportSelection,
-    reportsHref,
-} from "../../reports/search-params";
-import { ReportCaseDetailView } from "./ReportCaseDetailView";
-import { ReportCaseList } from "./ReportCaseList";
-
-function select(selection: ReportSelection): void {
-    window.history.replaceState(null, "", reportsHref(selection));
-}
+import { useReportFilters } from "../../hooks/useReportFilters";
+import { useReportCases } from "../../hooks/useReports";
+import { hasActiveReportFilter, reportsHref } from "../../reports/search-params";
+import { StaleDataNotice } from "../StaleDataNotice";
+import { BlockLoading } from "../users/BlockStates";
+import { ReportCaseTable } from "./ReportCaseTable";
+import { ReportFiltersBar } from "./ReportFiltersBar";
 
 export function AdminReports() {
-    const selection = readReportSelection(useSearchParams());
+    const now = useNow();
+    const { filters, changeFilters, clearFilters } = useReportFilters();
+    const { data, dataUpdatedAt, error, isPending, isRefetchError, refetch } =
+        useReportCases(filters);
+    const hasCases = data ? data.items.length > 0 : false;
 
     return (
         <main id={MAIN_CONTENT_ID} className="flex flex-col gap-4 px-4 pt-6 pb-10 md:px-7">
@@ -30,47 +33,65 @@ export function AdminReports() {
                 items={[{ label: "Tổng quan", href: ROUTES.admin }, { label: "Báo cáo vi phạm" }]}
             />
             <h1 className="text-[26px] font-extrabold">Báo cáo vi phạm</h1>
-            <div
-                role="group"
-                aria-label="Lọc theo trạng thái"
-                className="flex w-fit flex-wrap gap-1 rounded-lg border bg-card p-1"
+            {isRefetchError ? <StaleDataNotice updatedAtMs={dataUpdatedAt} /> : null}
+            <section
+                aria-label="Danh sách báo cáo"
+                className="overflow-hidden rounded-lg border bg-card"
             >
-                {REPORT_STATUSES.map((status) => (
-                    <button
-                        key={status}
-                        type="button"
-                        aria-pressed={status === selection.status}
-                        onClick={() => select({ status, selected: null })}
-                        className={cn(
-                            "min-h-9 rounded-md px-3 text-sm font-semibold",
-                            status === selection.status
-                                ? "bg-brand-soft text-brand"
-                                : "text-muted-foreground hover:bg-surface-2",
-                        )}
-                    >
-                        {REPORT_STATUS_LABELS[status]}
-                    </button>
-                ))}
-            </div>
-            <div className="grid items-start gap-4 lg:grid-cols-[380px_minmax(0,1fr)]">
-                <ReportCaseList
-                    status={selection.status}
-                    selected={selection.selected}
-                    onSelect={(selected) => select({ ...selection, selected })}
+                <ReportFiltersBar
+                    filters={filters}
+                    onChange={changeFilters}
+                    onClear={clearFilters}
                 />
-                {selection.selected ? (
-                    <ReportCaseDetailView
-                        key={`${selection.selected.targetType}-${selection.selected.targetId}`}
-                        caseKey={selection.selected}
-                        isOpen={selection.status === "OPEN"}
-                        onResolved={() => select({ ...selection, selected: null })}
+                {isPending ? (
+                    <div className="p-4">
+                        <BlockLoading label="Đang tải báo cáo" rows={6} />
+                    </div>
+                ) : null}
+                {!data && error ? (
+                    <ErrorState
+                        title="Chưa tải được báo cáo"
+                        message={error.message}
+                        traceId={error instanceof ApiRequestError ? error.traceId : undefined}
+                        onRetry={() => void refetch()}
+                        className="border-0"
                     />
-                ) : (
-                    <section aria-label="Chi tiết báo cáo" className="rounded-lg border bg-card">
-                        <EmptyState title="Chọn một báo cáo để xem." className="border-0" />
-                    </section>
-                )}
-            </div>
+                ) : null}
+                {data && hasCases ? (
+                    <>
+                        <ReportCaseTable cases={data.items} now={now} />
+                        <Pagination
+                            result={data}
+                            hrefOf={(page) => reportsHref({ ...filters, page })}
+                            unit="báo cáo"
+                        />
+                    </>
+                ) : null}
+                {data && !hasCases && hasActiveReportFilter(filters) ? (
+                    <EmptyState
+                        title="Không có báo cáo khớp bộ lọc"
+                        icon={<Search />}
+                        action={
+                            <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={clearFilters}
+                            >
+                                Xoá lọc
+                            </Button>
+                        }
+                        className="border-0"
+                    />
+                ) : null}
+                {data && !hasCases && !hasActiveReportFilter(filters) ? (
+                    <EmptyState
+                        title="Không có báo cáo nào chờ xử lý"
+                        icon={<Flag />}
+                        className="border-0"
+                    />
+                ) : null}
+            </section>
         </main>
     );
 }

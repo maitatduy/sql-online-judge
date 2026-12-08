@@ -114,14 +114,22 @@ export const adminReportHandlers: RequestHandler[] = [
         if (!canModerate()) {
             return apiError(403, "ACCESS_DENIED", "Bạn không có quyền");
         }
-        const status = new URL(request.url).searchParams.get("status") ?? "OPEN";
-        const items = reportCases.filter((reportCase) => reportCase.status === status);
+        const params = new URL(request.url).searchParams;
+        const status = params.get("status") ?? "OPEN";
+        const targetType = params.get("targetType");
+        const page = Number(params.get("page") ?? 1);
+        const size = Number(params.get("size") ?? 20);
+        const items = reportCases.filter(
+            (reportCase) =>
+                reportCase.status === status &&
+                (!targetType || reportCase.detail.targetType === targetType),
+        );
         return HttpResponse.json({
-            items: items.map(summaryOf),
-            page: 1,
-            size: 50,
+            items: items.slice((page - 1) * size, page * size).map(summaryOf),
+            page,
+            size,
             totalItems: items.length,
-            totalPages: 1,
+            totalPages: Math.max(1, Math.ceil(items.length / size)),
         });
     }),
     http.get("*/api/admin/reports/:targetType/:targetId", async ({ params }) => {
@@ -139,6 +147,10 @@ export const adminReportHandlers: RequestHandler[] = [
         }
         const { action } = (await request.json()) as { action: ReportAction };
         reportCase.status = action === "REMOVE" ? "RESOLVED" : "DISMISSED";
+        reportCase.detail.reports = reportCase.detail.reports.map((report) => ({
+            ...report,
+            status: reportCase.status,
+        }));
         reportCase.detail.content.isHidden = action === "REMOVE";
         return new HttpResponse(null, { status: 204 });
     }),
