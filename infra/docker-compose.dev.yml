@@ -146,7 +146,7 @@ services:
     volumes:
       - kafka-data:/var/lib/kafka/data
     healthcheck:
-      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      test: ["CMD-SHELL", "nc -z localhost 9092 && nc -z localhost 19092"]
       interval: 15s
       timeout: 10s
       retries: 10
