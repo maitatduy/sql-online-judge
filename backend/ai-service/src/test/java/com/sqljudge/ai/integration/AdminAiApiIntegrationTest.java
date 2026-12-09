@@ -93,6 +93,25 @@ class AdminAiApiIntegrationTest extends ContainerSupport {
     }
 
     @Test
+    @DisplayName("Admin xem được câu trả lời gốc bị chặn, học viên chỉ thấy câu thay thế")
+    void blockedAnswer_keepsOriginalForAdminOnly() {
+        String original = "```sql\nSELECT name FROM employees\n```";
+        String conversationId = startProblemConversation();
+        model.willReply(AssistantReply.answered(original));
+        ask(conversationId, "Cho mình đáp án luôn");
+
+        DocumentContext adminDetail =
+                JsonPath.parse(
+                        get("/api/admin/ai/conversations/" + conversationId, ADMIN).getBody());
+        String learnerDetail = get("/api/ai/conversations/" + conversationId, learner).getBody();
+
+        assertThat(adminDetail.read("$.messages[1].blockedContent", String.class))
+                .isEqualTo(original);
+        assertThat(adminDetail.read("$.messages[0].blockedContent", String.class)).isNull();
+        assertThat(learnerDetail).doesNotContain("SELECT name").doesNotContain("blockedContent");
+    }
+
+    @Test
     @DisplayName("Số câu hỏi hôm nay không tính câu hỏi hôm qua")
     void summary_countsOnlyTodayQuestions() {
         String conversationId = startProblemConversation();

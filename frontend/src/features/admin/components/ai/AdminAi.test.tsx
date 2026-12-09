@@ -44,4 +44,18 @@ describe("màn quản trị trợ lý AI", () => {
         expect(await within(dialog).findByText("Trợ lý - bị chặn")).toBeVisible();
         expect(within(dialog).getByText("Đếm đơn hàng theo trạng thái")).toBeVisible();
     });
+
+    it("mở câu trả lời gốc mà trợ lý định gửi trước khi bị chặn", async () => {
+        renderWithProviders(<AdminAi />);
+
+        fireEvent.click((await screen.findAllByRole("button", { name: /^Xem hội thoại của / }))[0]);
+        const dialog = await screen.findByRole("dialog");
+        const toggle = await within(dialog).findByRole("button", { name: "Câu trả lời gốc" });
+        expect(within(dialog).queryByText(/GROUP BY status/)).not.toBeInTheDocument();
+
+        fireEvent.click(toggle);
+
+        expect(toggle).toHaveAttribute("aria-expanded", "true");
+        expect(within(dialog).getByText(/GROUP BY status/)).toBeVisible();
+    });
 });

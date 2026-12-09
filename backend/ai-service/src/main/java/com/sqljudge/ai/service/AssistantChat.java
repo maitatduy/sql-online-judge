@@ -6,6 +6,7 @@ import com.sqljudge.ai.dto.request.SendMessageRequest;
 import com.sqljudge.ai.dto.response.ConversationSummaryResponse;
 import com.sqljudge.ai.dto.response.MessageExchangeResponse;
 import com.sqljudge.ai.entity.AiConversation.ProblemRef;
+import com.sqljudge.ai.entity.AssistantAnswer;
 import com.sqljudge.ai.entity.BlockReason;
 import com.sqljudge.ai.entity.MessageRole;
 import com.sqljudge.ai.service.ConversationStore.ConversationSnapshot;
@@ -57,9 +58,9 @@ public class AssistantChat {
         quotaService.consume(userId);
         AssistantReply reply = askModel(userId, snapshot, scope, question);
         BlockReason blockReason = blockReasonOf(reply, scope);
-        String answer = answerOf(reply, blockReason);
         Exchange exchange =
-                conversationStore.append(conversationId, userId, question, answer, blockReason);
+                conversationStore.append(
+                        conversationId, userId, question, answerOf(reply, blockReason));
         log.info(
                 "ai_message_answered conversationId={} blockReason={}",
                 conversationId,
@@ -75,16 +76,17 @@ public class AssistantChat {
         return scope.isSolutionRevealedBy(reply.text()) ? BlockReason.SOLUTION_REVEAL : null;
     }
 
-    private static String answerOf(AssistantReply reply, BlockReason blockReason) {
+    private static AssistantAnswer answerOf(AssistantReply reply, BlockReason blockReason) {
         if (blockReason == BlockReason.MODEL_REFUSAL) {
-            return REFUSED_REPLY;
+            return AssistantAnswer.blocked(REFUSED_REPLY, blockReason, reply.text());
         }
         if (blockReason == BlockReason.SOLUTION_REVEAL) {
-            return SolutionGuard.BLOCKED_REPLY;
+            return AssistantAnswer.blocked(SolutionGuard.BLOCKED_REPLY, blockReason, reply.text());
         }
-        return reply.text().contains(AssistantPrompts.OFF_TOPIC_MARKER)
-                ? OFF_TOPIC_REPLY
-                : ReplyFormatter.format(reply.text());
+        return AssistantAnswer.shown(
+                reply.text().contains(AssistantPrompts.OFF_TOPIC_MARKER)
+                        ? OFF_TOPIC_REPLY
+                        : ReplyFormatter.format(reply.text()));
     }
 
     private AssistantReply askModel(

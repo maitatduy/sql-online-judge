@@ -39,6 +39,57 @@ class SolutionGuardTest {
     }
 
     @Test
+    @DisplayName("Lời giải tách thành từng mệnh đề có cột, bảng, điều kiện cụ thể bị chặn")
+    void solutionSplitIntoClauses_revealsSolution() {
+        assertThat(
+                        SolutionGuard.revealsSolution(
+                                """
+                                1. **SELECT**: `name`, `department_id`
+                                2. **FROM**: `employees`
+                                3. **WHERE**: `manager_id IS NULL AND department_id IS NOT NULL`
+                                4. **ORDER BY**: `id ASC`
+                                """))
+                .isTrue();
+        assertThat(
+                        SolutionGuard.revealsSolution(
+                                """
+                                Bạn chỉ cần viết truy vấn `SELECT` cơ bản từ bảng `employees`:
+                                - Dùng `WHERE` với hai điều kiện: `manager_id IS NULL`.
+                                - Thêm `ORDER BY id ASC` ở cuối câu lệnh.
+                                """))
+                .isTrue();
+        assertThat(
+                        SolutionGuard.revealsSolution(
+                                """
+                                Để làm bài này, bạn cần truy vấn dữ liệu từ bảng `employees`:
+                                1. Lọc dữ liệu: Dùng `WHERE` để chọn phòng ban có `department_id = 2`.
+                                2. Chọn cột hiển thị: Chỉ chọn hai cột `name` và `salary`.
+                                3. Sắp xếp: Dùng `ORDER BY` theo mã nhân viên, `id` tăng dần.
+                                """))
+                .isTrue();
+    }
+
+    @Test
+    @DisplayName("Gợi ý một hai mệnh đề cụ thể cho bước đang vướng không bị chặn")
+    void hintForOneStep_isAllowed() {
+        assertThat(
+                        SolutionGuard.revealsSolution(
+                                """
+                                Bạn cần lọc những nhân viên có `manager_id IS NULL`.
+                                Sau đó sắp xếp theo `id`.
+                                """))
+                .isFalse();
+        assertThat(
+                        SolutionGuard.revealsSolution(
+                                """
+                                - `WHERE`: lọc dòng
+                                - `GROUP BY`: nhóm dòng
+                                - `ORDER BY`: sắp xếp, ví dụ `ASC` hoặc `DESC`
+                                """))
+                .isFalse();
+    }
+
+    @Test
     @DisplayName("Mệnh đề ngắn, chữ ngoài khối code hay từ ghép không bị chặn")
     void hintsAndProse_areAllowed() {
         assertThat(SolutionGuard.revealsSolution("```sql\nGROUP BY department_id\n```")).isFalse();

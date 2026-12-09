@@ -1,8 +1,8 @@
 package com.sqljudge.ai.controller;
 
+import com.sqljudge.ai.dto.response.AdminConversationDetailResponse;
 import com.sqljudge.ai.dto.response.AiFlagResponse;
 import com.sqljudge.ai.dto.response.AiSummaryResponse;
-import com.sqljudge.ai.dto.response.ConversationDetailResponse;
 import com.sqljudge.ai.service.AdminAiService;
 import com.sqljudge.common.web.PageResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -51,7 +51,7 @@ public class AdminAiController {
     @Operation(summary = "Toàn bộ tin nhắn của một hội thoại để kiểm tra")
     @ApiResponse(responseCode = "200", description = "Hội thoại")
     @ApiResponse(responseCode = "404", description = "Không có hội thoại")
-    public ConversationDetailResponse conversation(@PathVariable UUID conversationId) {
+    public AdminConversationDetailResponse conversation(@PathVariable UUID conversationId) {
         return adminAiService.conversation(conversationId);
     }
 }

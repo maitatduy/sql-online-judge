@@ -3,11 +3,11 @@ package com.sqljudge.ai.service;
 import com.sqljudge.ai.client.AuthServiceClient;
 import com.sqljudge.ai.client.UserName;
 import com.sqljudge.ai.config.AiProperties;
+import com.sqljudge.ai.dto.response.AdminConversationDetailResponse;
+import com.sqljudge.ai.dto.response.AdminMessageResponse;
 import com.sqljudge.ai.dto.response.AiFlagResponse;
 import com.sqljudge.ai.dto.response.AiSummaryResponse;
-import com.sqljudge.ai.dto.response.ConversationDetailResponse;
 import com.sqljudge.ai.dto.response.ConversationSummaryResponse;
-import com.sqljudge.ai.dto.response.MessageResponse;
 import com.sqljudge.ai.entity.AiMessage;
 import com.sqljudge.ai.entity.MessageRole;
 import com.sqljudge.ai.repository.AiConversationRepository;
@@ -88,18 +88,18 @@ public class AdminAiService {
     }
 
     @Transactional(readOnly = true)
-    public ConversationDetailResponse conversation(UUID conversationId) {
+    public AdminConversationDetailResponse conversation(UUID conversationId) {
         return conversationRepository
                 .findById(conversationId)
                 .map(
                         conversation ->
-                                new ConversationDetailResponse(
+                                new AdminConversationDetailResponse(
                                         ConversationSummaryResponse.from(conversation),
                                         messageRepository
                                                 .findByConversationIdOrderByCreatedAtAscRoleDesc(
                                                         conversationId)
                                                 .stream()
-                                                .map(MessageResponse::from)
+                                                .map(AdminMessageResponse::from)
                                                 .toList()))
                 .orElseThrow(
                         () ->
