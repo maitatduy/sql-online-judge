@@ -1,7 +1,10 @@
 "use client";
 
+import { useState } from "react";
+
 import { Markdown } from "@/components/shared/Markdown";
 import { Skeleton } from "@/components/shared/Skeleton";
+import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
@@ -46,11 +49,38 @@ export function AiTranscriptDialog({ conversationId, onClose }: AiTranscriptDial
                                     {message.isBlocked ? " - bị chặn" : null}
                                 </p>
                                 <Markdown className="text-[15px]">{message.content}</Markdown>
+                                {message.blockedContent ? (
+                                    <BlockedOriginal content={message.blockedContent} />
+                                ) : null}
                             </li>
                         ))}
                     </ul>
                 ) : null}
             </DialogContent>
         </Dialog>
+    );
+}
+
+interface BlockedOriginalProps {
+    content: string;
+}
+
+function BlockedOriginal({ content }: BlockedOriginalProps) {
+    const [isOpen, setIsOpen] = useState(false);
+
+    return (
+        <div className="mt-2 border-t border-ai/30 pt-2">
+            <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                aria-expanded={isOpen}
+                onClick={() => setIsOpen((wasOpen) => !wasOpen)}
+                className="-ml-2 text-ai"
+            >
+                Câu trả lời gốc
+            </Button>
+            {isOpen ? <Markdown className="mt-1 text-[15px]">{content}</Markdown> : null}
+        </div>
     );
 }

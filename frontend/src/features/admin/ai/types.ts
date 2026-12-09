@@ -28,6 +28,7 @@ export interface AiTranscriptMessage {
     role: "USER" | "ASSISTANT";
     content: string;
     isBlocked: boolean;
+    blockedContent: string | null;
     createdAt: string;
 }
 

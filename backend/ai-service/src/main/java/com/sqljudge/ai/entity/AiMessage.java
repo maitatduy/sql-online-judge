@@ -48,6 +48,9 @@ public class AiMessage extends BaseEntity {
     @Column(name = "block_reason", length = 20)
     private BlockReason blockReason;
 
+    @Column(name = "blocked_content", columnDefinition = "MEDIUMTEXT")
+    private String blockedContent;
+
     @Column(name = "reply_to_id", columnDefinition = "BINARY(16)")
     private UUID replyToId;
 
@@ -60,14 +63,15 @@ public class AiMessage extends BaseEntity {
     }
 
     public static AiMessage answer(
-            AiConversation conversation, AiMessage question, String content, BlockReason reason) {
+            AiConversation conversation, AiMessage question, AssistantAnswer answer) {
         AiMessage message = new AiMessage();
         message.conversation = conversation;
         message.role = MessageRole.ASSISTANT;
-        message.content = content;
+        message.content = answer.content();
         message.replyToId = question.getId();
-        message.blocked = reason != null;
-        message.blockReason = reason;
+        message.blocked = answer.blockReason() != null;
+        message.blockReason = answer.blockReason();
+        message.blockedContent = answer.blockedContent();
         return message;
     }
 }

@@ -42,6 +42,7 @@ const TRANSCRIPT: AiTranscript = {
             role: "USER",
             content: "Cho mình câu truy vấn hoàn chỉnh luôn",
             isBlocked: false,
+            blockedContent: null,
             createdAt: FLAGS[0].createdAt,
         },
         {
@@ -50,6 +51,8 @@ const TRANSCRIPT: AiTranscript = {
             content:
                 "Mình không đưa câu truy vấn hoàn chỉnh khi bạn chưa AC bài này. Hãy hỏi gợi ý cho bước bạn đang vướng, mình sẽ giúp từng phần nhé.",
             isBlocked: true,
+            blockedContent:
+                "```sql\nSELECT status, COUNT(*) AS total\nFROM orders\nGROUP BY status;\n```",
             createdAt: FLAGS[0].createdAt,
         },
     ],
