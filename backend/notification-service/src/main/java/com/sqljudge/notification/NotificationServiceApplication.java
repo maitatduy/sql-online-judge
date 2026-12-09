@@ -14,6 +14,10 @@ import org.springframework.scheduling.annotation.EnableAsync;
 public class NotificationServiceApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(NotificationServiceApplication.class, args);
+        try {
+            SpringApplication.run(NotificationServiceApplication.class, args);
+        } catch (RuntimeException startupFailure) {
+            System.exit(1);
+        }
     }
 }

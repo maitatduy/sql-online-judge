@@ -10,6 +10,10 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 public class ProblemServiceApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(ProblemServiceApplication.class, args);
+        try {
+            SpringApplication.run(ProblemServiceApplication.class, args);
+        } catch (RuntimeException startupFailure) {
+            System.exit(1);
+        }
     }
 }

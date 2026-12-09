@@ -10,6 +10,10 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 public class CommunityServiceApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(CommunityServiceApplication.class, args);
+        try {
+            SpringApplication.run(CommunityServiceApplication.class, args);
+        } catch (RuntimeException startupFailure) {
+            System.exit(1);
+        }
     }
 }

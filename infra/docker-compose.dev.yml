@@ -1,5 +1,52 @@
 name: sqljudge-dev
 
+x-backend-build: &backend-build
+  context: ../backend
+
+x-backend-env: &backend-env
+  SPRING_PROFILES_ACTIVE: dev
+  JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  SPRING_DATA_REDIS_TIMEOUT: 10s
+  KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+  MAIL_HOST: mailpit
+  MAIL_PORT: "1025"
+  AUTH_SERVICE_URL: http://auth-service:8081
+  PROBLEM_SERVICE_URL: http://problem-service:8082
+  SUBMISSION_SERVICE_URL: http://submission-service:8083
+  LEARNING_SERVICE_URL: http://learning-service:8084
+  CONTEST_SERVICE_URL: http://contest-service:8085
+  COMMUNITY_SERVICE_URL: http://community-service:8086
+  AI_SERVICE_URL: http://ai-service:8087
+  NOTIFICATION_SERVICE_URL: http://notification-service:8088
+
+x-backend: &backend
+  profiles: ["app"]
+  restart: unless-stopped
+  mem_limit: 448m
+  env_file: .env
+  environment: *backend-env
+  healthcheck:
+    test: ["CMD-SHELL", "curl -fs http://localhost:$${HEALTH_PORT}/actuator/health/readiness"]
+    interval: 15s
+    timeout: 5s
+    retries: 5
+    start_period: 600s
+    start_interval: 10s
+  depends_on: &backend-infra
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    kafka:
+      condition: service_healthy
+
+x-backend-second-wave: &backend-second-wave
+  <<: *backend-infra
+  submission-service:
+    condition: service_healthy
+
 services:
   mysql:
     image: mysql:8.4
@@ -83,10 +130,10 @@ services:
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:${KAFKA_PORT}
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,DOCKER://:19092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:${KAFKA_PORT},DOCKER://kafka:19092
       KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,DOCKER:PLAINTEXT
       KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
@@ -99,7 +146,7 @@ services:
     volumes:
       - kafka-data:/var/lib/kafka/data
     healthcheck:
-      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      test: ["CMD-SHELL", "nc -z localhost 9092 && nc -z localhost 19092"]
       interval: 15s
       timeout: 10s
       retries: 10
@@ -156,6 +203,166 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
+
+  auth-service:
+    <<: *backend
+    image: sqljudge/auth-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: auth-service
+    environment:
+      <<: *backend-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_auth
+      HEALTH_PORT: "9081"
+
+  problem-service:
+    <<: *backend
+    image: sqljudge/problem-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: problem-service
+    environment:
+      <<: *backend-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_problem
+      HEALTH_PORT: "9082"
+
+  submission-service:
+    <<: *backend
+    image: sqljudge/submission-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: submission-service
+    environment:
+      <<: *backend-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_submission
+      HEALTH_PORT: "9083"
+
+  learning-service:
+    <<: *backend
+    image: sqljudge/learning-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: learning-service
+    environment:
+      <<: *backend-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_learning
+      HEALTH_PORT: "9084"
+    depends_on: *backend-second-wave
+
+  contest-service:
+    <<: *backend
+    image: sqljudge/contest-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: contest-service
+    environment:
+      <<: *backend-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_contest
+      HEALTH_PORT: "9085"
+    depends_on: *backend-second-wave
+
+  community-service:
+    <<: *backend
+    image: sqljudge/community-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: community-service
+    environment:
+      <<: *backend-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_community
+      HEALTH_PORT: "9086"
+    depends_on: *backend-second-wave
+
+  ai-service:
+    <<: *backend
+    image: sqljudge/ai-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: ai-service
+    environment:
+      <<: *backend-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_ai
+      HEALTH_PORT: "9087"
+    depends_on: *backend-second-wave
+
+  notification-service:
+    <<: *backend
+    image: sqljudge/notification-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: notification-service
+    environment:
+      <<: *backend-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_notification
+      HEALTH_PORT: "9088"
+    depends_on: *backend-second-wave
+
+  judge-worker:
+    <<: *backend
+    image: sqljudge/judge-worker:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: judge-worker
+    environment:
+      <<: *backend-env
+      SANDBOX_PG_HOST: sandbox-postgres
+      SANDBOX_PG_PORT: "5432"
+      SANDBOX_MYSQL_HOST: sandbox-mysql
+      SANDBOX_MYSQL_PORT: "3306"
+      SANDBOX_SQLITE_DIR: /tmp/sqljudge
+      HEALTH_PORT: "9089"
+    networks:
+      - default
+      - sandbox
+    depends_on:
+      kafka:
+        condition: service_healthy
+      sandbox-postgres:
+        condition: service_healthy
+      sandbox-mysql:
+        condition: service_healthy
+
+  api-gateway:
+    <<: *backend
+    image: sqljudge/api-gateway:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: api-gateway
+    environment:
+      <<: *backend-env
+      HEALTH_PORT: "9080"
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      redis:
+        condition: service_healthy
+      auth-service:
+        condition: service_healthy
+
+  frontend:
+    image: sqljudge/frontend:local
+    profiles: ["app"]
+    restart: unless-stopped
+    mem_limit: 256m
+    build:
+      context: ../frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8080
+        NEXT_PUBLIC_OAUTH_ENABLED: "true"
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - api-gateway
 
 networks:
   sandbox:

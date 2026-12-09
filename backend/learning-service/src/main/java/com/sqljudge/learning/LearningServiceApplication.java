@@ -10,6 +10,10 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 public class LearningServiceApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(LearningServiceApplication.class, args);
+        try {
+            SpringApplication.run(LearningServiceApplication.class, args);
+        } catch (RuntimeException startupFailure) {
+            System.exit(1);
+        }
     }
 }

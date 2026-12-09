@@ -8,6 +8,10 @@ import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServic
 public class AuthServiceApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(AuthServiceApplication.class, args);
+        try {
+            SpringApplication.run(AuthServiceApplication.class, args);
+        } catch (RuntimeException startupFailure) {
+            System.exit(1);
+        }
     }
 }

@@ -11,6 +11,10 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 public class JudgeWorkerApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(JudgeWorkerApplication.class, args);
+        try {
+            SpringApplication.run(JudgeWorkerApplication.class, args);
+        } catch (RuntimeException startupFailure) {
+            System.exit(1);
+        }
     }
 }
