@@ -1,0 +1,13 @@
+spring:
+  config:
+    import: optional:file:../../infra/.env[.properties]
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: file:../../infra/config/
+
+management:
+  endpoint:
+    health:
+      show-details: always
