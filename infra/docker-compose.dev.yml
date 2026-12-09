@@ -8,6 +8,7 @@ x-backend-env: &backend-env
   JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70 -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Xss512k
   REDIS_HOST: redis
   REDIS_PORT: "6379"
+  SPRING_DATA_REDIS_TIMEOUT: 10s
   KAFKA_BOOTSTRAP_SERVERS: kafka:19092
   MAIL_HOST: mailpit
   MAIL_PORT: "1025"
@@ -26,13 +27,25 @@ x-backend: &backend
   mem_limit: 448m
   env_file: .env
   environment: *backend-env
-  depends_on:
+  healthcheck:
+    test: ["CMD-SHELL", "curl -fs http://localhost:$${HEALTH_PORT}/actuator/health/readiness"]
+    interval: 15s
+    timeout: 5s
+    retries: 5
+    start_period: 600s
+    start_interval: 10s
+  depends_on: &backend-infra
     mysql:
       condition: service_healthy
     redis:
       condition: service_healthy
     kafka:
       condition: service_healthy
+
+x-backend-second-wave: &backend-second-wave
+  <<: *backend-infra
+  submission-service:
+    condition: service_healthy
 
 services:
   mysql:
@@ -201,6 +214,7 @@ services:
     environment:
       <<: *backend-env
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_auth
+      HEALTH_PORT: "9081"
 
   problem-service:
     <<: *backend
@@ -212,6 +226,7 @@ services:
     environment:
       <<: *backend-env
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_problem
+      HEALTH_PORT: "9082"
 
   submission-service:
     <<: *backend
@@ -223,6 +238,7 @@ services:
     environment:
       <<: *backend-env
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_submission
+      HEALTH_PORT: "9083"
 
   learning-service:
     <<: *backend
@@ -234,6 +250,8 @@ services:
     environment:
       <<: *backend-env
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_learning
+      HEALTH_PORT: "9084"
+    depends_on: *backend-second-wave
 
   contest-service:
     <<: *backend
@@ -245,6 +263,8 @@ services:
     environment:
       <<: *backend-env
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_contest
+      HEALTH_PORT: "9085"
+    depends_on: *backend-second-wave
 
   community-service:
     <<: *backend
@@ -256,6 +276,8 @@ services:
     environment:
       <<: *backend-env
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_community
+      HEALTH_PORT: "9086"
+    depends_on: *backend-second-wave
 
   ai-service:
     <<: *backend
@@ -267,6 +289,8 @@ services:
     environment:
       <<: *backend-env
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_ai
+      HEALTH_PORT: "9087"
+    depends_on: *backend-second-wave
 
   notification-service:
     <<: *backend
@@ -278,6 +302,8 @@ services:
     environment:
       <<: *backend-env
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/sqljudge_notification
+      HEALTH_PORT: "9088"
+    depends_on: *backend-second-wave
 
   judge-worker:
     <<: *backend
@@ -293,6 +319,7 @@ services:
       SANDBOX_MYSQL_HOST: sandbox-mysql
       SANDBOX_MYSQL_PORT: "3306"
       SANDBOX_SQLITE_DIR: /tmp/sqljudge
+      HEALTH_PORT: "9089"
     networks:
       - default
       - sandbox
@@ -311,13 +338,16 @@ services:
       <<: *backend-build
       args:
         SERVICE: api-gateway
+    environment:
+      <<: *backend-env
+      HEALTH_PORT: "9080"
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
       redis:
         condition: service_healthy
       auth-service:
-        condition: service_started
+        condition: service_healthy
 
   frontend:
     image: sqljudge/frontend:local

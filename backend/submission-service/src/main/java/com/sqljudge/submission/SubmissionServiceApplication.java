@@ -10,6 +10,10 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 public class SubmissionServiceApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(SubmissionServiceApplication.class, args);
+        try {
+            SpringApplication.run(SubmissionServiceApplication.class, args);
+        } catch (RuntimeException startupFailure) {
+            System.exit(1);
+        }
     }
 }
